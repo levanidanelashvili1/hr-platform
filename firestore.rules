@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// HR Platform — who can read/write what. Enforced by Firebase on the server.
+//  companies/{id}     companies the HR team manages (name only)
+//  employees/{email}  directory card (company, name, title, team, manager, role, work contacts, birthday MM-DD)
+//  personal/{email}   private details (address, IDs, phones, full date of birth) — the person + admins only
+//  leaves/{id}        time-off requests — visible to staff of the same company (like the Sage calendar)
+// Admins work across all companies; everyone else only sees their own company.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Built-in administrators. Always treated as admin so the system can be bootstrapped on an empty database.
+    function isSuper() {
+      return signedIn() && myEmail() in ['admin@yourcompany.com'];
+    }
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function empPath(email) { return /databases/$(database)/documents/employees/$(email); }
+    function isEmployee() {
+      return signedIn() && exists(empPath(myEmail())) && get(empPath(myEmail())).data.status == 'active';
+    }
+    function myCompany() { return get(empPath(myEmail())).data.companyId; }
+    function isAdmin() {
+      return isSuper() || (isEmployee() && get(empPath(myEmail())).data.role == 'admin');
+    }
+    function isManagerOf(email) {
+      return isEmployee() && exists(empPath(email)) && get(empPath(email)).data.managerId == myEmail();
+    }
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    match /companies/{id} {
+      allow read: if isEmployee() || isSuper();
+      allow delete: if isAdmin();
+      // name + logo (small image stored inline as a data URL) + two brand colours
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'logo', 'primary', 'accent'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && (request.resource.data.get('logo', null) == null
+            || (request.resource.data.logo is string && request.resource.data.logo.size() < 400000));
+    }
+
+    match /employees/{email} {
+      // everyone may read their own record (to learn their role/company); colleagues only within the same company
+      allow read: if isAdmin()
+        || (signedIn() && email == myEmail())
+        || (isEmployee() && resource.data.companyId == myCompany());
+      allow create, delete: if isAdmin();
+      // Admins edit everything; people may edit only their own work phone and location.
+      allow update: if isAdmin() || (isEmployee() && email == myEmail() && onlyChanges(['workPhone', 'location']));
+    }
+
+    match /personal/{email} {
+      allow read, write: if isAdmin() || (isEmployee() && email == myEmail());
+    }
+
+    match /leaves/{id} {
+      allow read: if isAdmin() || (isEmployee() && resource.data.companyId == myCompany());
+      // Anyone can request time off for themselves, in their own company; it always starts as pending.
+      allow create: if isAdmin()
+        || (isEmployee() && request.resource.data.empId == myEmail() && request.resource.data.status == 'pending'
+            && request.resource.data.companyId == myCompany());
+      allow update: if isAdmin()
+        // the requester can cancel their own request
+        || (isEmployee() && resource.data.empId == myEmail() && request.resource.data.status == 'cancelled'
+            && onlyChanges(['status', 'updated']))
+        // a manager can approve/reject pending requests of their direct reports
+        || (isManagerOf(resource.data.empId) && resource.data.status == 'pending'
+            && request.resource.data.status in ['approved', 'rejected']
+            && onlyChanges(['status', 'updated', 'decidedBy']));
+      allow delete: if isAdmin();
+    }
+  }
+}

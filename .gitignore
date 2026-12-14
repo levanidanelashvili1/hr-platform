@@ -1,0 +1,11 @@
+# local / deployment-specific
+public/firebase-config.js
+public/app-config.js
+public/assets/
+.firebaserc
+.firebase/
+demo-dist/
+tools/private-terms.txt
+node_modules/
+*.log
+.DS_Store

@@ -1,0 +1,89 @@
+# HR Platform
+
+An HR system for a team that manages **several companies** from one place: employee directory and org chart, leave requests with approvals, a team calendar, leave balances, and per-company branding. It was built to replace a Sage HR subscription for a real HR team and is in production use; this repository contains the code with all organisation-specific details removed.
+
+**▶ Live demo: [hr-platform-demo.web.app](https://hr-platform-demo.web.app)**
+No sign-up needed. The demo runs on fictional sample data (nothing is stored; a reload resets it). Use the bar at the bottom to view it as an **Admin**, a **Manager**, an **Employee**, or someone from **another company**. The UI is available in English and Georgian.
+
+## Features
+
+- **Sign-in without passwords**: Firebase Auth email links; access is limited to people in the directory.
+- **Roles**: admin (HR), manager, employee, each enforced by Firestore security rules on the server, not only hidden in the UI.
+- **Multi-company**: admins switch companies from the top bar or view all at once; everyone else only ever loads their own company's data.
+- **Per-company branding**: upload a logo and the app extracts the brand colours from it (canvas sampling, colour bucketing, WCAG contrast check) and re-themes itself with CSS variables.
+- **Leave management**: ten leave policies, single day / date range / half days, manager approval flow, balances with yearly allowances **prorated by start date**, cancellations.
+- **Team calendar**: Sage-style timeline with leave pills, weekends, birthdays and work anniversaries, and **Georgian public holidays**, including Orthodox Easter computed per year (Julian computus). Holidays are excluded from working-day counts.
+- **Dashboard**: tasks awaiting approval, who is out today, upcoming birthdays and anniversaries, personal balance, the team's next two weeks.
+- **Profiles**: employee, personal (private) and time-off tabs; private details are only visible to the person and to admins.
+- **Directory and org chart**, filters, grid/list views, employee search.
+- **Bilingual** (English / Georgian) with built-in Georgian date names, since many browsers lack `ka-GE` locale data.
+- Responsive down to phone width.
+
+## Tech stack and architecture
+
+- **Vanilla JavaScript, HTML and CSS, no framework and no build step.** The whole client is `public/app.js` (~1,100 lines) and `public/styles.css`. This was a deliberate choice: it deploys as static files and has zero dependencies to maintain.
+- **Firebase**: Hosting, Authentication (email link), Cloud Firestore (live `onSnapshot` listeners).
+- **State and sync**: the UI mutates one in-memory `state` and calls `save()`. `save()` diffs each document against the last server snapshot (canonical JSON) and writes only what changed, in one batch. Writes the rules reject are rolled back by re-subscribing. Remote changes re-render the page, but never while the user is typing or has a dialog open.
+- **Images without Cloud Storage**: company logos are downscaled in the browser and stored inline as data URLs in Firestore (well under the 1 MB document limit), which keeps the project on the free Spark plan.
+- **Organisation settings** (name, logos, default company, built-in admins) live in `public/app-config.js`, so the same code serves different deployments and this demo.
+
+### Data model
+
+| Collection | Contents | Who can read |
+|---|---|---|
+| `companies/{id}` | name, logo (data URL), primary and accent colour | all staff |
+| `employees/{email}` | directory card: company, title, team, manager, role, work contacts, birthday (MM-DD) | admins: all; staff: own company |
+| `personal/{email}` | address, phones, personal IDs, full date of birth | the person + admins |
+| `leaves/{id}` | type, dates, part-day, days, status, company | admins: all; staff: own company |
+
+### Security rules highlights (`firestore.rules`)
+
+- Users only exist if HR added them: no employee record means no access, even with a valid sign-in.
+- Non-admins can read colleagues only **within their own company**; queries must be scoped to `companyId`, which the rules verify.
+- Employees can edit only their own work phone and location (`diff().affectedKeys().hasOnly(...)`).
+- A leave request can only be created for yourself, in your company, as `pending`. A manager can approve or reject **only** pending requests of direct reports, and change nothing else. The requester can only cancel.
+- Company documents are schema-checked, with a size limit on the inline logo.
+
+## Project structure
+
+```
+public/
+  index.html                 production page (loads Firebase SDK + config files)
+  app.js                     the whole client app
+  styles.css                 styles (Sage-style layout, theme via CSS variables)
+  firebase-config.example.js copy to firebase-config.js
+  app-config.example.js      copy to app-config.js
+  preview.html               local preview on sample data (no Firebase needed)
+  demo/                      in-memory Firebase stand-in, demo config, neutral logo
+firestore.rules              server-side access control
+firebase.json                hosting + rules config (production)
+firebase.demo.json           hosting config for the public demo
+tools/build_demo.py          builds the static demo into demo-dist/
+```
+
+## Running it
+
+**Try it locally on sample data (no Firebase account needed):**
+
+```bash
+python -m http.server 5500 --directory public
+# open http://localhost:5500/preview.html
+```
+
+**Run it against your own Firebase project:**
+
+1. Create a Firebase project; enable **Authentication → Email/Password → Email link** and create a **Firestore** database.
+2. Copy `public/firebase-config.example.js` to `public/firebase-config.js` and fill in your web app config.
+3. Copy `public/app-config.example.js` to `public/app-config.js`. Put your email in `superAdmins` **and** in `isSuper()` in `firestore.rules`.
+4. Deploy with `firebase deploy --only "firestore:rules,hosting" --project <your-project>`, then sign in with your email. The first admin's record and a default company are created automatically.
+
+**Build and deploy the demo:**
+
+```bash
+python tools/build_demo.py
+firebase deploy --only hosting --config firebase.demo.json --project <demo-project>
+```
+
+## Notes
+
+- On the free Spark plan, Firebase sends at most 5 sign-in link emails per day; the Blaze plan raises this to 25,000.

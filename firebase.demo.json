@@ -1,0 +1,12 @@
+{
+  "hosting": {
+    "public": "demo-dist",
+    "ignore": ["**/.*"],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|css|svg)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
+  }
+}
