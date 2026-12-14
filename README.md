@@ -5,6 +5,10 @@ An HR system for a team that manages **several companies** from one place: emplo
 **▶ Live demo: [hr-platform-demo.web.app](https://hr-platform-demo.web.app)**
 No sign-up needed. The demo runs on fictional sample data (nothing is stored; a reload resets it). Use the bar at the bottom to view it as an **Admin**, a **Manager**, an **Employee**, or someone from **another company**. The UI is available in English and Georgian.
 
+**🎬 2-minute walkthrough** (click to play):
+
+[![2-minute walkthrough of HR Platform](docs/walkthrough-thumbnail.png)](https://hr-platform-demo.web.app/walkthrough.html)
+
 ## Features
 
 - **Sign-in without passwords**: Firebase Auth email links; access is limited to people in the directory.

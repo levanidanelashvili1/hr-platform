@@ -48,6 +48,39 @@ INDEX = """<!doctype html>
 </html>
 """
 
+WATCH = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR Platform — 2-minute walkthrough</title>
+<meta name="description" content="A 2-minute narrated walkthrough of HR Platform: leave management, team calendar, multi-company branding, role-based access.">
+<meta property="og:title" content="HR Platform — 2-minute walkthrough">
+<meta property="og:image" content="walkthrough-thumbnail.png">
+<link rel="icon" type="image/svg+xml" href="demo/favicon.svg">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px;
+    background:radial-gradient(90% 70% at 100% 0%,rgba(111,153,195,.35) 0%,transparent 60%),linear-gradient(160deg,#0D2951 0%,#0A2142 100%);
+    color:#E5ECF5;font:15px/1.5 Inter,Segoe UI,system-ui,sans-serif}
+  h1{margin:0;font-size:26px;color:#fff;letter-spacing:-.01em}
+  p{margin:0;color:#B9C7DA;text-align:center}
+  video{width:min(1100px,100%);aspect-ratio:1440/900;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.45);background:#000}
+  nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  a{color:#0D2951;background:#fff;text-decoration:none;font-weight:700;padding:9px 16px;border-radius:999px}
+  a.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+</style>
+</head>
+<body>
+<h1>HR Platform — 2-minute walkthrough</h1>
+<p>Narrated tour of the live demo: approvals, leave requests, team calendar, multi-company branding, role-based access and the code.</p>
+<video src="walkthrough.mp4" poster="walkthrough-thumbnail.png" controls playsinline preload="metadata"></video>
+<nav><a href="./">Open the live demo</a><a class="ghost" href="https://github.com/levanidanelashvili1/hr-platform">Source code on GitHub</a></nav>
+</body>
+</html>
+"""
+
 
 def main():
     # Empty the folder file by file (the folder itself may be held open by a local server or OneDrive).
@@ -72,6 +105,14 @@ def main():
         (OUT / 'demo' / name).write_bytes(data)
     version = digest.hexdigest()[:10]
     (OUT / 'index.html').write_text(INDEX.replace('{v}', version), encoding='utf-8')
+    # walkthrough video (tools/record_demo.py) + a small player page at /walkthrough.html
+    video = ROOT / 'video' / 'hr-platform-walkthrough.mp4'
+    if video.exists():
+        (OUT / 'walkthrough.mp4').write_bytes(video.read_bytes())
+        thumb = ROOT / 'video' / 'walkthrough-thumbnail.png'
+        if thumb.exists():
+            (OUT / 'walkthrough-thumbnail.png').write_bytes(thumb.read_bytes())
+        (OUT / 'walkthrough.html').write_text(WATCH, encoding='utf-8')
     # guard: nothing organisation-specific may end up in the demo.
     # The terms live in tools/private-terms.txt (one per line, git-ignored), so the list itself is never published.
     terms_file = ROOT / 'tools' / 'private-terms.txt'
