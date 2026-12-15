@@ -1,6 +1,6 @@
 # HR Platform
 
-An HR system for a team that manages **several companies** from one place: employee directory and org chart, leave requests with approvals, a team calendar, leave balances, and per-company branding. It was built to replace a Sage HR subscription for a real HR team and is in production use; this repository contains the code with all organisation-specific details removed.
+An HR system for a team that manages **several companies** from one place: employee directory and org chart, leave requests with approvals, a team calendar, leave balances, and per-company branding. It was built as a replacement for a Sage HR subscription; this repository contains the code with all organisation-specific details removed.
 
 **▶ Live demo: [hr-platform-demo.web.app](https://hr-platform-demo.web.app)**
 No sign-up needed. The demo runs on fictional sample data (nothing is stored; a reload resets it). Use the bar at the bottom to view it as an **Admin**, a **Manager**, an **Employee**, or someone from **another company**. The UI is available in English and Georgian.
