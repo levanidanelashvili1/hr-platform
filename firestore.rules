@@ -28,6 +28,12 @@ service cloud.firestore {
     function isManagerOf(email) {
       return isEmployee() && exists(empPath(email)) && get(empPath(email)).data.managerId == myEmail();
     }
+    // profile photo: none, or a small JPEG/PNG/WebP image stored inline (the app shrinks it to ~15 KB)
+    function validPhoto() {
+      return request.resource.data.get('photo', null) == null
+        || (request.resource.data.photo is string && request.resource.data.photo.size() < 150000
+            && request.resource.data.photo.matches('data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+'));
+    }
     function onlyChanges(keys) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
     }
@@ -48,9 +54,11 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (signedIn() && email == myEmail())
         || (isEmployee() && resource.data.companyId == myCompany());
-      allow create, delete: if isAdmin();
-      // Admins edit everything; people may edit only their own work phone and location.
-      allow update: if isAdmin() || (isEmployee() && email == myEmail() && onlyChanges(['workPhone', 'location']));
+      allow create: if isAdmin() && validPhoto();
+      allow delete: if isAdmin();
+      // Admins edit everything; people may edit only their own work phone, location and profile photo.
+      allow update: if validPhoto()
+        && (isAdmin() || (isEmployee() && email == myEmail() && onlyChanges(['workPhone', 'location', 'photo'])));
     }
 
     match /personal/{email} {

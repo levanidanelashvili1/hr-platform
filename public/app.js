@@ -36,6 +36,9 @@
   ];
   function ltOf(id) { return LT.filter(function (x) { return x.id === id; })[0] || { id: id, c: '#7A879A', allow: null }; }
   var LOCATIONS = ['Tbilisi', 'Batumi', 'Kutaisi', 'Remote'];
+  // values the app itself creates (default team names, the location list) are stored in English and shown translated
+  var BUILTIN = { General: 'dept.general', People: 'dept.people', Tbilisi: 'loc.tbilisi', Batumi: 'loc.batumi', Kutaisi: 'loc.kutaisi', Remote: 'loc.remote' };
+  function label(v) { return BUILTIN[v] ? t(BUILTIN[v]) : (v || ''); }
   var EMP_TYPES = ['full', 'part', 'contract'];
   var COUNTRIES = ['GE', 'AM', 'AZ', 'TR', 'UA', 'DE', 'GB', 'US', 'OT'];
 
@@ -69,6 +72,7 @@
       'when.today': 'today', 'when.tomorrow': 'tomorrow', 'when.in': 'in {n} days',
       'ooo.back': 'back after {n} days', 'ooo.back1': 'back tomorrow',
       'bal.available': '{n} days available', 'bal.nextYear': '{y}: {n} left', 'bal.used': '{n} days used', 'bal.updated': 'updated at {date}', 'bal.pending': '{n} pending', 'bal.prorated': 'prorated', 'to.prorated': 'Prorated from start date {date} (full year: {n} days)',
+      'dept.general': 'General', 'dept.people': 'People', 'loc.tbilisi': 'Tbilisi', 'loc.batumi': 'Batumi', 'loc.kutaisi': 'Kutaisi', 'loc.remote': 'Remote',
       'cal.search': 'Search', 'cal.allTeams': 'All teams', 'cal.period': 'Period', 'cal.p2': 'Next 2 weeks', 'cal.p4': 'Next 4 weeks', 'cal.pm': 'Month', 'cal.holiday': 'Public holiday', 'cal.pendingLegend': 'Pending approval', 'cal.nobody': 'No people to show.', 'cal.bday': 'Birthday', 'cal.anniv': 'Work anniversary',
       'h.ny': 'New Year', 'h.xmas': 'Orthodox Christmas', 'h.epiph': 'Epiphany', 'h.mother': "Mother's Day", 'h.women': "International Women's Day", 'h.unity': 'National Unity Day', 'h.victory': 'Victory Day', 'h.andrew': "St. Andrew's Day", 'h.family': 'Family Sanctity Day', 'h.indep': 'Independence Day', 'h.mary': 'Mariamoba', 'h.svetitskhoveli': 'Svetitskhovloba', 'h.george': 'Giorgoba', 'h.easter': 'Orthodox Easter',
       'prof.employee': 'Employee', 'prof.personal': 'Personal', 'prof.timeoff': 'Time off',
@@ -96,6 +100,7 @@
       'b.request': 'Request time off', 'b.approve': 'Approve', 'b.reject': 'Reject', 'b.withdraw': 'Cancel request', 'b.close': 'Close', 'b.delete': 'Delete employee', 'b.today': 'Today',
       'm.policyReq': 'Please select a time off policy.', 'm.dateReq': 'Please select the date(s).', 'm.endBeforeStart': 'End date must be on or after the start date.', 'm.noWorkdays': 'The selected dates have no working days.',
       'm.exceeds': 'This exceeds your balance ({left} days available). Submit anyway?', 'm.exceedsY': 'This exceeds your {y} balance ({left} days available). Submit anyway?', 'm.nameReq': 'Name is required.', 'm.delConfirm': 'Delete this employee and all of their records?',
+      'ph.add': 'Add photo', 'ph.change': 'Change photo', 'ph.remove': 'Remove photo', 'ph.removeQ': 'Remove the profile photo?', 'ph.bad': 'This file could not be opened as a picture.', 'ph.saved': 'Photo saved', 'ph.gone': 'Photo removed',
       't.saved': 'Saved', 't.requested': 'Time off request submitted', 't.approved': 'Request approved', 't.rejected': 'Request rejected', 't.withdrawn': 'Request cancelled', 't.deleted': 'Employee deleted', 't.added': 'Employee added'
     },
     ka: {
@@ -126,6 +131,7 @@
       'when.today': 'დღეს', 'when.tomorrow': 'ხვალ', 'when.in': '{n} დღეში',
       'ooo.back': 'ბრუნდება {n} დღეში', 'ooo.back1': 'ბრუნდება ხვალ',
       'bal.available': 'ხელმისაწვდომია {n} დღე', 'bal.nextYear': '{y} წელს: {n} დარჩა', 'bal.used': 'გამოყენებულია {n} დღე', 'bal.updated': 'განახლდა {date}', 'bal.pending': '{n} მოლოდინში', 'bal.prorated': 'პროპორციული', 'to.prorated': 'პროპორციულად, დაწყების თარიღიდან {date} (სრული წელი: {n} დღე)',
+      'dept.general': 'ზოგადი', 'dept.people': 'ადამიანური რესურსები', 'loc.tbilisi': 'თბილისი', 'loc.batumi': 'ბათუმი', 'loc.kutaisi': 'ქუთაისი', 'loc.remote': 'დისტანციური',
       'cal.search': 'ძებნა', 'cal.allTeams': 'ყველა გუნდი', 'cal.period': 'პერიოდი', 'cal.p2': 'მომდევნო 2 კვირა', 'cal.p4': 'მომდევნო 4 კვირა', 'cal.pm': 'თვე', 'cal.holiday': 'უქმე დღე', 'cal.pendingLegend': 'ელოდება დამტკიცებას', 'cal.nobody': 'საჩვენებელი თანამშრომელი არ არის.', 'cal.bday': 'დაბადების დღე', 'cal.anniv': 'სამსახურის წლისთავი',
       'h.ny': 'ახალი წელი', 'h.xmas': 'შობა', 'h.epiph': 'ნათლისღება', 'h.mother': 'დედის დღე', 'h.women': 'ქალთა საერთაშორისო დღე', 'h.unity': 'ეროვნული ერთიანობის დღე', 'h.victory': 'ფაშიზმზე გამარჯვების დღე', 'h.andrew': 'ანდრია პირველწოდებულის დღე', 'h.family': 'ოჯახის სიწმინდის დღე', 'h.indep': 'დამოუკიდებლობის დღე', 'h.mary': 'მარიამობა', 'h.svetitskhoveli': 'სვეტიცხოვლობა', 'h.george': 'გიორგობა', 'h.easter': 'აღდგომა',
       'prof.employee': 'სამსახურებრივი', 'prof.personal': 'პირადი', 'prof.timeoff': 'შვებულება',
@@ -153,6 +159,7 @@
       'b.request': 'შვებულების მოთხოვნა', 'b.approve': 'დამტკიცება', 'b.reject': 'უარყოფა', 'b.withdraw': 'მოთხოვნის გაუქმება', 'b.close': 'დახურვა', 'b.delete': 'თანამშრომლის წაშლა', 'b.today': 'დღეს',
       'm.policyReq': 'აირჩიეთ შვებულების ტიპი.', 'm.dateReq': 'აირჩიეთ თარიღ(ებ)ი.', 'm.endBeforeStart': 'დასრულების თარიღი დაწყებამდე ვერ იქნება.', 'm.noWorkdays': 'არჩეულ თარიღებში სამუშაო დღე არ არის.',
       'm.exceeds': 'ეს აღემატება თქვენს ბალანსს (ხელმისაწვდომია {left} დღე). მაინც გავაგზავნოთ?', 'm.exceedsY': 'ეს აღემატება {y} წლის ბალანსს (ხელმისაწვდომია {left} დღე). მაინც გავაგზავნოთ?', 'm.nameReq': 'სახელი სავალდებულოა.', 'm.delConfirm': 'წავშალოთ თანამშრომელი და მისი ყველა ჩანაწერი?',
+      'ph.add': 'ფოტოს დამატება', 'ph.change': 'ფოტოს შეცვლა', 'ph.remove': 'ფოტოს წაშლა', 'ph.removeQ': 'წავშალოთ პროფილის ფოტო?', 'ph.bad': 'ფაილი სურათად ვერ გაიხსნა.', 'ph.saved': 'ფოტო შენახულია', 'ph.gone': 'ფოტო წაიშალა',
       't.saved': 'შენახულია', 't.requested': 'მოთხოვნა გაიგზავნა', 't.approved': 'მოთხოვნა დამტკიცდა', 't.rejected': 'მოთხოვნა უარყოფილია', 't.withdrawn': 'მოთხოვნა გაუქმდა', 't.deleted': 'თანამშრომელი წაიშალა', 't.added': 'თანამშრომელი დაემატა'
     }
   };
@@ -185,6 +192,7 @@
     id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16a3.4 3.4 0 0 1 6.4 0M14 10h4M14 13.5h3"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     building: '<rect x="4" y="3" width="11" height="18" rx="1"/><path d="M15 9h4a1 1 0 0 1 1 1v11M8 7h3M8 11h3M8 15h3M9.5 21v-3"/>',
     blank: ''
@@ -231,7 +239,10 @@
   function initials(n) { return n.split(/\s+/).filter(Boolean).map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase(); }
   var AV = [['#E3EEFA', '#1F4E8C'], ['#E4F3EA', '#1E6B3A'], ['#FCEBDD', '#9A4B12'], ['#F1E8FC', '#6B3FA0'], ['#FCE7EF', '#A3264F'], ['#DFF3F3', '#0E6B6B'], ['#FFF3D4', '#856000'], ['#E9EDF2', '#334155']];
   function avColor(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return AV[h % AV.length]; }
-  function avatar(e, cls) { var c = avColor(e.id); return '<span class="avatar ' + (cls || '') + '" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(initials(e.name)) + '</span>'; }
+  function avatar(e, cls) {
+    if (e.photo && /^data:image\/(jpeg|png|webp);base64,/.test(e.photo)) return '<span class="avatar has-photo ' + (cls || '') + '"><img src="' + esc(e.photo) + '" alt=""></span>';
+    var c = avColor(e.id); return '<span class="avatar ' + (cls || '') + '" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(initials(e.name)) + '</span>';
+  }
   function plural(n, one, many) { return t(n === 1 ? one : many, { n: n }); }
   function dur(fromIso) {
     var a = parse(fromIso), b = todayDate(); if (b < a) return '';
@@ -269,7 +280,7 @@
   function nextWorkday(s) { var d = addDays(s, 1); while (!isWorkday(d)) d = addDays(d, 1); return d; }
 
   /* ================= Firestore sync ================= */
-  var EMP_FIELDS = ['name', 'email', 'companyId', 'title', 'dept', 'managerId', 'role', 'startDate', 'birthday', 'location', 'workPhone', 'empType', 'status'];
+  var EMP_FIELDS = ['name', 'email', 'companyId', 'title', 'dept', 'managerId', 'role', 'startDate', 'birthday', 'location', 'workPhone', 'empType', 'status', 'photo'];
   var COMPANY_FIELDS = ['name', 'logo', 'primary', 'accent'];
   var PERSONAL_FIELDS = ['birthDate', 'street', 'city', 'postcode', 'country', 'homePhone', 'mobile', 'personalEmail', 'pid', 'tax', 'children'];
   var LEAVE_FIELDS = ['empId', 'companyId', 'type', 'from', 'to', 'part', 'days', 'note', 'status', 'created', 'updated', 'decidedBy'];
@@ -492,7 +503,7 @@
     // Another company selected in the top bar: show that company's people. Own company / all companies: my own team.
     var cc = curCompany(), other = cc && cc !== u.companyId;
     var team = other ? activeEmps() : allActive().filter(function (e) { return e.dept === u.dept && e.companyId === u.companyId; });
-    var teamLabel = other ? companyName(cc) : u.dept;
+    var teamLabel = other ? companyName(cc) : label(u.dept);
     h += card('calendar', '<a class="ul" data-go="calendar">' + t('dash.twoWeeks', { team: esc(teamLabel) }) + '</a>', team.length ? calTable({ start: weekStart(new Date()), days: 14 }, team, true) : '<div class="empty">' + t('cal.nobody') + '</div>');
     h += '</div><div class="dcol dright">';
     var cel = celebrations(30);
@@ -527,7 +538,7 @@
     var people = activeEmps().filter(function (e) { return (!session.calDept || e.dept === session.calDept) && (!q || (e.name + ' ' + e.title).toLowerCase().indexOf(q) >= 0); });
     var h = '<div class="sc-top"><button class="btn" data-act="new-leave">' + icon('plus') + t('b.request') + '</button></div>';
     h += '<div class="sc-bar"><div class="uline-search">' + icon('search') + '<input type="search" id="cal-q" placeholder="' + esc(t('cal.search')) + '" value="' + esc(session.calQ) + '"></div>';
-    h += '<select id="cal-dept" class="sel"><option value="">' + t('cal.allTeams') + '</option>' + depts.map(function (d) { return '<option' + (d === session.calDept ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>';
+    h += '<select id="cal-dept" class="sel"><option value="">' + t('cal.allTeams') + '</option>' + depts.map(function (d) { return '<option value="' + esc(d) + '"' + (d === session.calDept ? ' selected' : '') + '>' + esc(label(d)) + '</option>'; }).join('') + '</select>';
     h += '<div class="sp"></div><div class="sc-period"><label>' + t('cal.period') + '</label><div class="sc-pnav"><button class="sc-arrow" data-act="prev">' + icon('left') + '</button>';
     h += '<select id="cal-period" class="sel">' + [[14, 'cal.p2'], [28, 'cal.p4'], ['month', 'cal.pm']].map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(session.calPeriod) ? ' selected' : '') + '>' + t(o[1]) + '</option>'; }).join('') + '</select>';
     h += '<button class="sc-arrow" data-act="next">' + icon('right') + '</button></div><div class="sc-range">' + range(iso(rg.start), iso(end)) + ' · <a data-act="today">' + t('b.today') + '</a></div></div></div>';
@@ -572,7 +583,7 @@
     function colCls(x) { return (x.wk ? ' wk' : '') + (x.hol ? ' hol' : '') + (x.s === today ? ' today' : ''); }
     var groups = {};
     var byCo = !mini && !curCompany();
-    people.forEach(function (e) { var g = byCo ? companyName(e.companyId) + ' · ' + e.dept : e.dept; (groups[g] = groups[g] || []).push(e); });
+    people.forEach(function (e) { var g = byCo ? companyName(e.companyId) + ' · ' + label(e.dept) : label(e.dept); (groups[g] = groups[g] || []).push(e); });
     // phones (CSS): the name column is hidden; the team label and each person's full name get a row of their own above the days
     var span = days.length + 1;
     var h = '<div class="sc-wrap' + (mini ? ' mini' : '') + '"><table class="sc">';
@@ -616,10 +627,13 @@
     var h = '<div class="prof"><aside class="psub"><div class="psub-h">' + avatar(e, 'sm') + '<b>' + esc(e.name) + '</b></div>';
     h += tabs.map(function (x) { return '<a data-ptab="' + x[0] + '" class="' + (session.profileTab === x[0] ? 'active' : '') + '">' + icon(x[1]) + '<span>' + t('prof.' + x[0]) + '</span>' + (session.profileTab === x[0] ? icon('right') : '') + '</a>'; }).join('');
     h += '</aside><section class="pbody">';
-    h += '<div class="phead">' + avatar(e, 'xl') + '<div class="phead-t"><h1>' + esc(e.name) + '</h1><div class="phead-sub">' + esc(e.title || '') + '</div><div class="phead-tags">' +
+    var canPhoto = e.id === session.userId || isAdmin();
+    h += '<div class="phead"><div class="ph-av"><div class="ph-pic">' + avatar(e, 'xl') +
+      (canPhoto ? '<label class="ph-cam" title="' + esc(t(e.photo ? 'ph.change' : 'ph.add')) + '">' + icon('camera') + '<span class="sr">' + t(e.photo ? 'ph.change' : 'ph.add') + '</span><input type="file" id="photo-file" data-id="' + esc(e.id) + '" accept="image/*"></label>' : '') + '</div>' +
+      (canPhoto && e.photo ? '<button type="button" class="ph-del" data-act="photo-del" data-id="' + esc(e.id) + '">' + t('ph.remove') + '</button>' : '') + '</div><div class="phead-t"><h1>' + esc(e.name) + '</h1><div class="phead-sub">' + esc(e.title || '') + '</div><div class="phead-tags">' +
       (companyName(e.companyId) ? '<span class="tag">' + icon('building') + esc(companyName(e.companyId)) + '</span>' : '') +
-      (e.dept ? '<span class="tag">' + icon('users') + esc(e.dept) + '</span>' : '') +
-      '<span class="tag">' + icon('user') + t('role.' + e.role) + '</span>' + (e.location ? '<span class="tag">' + esc(e.location) + '</span>' : '') +
+      (e.dept ? '<span class="tag">' + icon('users') + esc(label(e.dept)) + '</span>' : '') +
+      '<span class="tag">' + icon('user') + t('role.' + e.role) + '</span>' + (e.location ? '<span class="tag">' + esc(label(e.location)) + '</span>' : '') +
       (isAway(e.id) ? '<span class="tag away-tag">' + t('co.away') + '</span>' : '') + '</div></div></div>';
     h += session.profileTab === 'personal' ? profPersonal(e) : session.profileTab === 'timeoff' ? profTimeoff(e) : profEmployee(e);
     return h + '</section></div>';
@@ -627,7 +641,7 @@
   function employeeCard(e) {
     var m = e.managerId ? emp(e.managerId) : null;
     var h = '<div class="ecard"><div class="ecard-h">' + avatar(e) + '<div><b>' + esc(e.name) + '</b><div class="pmeta">' + esc(e.title) + '</div></div></div><table class="kv">';
-    [[t('f.team'), esc(e.dept)], [t('f.reportsTo'), m ? esc(m.name) : '—'], [t('f.location'), esc(e.location)], [t('f.workEmail'), esc(e.email)], [t('f.workPhone'), esc(e.workPhone || '—')]].forEach(function (r) { h += '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; });
+    [[t('f.team'), esc(label(e.dept))], [t('f.reportsTo'), m ? esc(m.name) : '—'], [t('f.location'), esc(label(e.location))], [t('f.workEmail'), esc(e.email)], [t('f.workPhone'), esc(e.workPhone || '—')]].forEach(function (r) { h += '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; });
     return h + '</table><a class="ecard-close" data-go="company">' + t('b.close') + '</a></div>';
   }
   function profEmployee(e) {
@@ -642,7 +656,7 @@
     h += fld(t('f.manager'), admin ? '<select name="managerId">' + opt('', t('f.none'), e.managerId || '') + activeEmps().filter(function (x) { return x.id !== e.id; }).map(function (x) { return opt(x.id, x.name, e.managerId); }).join('') + '</select>' : '<div class="ro person-ro">' + (m ? avatar(m, 'xs') + esc(m.name) : '—') + '</div>');
     h += fld(t('f.team'), '<input name="dept" value="' + esc(e.dept) + '"' + dis + '>', fmtNum(e.startDate) + ' - ' + t('f.current') + '<br>' + dur(e.startDate));
     h += fld(t('cos.company'), admin ? '<select name="companyId">' + state.companies.map(function (c) { return opt(c.id, c.name, e.companyId); }).join('') + '</select>' : '<div class="ro">' + esc(companyName(e.companyId)) + '</div>');
-    h += fld(t('f.location'), '<select name="location"' + selfDis + '>' + LOCATIONS.map(function (x) { return opt(x, x, e.location); }).join('') + '</select>');
+    h += fld(t('f.location'), '<select name="location"' + selfDis + '>' + LOCATIONS.map(function (x) { return opt(x, label(x), e.location); }).join('') + '</select>');
     if (admin) {
       h += '<div class="admin-box"><h3>' + t('f.admin') + '</h3>';
       h += fld(t('f.name'), '<input name="name" value="' + esc(e.name) + '" required>');
@@ -720,8 +734,8 @@
     var h = '<div class="co-head"><h1>' + t('co.title') + '</h1>' + (isAdmin() ? '<button class="btn" data-act="add-emp">' + icon('plus') + t('co.add') + '</button>' : '') + '</div>';
     h += '<a class="filters-tg" data-act="toggle-filters">' + icon(session.filtersOpen ? 'up' : 'down') + t('co.filters') + '</a>';
     if (session.filtersOpen) {
-      h += '<div class="filters">' + fld(t('co.teams'), '<select id="co-team">' + opt('', t('co.allTeams'), f.team) + teams.map(function (x) { return opt(x, x, f.team); }).join('') + '</select>');
-      h += fld(t('co.locations'), '<select id="co-loc">' + opt('', t('co.allLocations'), f.loc) + locs.map(function (x) { return opt(x, x, f.loc); }).join('') + '</select>');
+      h += '<div class="filters">' + fld(t('co.teams'), '<select id="co-team">' + opt('', t('co.allTeams'), f.team) + teams.map(function (x) { return opt(x, label(x), f.team); }).join('') + '</select>');
+      h += fld(t('co.locations'), '<select id="co-loc">' + opt('', t('co.allLocations'), f.loc) + locs.map(function (x) { return opt(x, label(x), f.loc); }).join('') + '</select>');
       h += fld(t('co.working'), '<select id="co-status">' + opt('', t('co.everyone'), f.status) + opt('working', t('co.workingNow'), f.status) + opt('away', t('co.away'), f.status) + '</select>') + '</div>';
     }
     h += '<div class="co-bar"><span>' + t('co.count', { n: list.length }) + '</span><div class="sp"></div>';
@@ -732,7 +746,7 @@
       h += '<div class="dir-grid">' + list.map(function (e) { return '<div class="dcard" data-act="profile" data-id="' + e.id + '">' + (isAway(e.id) ? '<span class="away">' + t('co.away') + '</span>' : '') + avatar(e, 'lg') + '<b>' + esc(e.name) + '</b><div class="pmeta">' + esc(e.title) + '</div>' + (curCompany() ? '' : '<div class="co-tag">' + esc(companyName(e.companyId)) + '</div>') + '</div>'; }).join('') + '</div>';
     } else {
       h += '<div class="wcard flush"><table class="list"><thead><tr><th>' + t('f.name') + '</th><th>' + t('f.team') + '</th><th>' + t('f.location') + '</th><th>' + t('f.workEmail') + '</th><th>' + t('f.workPhone') + '</th></tr></thead><tbody>';
-      h += list.map(function (e) { return '<tr><td>' + personLink(e) + (isAway(e.id) ? ' <span class="away away-in">' + t('co.away') + '</span>' : '') + '</td><td>' + esc(e.dept) + '</td><td>' + esc(e.location) + '</td><td>' + esc(e.email) + '</td><td>' + esc(e.workPhone || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      h += list.map(function (e) { return '<tr><td>' + personLink(e) + (isAway(e.id) ? ' <span class="away away-in">' + t('co.away') + '</span>' : '') + '</td><td>' + esc(label(e.dept)) + '</td><td>' + esc(label(e.location)) + '</td><td>' + esc(e.email) + '</td><td>' + esc(e.workPhone || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
     }
     return h;
   }
@@ -762,7 +776,7 @@
     h += fld(t('cos.company'), '<select name="companyId">' + state.companies.map(function (c) { return opt(c.id, c.name, curCompany() || me().companyId); }).join('') + '</select>');
     h += '<div class="two">' + fld(t('f.title'), '<input name="title">') + fld(t('f.team'), '<input name="dept">') + '</div>';
     h += '<div class="two">' + fld(t('f.start'), '<input type="date" name="startDate" value="' + todayIso() + '">') + fld(t('f.dob'), '<input type="date" name="birthDate">') + '</div>';
-    h += '<div class="two">' + fld(t('f.manager'), '<select name="managerId">' + opt('', t('f.none'), '') + activeEmps().map(function (x) { return opt(x.id, x.name, ''); }).join('') + '</select>') + fld(t('f.location'), '<select name="location">' + LOCATIONS.map(function (x) { return opt(x, x, 'Tbilisi'); }).join('') + '</select>') + '</div>';
+    h += '<div class="two">' + fld(t('f.manager'), '<select name="managerId">' + opt('', t('f.none'), '') + activeEmps().map(function (x) { return opt(x.id, x.name, ''); }).join('') + '</select>') + fld(t('f.location'), '<select name="location">' + LOCATIONS.map(function (x) { return opt(x, label(x), 'Tbilisi'); }).join('') + '</select>') + '</div>';
     h += fld(t('f.role'), '<select name="role">' + ['employee', 'manager', 'admin'].map(function (x) { return opt(x, t('role.' + x), 'employee'); }).join('') + '</select>');
     return h + '<div class="m-foot"><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
   }
@@ -908,6 +922,31 @@
     };
     fr.readAsDataURL(file);
   }
+  /* Profile photo: centre-cropped to a square, shrunk to 256 px JPEG (~15 KB) and kept on the employee record. */
+  function photoDataUrl(img) {
+    var side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height), cv = document.createElement('canvas'), n = 256;
+    cv.width = n; cv.height = n;
+    var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, n, n);
+    g.drawImage(img, ((img.naturalWidth || img.width) - side) / 2, ((img.naturalHeight || img.height) - side) / 2, side, side, 0, 0, n, n);
+    var url = cv.toDataURL('image/jpeg', 0.85);
+    if (url.length > 90000) url = cv.toDataURL('image/jpeg', 0.7);
+    return url.length > 110000 ? null : url;
+  }
+  function handlePhotoFile(file, id) {
+    var e = emp(id); if (!file || !e || !(e.id === session.userId || isAdmin())) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var url = photoDataUrl(img); if (!url) { alert(t('ph.bad')); return; }
+        e.photo = url; save(); render(); toast(t('ph.saved'));
+      };
+      img.onerror = function () { alert(t('ph.bad')); };
+      img.src = fr.result;
+    };
+    fr.onerror = function () { alert(t('ph.bad')); };
+    fr.readAsDataURL(file);
+  }
   function logoThumb(c) { return c.logo ? '<span class="co-logo"><img src="' + esc(c.logo) + '" alt=""></span>' : '<span class="co-logo empty">' + icon('building') + '</span>'; }
   function swatches(c) { return c.primary ? '<span class="co-sw"><i style="background:' + esc(c.primary) + '"></i><i style="background:' + esc(c.accent || c.primary) + '"></i></span>' : ''; }
   function companiesForm() {
@@ -1019,6 +1058,7 @@
       case 'toggle-side': session.side = !session.side; try { localStorage.setItem(SIDE_KEY, session.side ? '1' : '0'); } catch (e) { /* ignore */ } renderSide(); break;
       case 'expand-search': session.side = false; try { localStorage.setItem(SIDE_KEY, '0'); } catch (e) { /* ignore */ } renderSide(); var s = $('emp-search'); if (s) s.focus(); break;
       case 'toggle-filters': session.filtersOpen = !session.filtersOpen; render(); break;
+      case 'photo-del': { var pe = emp(id); if (pe && (pe.id === session.userId || isAdmin()) && confirm(t('ph.removeQ'))) { pe.photo = null; save(); render(); toast(t('ph.gone')); } break; }
       case 'bal-more': session.balAll = !session.balAll; render(); break;
       case 'bal-year': session.balY = +x.getAttribute('data-y'); render(); break;
       case 'pol-details': session.to.policy = id; render(); var rq = $('to-requests'); if (rq) rq.scrollIntoView({ behavior: 'smooth' }); break;
@@ -1049,6 +1089,7 @@
     if (id === 'to-status') { session.to.status = tg.value; render(); return; }
     if (tg.closest('#f-req')) { readReq(); openModal(reqForm()); return; }
     if (id === 'coe-file') { handleLogoFile(tg.files && tg.files[0]); return; }
+    if (id === 'photo-file') { handlePhotoFile(tg.files && tg.files[0], tg.getAttribute('data-id')); tg.value = ''; return; }
     if ((id === 'coe-primary' || id === 'coe-accent') && session.coEdit) {
       var nm2 = $('coe-name'); if (nm2) session.coEdit.name = nm2.value;
       if (id === 'coe-primary') session.coEdit.primary = ensureDark(tg.value); else session.coEdit.accent = tg.value;

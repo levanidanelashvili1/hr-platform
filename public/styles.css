@@ -933,3 +933,28 @@ main{padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-
   .hrow .person{width:auto;flex:1 1 220px;min-width:0}
   .hact{margin-left:auto}
 }
+/* phones and tablets: time-off filters as full-width fields (type on its own line, year + status side by side) */
+@media (max-width:900px), (max-height:500px) and (hover:none){
+  .to-filters{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:8px;margin:12px 0 8px}
+  .to-filters select,.to-filters select.bare{width:100%;max-width:none;height:44px;border:1px solid var(--input);border-radius:10px;background-color:#fff;padding:0 8px 0 12px;font-weight:500;font-size:14px;text-overflow:ellipsis}
+  .sc-bar #cal-dept{grid-column:1 / -1}
+  .to-filters select:first-child{grid-column:1 / -1}
+}
+/* Georgian has no lowercase/uppercase pair in UI text: "uppercase" would switch to Mtavruli letters, so keep the normal script */
+html[lang="ka"] *{text-transform:none!important}
+@media (max-width:340px){
+  .to-filters{grid-template-columns:1fr}
+}
+/* profile photos */
+.avatar.has-photo{background:#E5E7EB;overflow:hidden;padding:0}
+.avatar.has-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ph-av{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+.ph-pic{position:relative;line-height:0}
+.ph-cam{position:absolute;right:-6px;bottom:-2px;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px rgba(16,24,40,.18);
+  display:flex;align-items:center;justify-content:center;color:var(--navy);cursor:pointer;transition:transform .12s}
+.ph-cam:hover{transform:scale(1.06)}
+.ph-cam svg.i{width:17px;height:17px}
+.ph-cam input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.ph-del{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;cursor:pointer;padding:2px 4px}
+.ph-del:hover{color:var(--bad)}
