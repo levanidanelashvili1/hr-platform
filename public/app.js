@@ -402,7 +402,7 @@
     }).join('') + '</nav>';
     $('side').innerHTML = h;
   }
-  /* phones: bottom tab bar (shown by CSS below 820px, where the side bar is hidden) */
+  /* phones and tablets in portrait: bottom tab bar (shown by CSS up to 900px wide, or a phone turned sideways; the side bar is hidden there) */
   var TABS = ['dashboard', 'calendar', 'timeoff', 'company', 'profile'];
   function renderTabbar() {
     var bar = $('tabbar');
@@ -915,10 +915,10 @@
     h += '<p class="muted sub" style="margin:0 0 14px">' + t('cos.sub') + '</p><div class="co-list">';
     h += state.companies.map(function (c) {
       var n = state.employees.filter(function (e) { return e.companyId === c.id && e.status !== 'left'; }).length;
-      return '<div class="co-row">' + logoThumb(c) + '<div class="grow"><b>' + esc(c.name) + '</b><div class="muted">' + t('cos.people', { n: n }) + '</div></div>' + swatches(c) +
+      return '<div class="co-row">' + logoThumb(c) + '<div class="grow"><b>' + esc(c.name) + '</b><div class="co-meta"><span class="muted">' + t('cos.people', { n: n }) + '</span>' + swatches(c) + '</div></div><div class="co-acts">' +
         '<button type="button" class="btn sm outline" data-act="co-view" data-id="' + esc(c.id) + '">' + t('cos.view') + '</button>' +
         '<button type="button" class="btn sm outline icon" title="' + esc(t('cos.edit')) + '" data-act="co-edit" data-id="' + esc(c.id) + '">' + icon('edit') + '</button>' +
-        '<button type="button" class="btn sm outline danger icon" title="' + esc(t('cos.del')) + '" data-act="co-del" data-id="' + esc(c.id) + '"' + (n ? ' disabled' : '') + '>' + icon('trash') + '</button></div>';
+        '<button type="button" class="btn sm outline danger icon" title="' + esc(t('cos.del')) + '" data-act="co-del" data-id="' + esc(c.id) + '"' + (n ? ' disabled' : '') + '>' + icon('trash') + '</button></div></div>';
     }).join('');
     h += '</div><button type="button" class="btn outline" style="margin-top:14px" data-act="co-new">' + icon('plus') + t('cos.add') + '</button>';
     return h + '<div class="m-sep" style="margin-top:18px"></div><div class="m-foot"><button type="button" class="btn" data-act="close">' + t('b.close') + '</button></div></div>';
