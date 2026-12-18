@@ -365,7 +365,7 @@
     h += '<div class="dd' + (session.dd === 'qa' ? ' open' : '') + '"><button class="tb-btn" data-dd="qa">' + icon('plus') + '<span>' + t('tb.quick') + '</span>' + icon('down') + '</button>';
     h += '<div class="dd-menu"><a data-act="new-leave">' + icon('calendar') + t('tb.newTimeOff') + '</a></div></div>';
     h += '<div class="dd' + (session.dd === 'user' ? ' open' : '') + '"><button class="tb-btn" data-dd="user">' + avatar(u, 'xs') + '<span>' + esc(u.name) + '</span>' + icon('down') + '</button>';
-    h += '<div class="dd-menu right"><div class="dd-label">' + esc(u.email) + ' · ' + t('role.' + u.role) + '</div>' +
+    h += '<div class="dd-menu right"><div class="dd-label"><b class="dd-name">' + esc(u.name) + '</b>' + esc(u.email) + ' · ' + t('role.' + u.role) + '</div>' +
       '<div class="dd-lang"><span>' + icon('globe') + (lang === 'ka' ? 'ენა' : 'Language') + '</span><div class="tb-lang"><button data-lang="ka" class="' + (lang === 'ka' ? 'on' : '') + '">ქარ</button><button data-lang="en" class="' + (lang === 'en' ? 'on' : '') + '">ENG</button></div></div><a data-go="profile">' + icon('user') + t('nav.profile') + '</a><div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
     if (u.role === 'admin') {
       var cur = session.company, n = function (id) { return allActive().filter(function (e) { return !id || e.companyId === id; }).length; };
@@ -532,13 +532,17 @@
     var groups = {};
     var byCo = !mini && !curCompany();
     people.forEach(function (e) { var g = byCo ? companyName(e.companyId) + ' · ' + e.dept : e.dept; (groups[g] = groups[g] || []).push(e); });
+    // phones (CSS): the name column is hidden; the team label and each person's full name get a row of their own above the days
+    var span = days.length + 1;
     var h = '<div class="sc-wrap' + (mini ? ' mini' : '') + '"><table class="sc">';
     Object.keys(groups).sort().forEach(function (dept) {
+      if (!mini) h += '<tr class="sc-glabel"><th colspan="' + span + '"><span>' + esc(dept) + '</span></th></tr>';
       h += '<tr class="sc-group"><th class="sc-name">' + (mini ? '' : esc(dept)) + '</th>' + days.map(function (x) { return '<th class="' + colCls(x).trim() + '"' + (x.hol ? ' title="' + esc(x.hol) + '"' : '') + '>' + fmtDate(x.d, 'wd') + '</th>'; }).join('') + '</tr>';
       groups[dept].sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (e) {
         var mine = leaves.filter(function (l) { return l.empId === e.id; });
         var bd = e.birthday || '', an = e.startDate ? e.startDate.slice(5) : '', anY = e.startDate ? +e.startDate.slice(0, 4) : 0;
-        h += '<tr><td class="sc-name">' + personLink(e) + '</td>';
+        h += '<tr class="sc-who"><td colspan="' + span + '"><div class="sc-who-in" data-act="profile" data-id="' + e.id + '">' + avatar(e, 'xs') + '<b>' + esc(e.name) + '</b>' + (e.title ? '<span>' + esc(e.title) + '</span>' : '') + '</div></td></tr>';
+        h += '<tr class="sc-days"><td class="sc-name">' + personLink(e) + '</td>';
         days.forEach(function (x) {
           var l = mine.filter(function (y) { return y.from <= x.s && y.to >= x.s; })[0];
           var md = x.s.slice(5), cls = colCls(x), tip = x.hol || '';
