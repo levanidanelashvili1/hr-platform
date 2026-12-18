@@ -414,7 +414,7 @@
     root.setProperty('--sky', a); root.setProperty('--sky-2', cMix(a, '#ffffff', 0.35));
   }
   function render() {
-    renderPending = false;
+    renderPending = false; hideTip();
     if (!me()) { showNoAccess(auth && auth.currentUser ? auth.currentUser.email : ''); return; }
     showApp();
     applyTheme(themeCompany());
@@ -522,6 +522,33 @@
       '<span><i class="pend"></i>' + t('cal.pendingLegend') + '</span><span><i style="background:#FFC0C3"></i>' + t('cal.holiday') + '</span><span><i style="background:rgba(0,128,0,.17)"></i>' + t('cal.bday') + '</span><span><i style="background:rgba(128,0,128,.17)"></i>' + t('cal.anniv') + '</span></div>';
     return h;
   }
+  /* ---- calendar tooltips: what a coloured day is (hover with a mouse, tap on a phone) ---- */
+  function holTip(x) { return { c: '#F0626B', t: x.hol, s: t('cal.holiday') + ' · ' + fmtNum(x.s) }; }
+  function tipAttr(list) { return ' data-tip="' + esc(JSON.stringify(list)) + '"'; }
+  var tipEl = null, tipFor = null;
+  function showTip(cell) {
+    var list; try { list = JSON.parse(cell.getAttribute('data-tip')); } catch (e) { return; }
+    if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl); }
+    tipEl.innerHTML = list.map(function (x) { return '<div class="tip-row"><i style="background:' + esc(x.c) + '"></i><div><b>' + esc(x.t) + '</b>' + (x.s ? '<span>' + esc(x.s) + '</span>' : '') + '</div></div>'; }).join('');
+    tipEl.className = 'tip show'; tipFor = cell;
+    var r = cell.getBoundingClientRect(), w = tipEl.offsetWidth, hh = tipEl.offsetHeight, cx = r.left + r.width / 2;
+    var left = Math.min(Math.max(8, cx - w / 2), window.innerWidth - w - 8), top = r.top - hh - 10;
+    if (top < 64) { top = r.bottom + 10; tipEl.classList.add('below'); }
+    tipEl.style.left = left + 'px'; tipEl.style.top = top + 'px'; tipEl.style.setProperty('--ax', Math.round(cx - left) + 'px');
+  }
+  function hideTip() { if (tipEl) tipEl.className = 'tip'; tipFor = null; }
+  document.addEventListener('pointerover', function (ev) {
+    if (ev.pointerType !== 'mouse') return;
+    var c = ev.target.closest && ev.target.closest('[data-tip]');
+    if (c && c !== tipFor) showTip(c); else if (!c && tipFor) hideTip();
+  });
+  document.addEventListener('click', function (ev) {      // touch screens: tap a day to see it, tap again or elsewhere to close
+    var c = ev.target.closest && ev.target.closest('[data-tip]');
+    if (c && c !== tipFor) showTip(c); else hideTip();
+  });
+  window.addEventListener('scroll', hideTip, true);
+  window.addEventListener('resize', hideTip);
+
   /* Sage-style table: per-team header rows, date numbers in every cell, leave days as coloured pills */
   function calTable(rg, people, mini) {
     var today = todayIso(), days = [];
@@ -537,7 +564,7 @@
     var h = '<div class="sc-wrap' + (mini ? ' mini' : '') + '"><table class="sc">';
     Object.keys(groups).sort().forEach(function (dept) {
       if (!mini) h += '<tr class="sc-glabel"><th colspan="' + span + '"><span>' + esc(dept) + '</span></th></tr>';
-      h += '<tr class="sc-group"><th class="sc-name">' + (mini ? '' : esc(dept)) + '</th>' + days.map(function (x) { return '<th class="' + colCls(x).trim() + '"' + (x.hol ? ' title="' + esc(x.hol) + '"' : '') + '>' + fmtDate(x.d, 'wd') + '</th>'; }).join('') + '</tr>';
+      h += '<tr class="sc-group"><th class="sc-name">' + (mini ? '' : esc(dept)) + '</th>' + days.map(function (x) { return '<th class="' + colCls(x).trim() + '"' + (x.hol ? tipAttr([holTip(x)]) : '') + '>' + fmtDate(x.d, 'wd') + '</th>'; }).join('') + '</tr>';
       groups[dept].sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (e) {
         var mine = leaves.filter(function (l) { return l.empId === e.id; });
         var bd = e.birthday || '', an = e.startDate ? e.startDate.slice(5) : '', anY = e.startDate ? +e.startDate.slice(0, 4) : 0;
@@ -545,16 +572,17 @@
         h += '<tr class="sc-days"><td class="sc-name">' + personLink(e) + '</td>';
         days.forEach(function (x) {
           var l = mine.filter(function (y) { return y.from <= x.s && y.to >= x.s; })[0];
-          var md = x.s.slice(5), cls = colCls(x), tip = x.hol || '';
-          if (bd === md) { cls += ' bday'; tip = e.name + ' · ' + t('cal.bday'); }
-          else if (an === md && x.d.getFullYear() > anY) { cls += ' anniv'; tip = e.name + ' · ' + t('cal.anniv'); }
-          var num = String(x.d.getDate()).padStart(2, '0');
+          var md = x.s.slice(5), cls = colCls(x), tips = [];
+          if (l) tips.push({ c: ltOf(l.type).c, t: t('lt.' + l.type) + (l.status === 'pending' ? ' · ' + t('ls.pending') : ''), s: e.name + ' · ' + numRange(l) + (l.part ? ' · ' + partLong(l) : '') });
+          if (x.hol) tips.push(holTip(x));
+          if (bd === md) { cls += ' bday'; tips.push({ c: '#3DAA5C', t: t('cal.bday'), s: e.name }); }
+          else if (an === md && x.d.getFullYear() > anY) { cls += ' anniv'; tips.push({ c: '#9B4DCA', t: t('cal.anniv') + ' · ' + plural(x.d.getFullYear() - anY, 'dur.y', 'dur.ys'), s: e.name }); }
+          var num = String(x.d.getDate()).padStart(2, '0'), tip = tips.length ? tipAttr(tips) : '';
           if (l) {
             var c = ltOf(l.type).c, prevIn = l.from < x.s && x.s !== first, nextIn = l.to > x.s && x.s !== last;
-            tip = e.name + ' · ' + t('lt.' + l.type) + ' · ' + numRange(l) + (l.part ? ' · ' + partShort(l) : '') + (l.status === 'pending' ? ' · ' + t('ls.pending') : '');
-            h += '<td class="' + cls.trim() + '" title="' + esc(tip) + '"><span class="pill' + (l.status === 'pending' ? ' pending' : '') + (l.part ? ' half' : '') + (prevIn ? ' jl' : '') + (nextIn ? ' jr' : '') + '" style="--c:' + c + ';color:' + textOn(c) + '">' + num + '</span></td>';
+            h += '<td class="' + cls.trim() + '"' + tip + '><span class="pill' + (l.status === 'pending' ? ' pending' : '') + (l.part ? ' half' : '') + (prevIn ? ' jl' : '') + (nextIn ? ' jr' : '') + '" style="--c:' + c + ';color:' + textOn(c) + '">' + num + '</span></td>';
           } else {
-            h += '<td class="' + cls.trim() + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><span class="num">' + num + '</span></td>';
+            h += '<td class="' + cls.trim() + '"' + tip + '><span class="num">' + num + '</span></td>';
           }
         });
         h += '</tr>';
