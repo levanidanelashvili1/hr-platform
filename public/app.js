@@ -377,7 +377,7 @@
     h += '<div class="dd-menu"><a data-act="new-leave">' + icon('calendar') + t('tb.newTimeOff') + '</a></div></div>';
     h += '<div class="dd' + (session.dd === 'user' ? ' open' : '') + '"><button class="tb-btn" data-dd="user">' + avatar(u, 'xs') + '<span>' + esc(u.name) + '</span>' + icon('down') + '</button>';
     h += '<div class="dd-menu right"><div class="dd-label"><b class="dd-name">' + esc(u.name) + '</b>' + esc(u.email) + ' · ' + t('role.' + u.role) + '</div>' +
-      '<div class="dd-lang"><span>' + icon('globe') + (lang === 'ka' ? 'ენა' : 'Language') + '</span><div class="tb-lang"><button data-lang="ka" class="' + (lang === 'ka' ? 'on' : '') + '">ქარ</button><button data-lang="en" class="' + (lang === 'en' ? 'on' : '') + '">ENG</button></div></div>' + (installEvt ? '<a data-act="app-install">' + icon('download') + t('menu.install') + '</a>' : '') + '<a data-go="profile">' + icon('user') + t('nav.profile') + '</a><div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
+      (installEvt ? '<a data-act="app-install">' + icon('download') + t('menu.install') + '</a>' : '') + '<a data-go="profile">' + icon('user') + t('nav.profile') + '</a><div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
     if (u.role === 'admin') {
       var cur = session.company, n = function (id) { return allActive().filter(function (e) { return !id || e.companyId === id; }).length; };
       h += '<div class="dd' + (session.dd === 'co' ? ' open' : '') + '"><button class="tb-btn tb-co-btn" data-dd="co">' + icon('building') + '<span>' + esc(cur ? companyName(cur) : t('cos.all')) + '</span>' + icon('down') + '</button>';
@@ -433,7 +433,8 @@
     document.documentElement.lang = lang;
     renderTopbar(); renderSide(); renderTabbar();
     var fn = { dashboard: vDashboard, calendar: vCalendar, profile: vProfile, company: vCompany, timeoff: vTimeoff }[session.view] || vDashboard;
-    $('main').innerHTML = '<div class="page">' + fn() + '</div>';
+    var cobar = me().role === 'admin' ? '<button type="button" class="m-cobar" data-dd="co">' + icon('building') + '<span>' + esc(session.company ? companyName(session.company) : t('cos.all')) + '</span>' + icon('down') + '</button>' : '';
+    $('main').innerHTML = '<div class="page">' + cobar + fn() + '</div>';
   }
   function go(view, extra) {
     session.view = view; session.dd = null;
