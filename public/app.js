@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var LANG_KEY = 'hrp-lang', SIDE_KEY = 'hrp-side', SIGNIN_EMAIL_KEY = 'hrp-signin-email', COMPANY_KEY = 'hrp-company';
+  var LANG_KEY = 'hrp-lang', SIDE_KEY = 'hrp-side', SIGNIN_EMAIL_KEY = 'hrp-signin-email', SIGNIN_SENT_KEY = 'hrp-signin-sent', COMPANY_KEY = 'hrp-company', IOS_HINT_KEY = 'hrp-ios-hint';
   var CFG = Object.assign({
     appName: 'HR Platform',          // shown on the sign-in screen and messages
     org: 'the company',              // used in "3 years at {org}"
@@ -42,11 +42,16 @@
   /* ================= i18n ================= */
   var I18N = {
     en: {
-      'nav.dashboard': 'Dashboard', 'nav.calendar': 'Calendar', 'nav.profile': 'My profile', 'nav.company': 'Company', 'nav.timeoff': 'Time off',
+      'nav.dashboard': 'Dashboard', 'nav.calendar': 'Calendar', 'nav.profile': 'My profile', 'nav.company': 'Company', 'nav.timeoff': 'Time off', 'nav.profileS': 'Profile',
       'tb.quick': 'Quick actions', 'tb.newTimeOff': 'New time off', 'tb.signout': 'Sign out',
       'login.title': 'Sign in to {app}', 'login.sub': "Enter your work email and we'll send you a sign-in link. No password needed.", 'login.email': 'Work email', 'login.send': 'Send sign-in link',
       'login.sent': 'We sent a sign-in link to {email}. Open it on this device to sign in.', 'login.again': 'Use a different email', 'login.confirm': 'Confirm your work email to finish signing in.', 'login.finish': 'Sign in',
       'login.err': 'Could not send the link ({msg}).', 'login.badLink': 'This sign-in link is invalid or has expired. Please request a new one.', 'login.loading': 'Loading…',
+      'login.sentApp': "We sent a sign-in link to {email}. Don't open it: in Mail, press and hold the link, tap Copy Link and paste it below.",
+      'login.paste': 'Signing in to the app on your phone? In Mail, press and hold the link, tap Copy Link and paste it here.',
+      'login.pasteLabel': 'Sign-in link', 'login.pasteBtn': 'Sign in with this link',
+      'login.pasteBad': "That doesn't look like a sign-in link. Copy the whole link from the email.",
+      'ios.title': 'Install {app} on your iPhone', 'ios.body': 'Tap {share} Share, then “Add to Home Screen”.', 'ios.close': 'Close',
       'noaccess.title': "You don't have access yet", 'noaccess.sub': '{email} is not in the {app} directory. Please ask HR to add you.',
       'm.emailReq': 'Work email is required.', 'm.emailExists': 'An employee with this email already exists.', 'm.saveFail': 'Could not save ({msg}). Your change was undone.',
       'sb.search': 'Search employees', 'sb.none': 'No employees found',
@@ -93,11 +98,16 @@
       't.saved': 'Saved', 't.requested': 'Time off request submitted', 't.approved': 'Request approved', 't.rejected': 'Request rejected', 't.withdrawn': 'Request cancelled', 't.deleted': 'Employee deleted', 't.added': 'Employee added'
     },
     ka: {
-      'nav.dashboard': 'მთავარი', 'nav.calendar': 'კალენდარი', 'nav.profile': 'ჩემი პროფილი', 'nav.company': 'კომპანია', 'nav.timeoff': 'შვებულება',
+      'nav.dashboard': 'მთავარი', 'nav.calendar': 'კალენდარი', 'nav.profile': 'ჩემი პროფილი', 'nav.company': 'კომპანია', 'nav.timeoff': 'შვებულება', 'nav.profileS': 'პროფილი',
       'tb.quick': 'სწრაფი მოქმედებები', 'tb.newTimeOff': 'ახალი შვებულება', 'tb.signout': 'გასვლა',
       'login.title': '{app} — შესვლა', 'login.sub': 'შეიყვანეთ სამსახურის ელფოსტა და გამოგიგზავნით შესვლის ბმულს. პაროლი არ არის საჭირო.', 'login.email': 'სამსახურის ელფოსტა', 'login.send': 'ბმულის გაგზავნა',
       'login.sent': 'შესვლის ბმული გაიგზავნა მისამართზე {email}. გახსენით ის ამავე მოწყობილობაზე.', 'login.again': 'სხვა ელფოსტის გამოყენება', 'login.confirm': 'შესვლის დასასრულებლად დაადასტურეთ ელფოსტა.', 'login.finish': 'შესვლა',
       'login.err': 'ბმული ვერ გაიგზავნა ({msg}).', 'login.badLink': 'ბმული არასწორია ან ვადაგასულია. მოითხოვეთ ახალი.', 'login.loading': 'იტვირთება…',
+      'login.sentApp': 'შესვლის ბმული გაიგზავნა მისამართზე {email}. ნუ გახსნით: Mail-ში ხანგრძლივად დააჭირეთ ბმულს, აირჩიეთ „Copy Link“ და ჩასვით ქვემოთ.',
+      'login.paste': 'ტელეფონზე აპში შედიხართ? Mail-ში ხანგრძლივად დააჭირეთ ბმულს, აირჩიეთ „Copy Link“ და ჩასვით აქ.',
+      'login.pasteLabel': 'შესვლის ბმული', 'login.pasteBtn': 'ამ ბმულით შესვლა',
+      'login.pasteBad': 'ეს შესვლის ბმულს არ ჰგავს. დააკოპირეთ მთლიანი ბმული წერილიდან.',
+      'ios.title': 'დააყენეთ {app} iPhone-ზე', 'ios.body': 'დააჭირეთ {share} Share-ს, შემდეგ „Add to Home Screen“-ს.', 'ios.close': 'დახურვა',
       'noaccess.title': 'წვდომა ჯერ არ გაქვთ', 'noaccess.sub': '{email} არ არის {app}-ის თანამშრომლების სიაში. სთხოვეთ HR-ს დაგამატოთ.',
       'm.emailReq': 'სამსახურის ელფოსტა სავალდებულოა.', 'm.emailExists': 'ამ ელფოსტით თანამშრომელი უკვე არსებობს.', 'm.saveFail': 'ვერ შეინახა ({msg}). ცვლილება გაუქმდა.',
       'sb.search': 'თანამშრომლის ძებნა', 'sb.none': 'ვერ მოიძებნა',
@@ -159,7 +169,8 @@
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/>',
     plane: '<path d="M10.5 13.5 3 11l1.5-1.5 7 1 4-4.5c1-1 2.6-1.4 3.4-.6s.4 2.4-.6 3.4l-4.5 4 1 7L13.5 21l-2.5-7.5"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>', down: '<path d="m6 9 6 6 6-6"/>', up: '<path d="m6 15 6-6 6 6"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
     pin: '<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/>',
@@ -354,7 +365,8 @@
     h += '<div class="dd' + (session.dd === 'qa' ? ' open' : '') + '"><button class="tb-btn" data-dd="qa">' + icon('plus') + '<span>' + t('tb.quick') + '</span>' + icon('down') + '</button>';
     h += '<div class="dd-menu"><a data-act="new-leave">' + icon('calendar') + t('tb.newTimeOff') + '</a></div></div>';
     h += '<div class="dd' + (session.dd === 'user' ? ' open' : '') + '"><button class="tb-btn" data-dd="user">' + avatar(u, 'xs') + '<span>' + esc(u.name) + '</span>' + icon('down') + '</button>';
-    h += '<div class="dd-menu right"><div class="dd-label">' + esc(u.email) + ' · ' + t('role.' + u.role) + '</div><a data-go="profile">' + icon('user') + t('nav.profile') + '</a><div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
+    h += '<div class="dd-menu right"><div class="dd-label">' + esc(u.email) + ' · ' + t('role.' + u.role) + '</div>' +
+      '<div class="dd-lang"><span>' + icon('globe') + (lang === 'ka' ? 'ენა' : 'Language') + '</span><div class="tb-lang"><button data-lang="ka" class="' + (lang === 'ka' ? 'on' : '') + '">ქარ</button><button data-lang="en" class="' + (lang === 'en' ? 'on' : '') + '">ENG</button></div></div><a data-go="profile">' + icon('user') + t('nav.profile') + '</a><div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
     if (u.role === 'admin') {
       var cur = session.company, n = function (id) { return allActive().filter(function (e) { return !id || e.companyId === id; }).length; };
       h += '<div class="dd' + (session.dd === 'co' ? ' open' : '') + '"><button class="tb-btn tb-co-btn" data-dd="co">' + icon('building') + '<span>' + esc(cur ? companyName(cur) : t('cos.all')) + '</span>' + icon('down') + '</button>';
@@ -379,6 +391,18 @@
     }).join('') + '</nav>';
     $('side').innerHTML = h;
   }
+  /* phones: bottom tab bar (shown by CSS below 820px, where the side bar is hidden) */
+  var TABS = ['dashboard', 'calendar', 'timeoff', 'company', 'profile'];
+  function renderTabbar() {
+    var bar = $('tabbar');
+    if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; document.body.appendChild(bar); }
+    var cnt = pendingForMe().length;
+    bar.innerHTML = TABS.map(function (id) {
+      var n = NAV.filter(function (x) { return x.id === id; })[0];
+      var active = session.view === id && (id !== 'profile' || session.profileId === session.userId);
+      return '<a data-go="' + id + '" class="' + (active ? 'active' : '') + '"><span class="tab-ic">' + icon(n.icon) + (id === 'timeoff' && cnt ? '<span class="tab-badge">' + cnt + '</span>' : '') + '</span><span class="tab-l">' + t(id === 'profile' ? 'nav.profileS' : 'nav.' + id) + '</span></a>';
+    }).join('');
+  }
   function themeCompany() { var c = company(curCompany()); return c && c.primary ? c : null; }
   var THEME_VARS = ['--green', '--green-d', '--green-50', '--dark', '--navy', '--sky', '--sky-2'];
   function applyTheme(c) {
@@ -396,7 +420,7 @@
     applyTheme(themeCompany());
     if (session.view === 'profile' && !emp(session.profileId)) session.profileId = session.userId;
     document.documentElement.lang = lang;
-    renderTopbar(); renderSide();
+    renderTopbar(); renderSide(); renderTabbar();
     var fn = { dashboard: vDashboard, calendar: vCalendar, profile: vProfile, company: vCompany, timeoff: vTimeoff }[session.view] || vDashboard;
     $('main').innerHTML = '<div class="page">' + fn() + '</div>';
   }
@@ -1023,38 +1047,96 @@
   function showScreen(html) {
     applyTheme(null);
     $('topbar').style.display = 'none'; $('app').style.display = 'none';
-    var a = $('auth'); a.style.display = 'flex';
+    var a = $('auth'); a.style.display = 'flex'; document.body.classList.remove('in-app'); installHint();
     a.innerHTML = '<div class="auth-lang tb-lang"><button data-lang="ka" class="' + (lang === 'ka' ? 'on' : '') + '">ქარ</button><button data-lang="en" class="' + (lang === 'en' ? 'on' : '') + '">ENG</button></div>' +
       '<div class="auth-card">' + (CFG.logo ? '<img src="' + esc(CFG.logo) + '" alt="' + esc(CFG.logoAlt) + '" class="auth-logo">' : '<div class="auth-word">' + esc(CFG.appName) + '</div>') + html + '</div>';
   }
-  function showApp() { $('auth').style.display = 'none'; $('topbar').style.display = ''; $('app').style.display = ''; }
+  function showApp() { document.body.classList.add('in-app'); $('auth').style.display = 'none'; $('topbar').style.display = ''; $('app').style.display = ''; installHint(); }
+
+  /* ---- installed app (home-screen web app) ----
+     iOS keeps a home-screen app's storage apart from Safari's: a sign-in link opened from Mail signs in Safari, not the app.
+     So on phones the "link sent" screen also takes the link pasted in (Mail: press and hold → Copy Link). */
+  function standalone() { return window.navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
+  function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function touchDevice() { return standalone() || isIOS() || navigator.maxTouchPoints > 0; }
+  function installHint() {
+    var old = $('ios-hint'), icon180 = document.querySelector('link[rel="apple-touch-icon"]');
+    if (old && old.getAttribute('data-lang') === lang) return;
+    if (old) old.remove();
+    // only where the page is installable (has a manifest + icon), on iPhone/iPad Safari, not yet installed, not dismissed
+    if (!icon180 || !document.querySelector('link[rel="manifest"]') || !isIOS() || standalone()) return;
+    try { if (localStorage.getItem(IOS_HINT_KEY)) return; } catch (e) { /* ignore */ }
+    var share = '<svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/></svg>';
+    var d = document.createElement('div'); d.id = 'ios-hint'; d.className = 'ios-hint'; d.setAttribute('data-lang', lang); d.setAttribute('role', 'note');
+    d.innerHTML = '<img src="' + esc(icon180.href) + '" alt=""><div><b>' + t('ios.title') + '</b><span>' + t('ios.body', { share: share }) + '</span></div>' +
+      '<button type="button" data-act="ios-hint-close" aria-label="' + esc(t('ios.close')) + '">×</button>';
+    document.body.appendChild(d);
+  }
+  document.addEventListener('click', function (ev) {
+    if (!ev.target.closest('[data-act="ios-hint-close"]')) return;
+    try { localStorage.setItem(IOS_HINT_KEY, '1'); } catch (e) { /* ignore */ }
+    var h = $('ios-hint'); if (h) h.remove();
+  }, true);
+  function pasteForm(v) {
+    if (!touchDevice()) return '';
+    return '<form id="f-paste" class="auth-paste">' + (standalone() ? '' : '<p class="auth-sub">' + t('login.paste') + '</p>') + (v.msgKey ? '<div class="auth-err">' + esc(t(v.msgKey)) + '</div>' : '') +
+      '<label for="paste-link">' + t('login.pasteLabel') + '</label><input id="paste-link" name="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…" required>' +
+      '<button class="btn outline" type="submit">' + t('login.pasteBtn') + '</button></form>';
+  }
+  // the sign-in link as pasted; mail filters (e.g. Outlook Safe Links) may wrap it as ?url=<the real link>
+  function emailLinkFrom(raw) {
+    var s = String(raw || '').trim();
+    for (var i = 0; i < 3 && s; i++) {
+      if (/^https:\/\//i.test(s) && auth.isSignInWithEmailLink(s)) return s;
+      var m = /[?&](?:url|link)=([^&#]+)/.exec(s);
+      try { s = m ? decodeURIComponent(m[1]) : ''; } catch (e) { s = ''; }
+    }
+    return '';
+  }
+  // a link was requested in the last hour: come back to the "link sent" screen (iOS may restart the app while you are in Mail)
+  function pendingSignIn() {
+    try {
+      var at = +localStorage.getItem(SIGNIN_SENT_KEY) || 0, em = localStorage.getItem(SIGNIN_EMAIL_KEY);
+      return em && Date.now() - at < 3600e3 ? em : '';
+    } catch (e) { return ''; }
+  }
+  function clearSignIn() { try { localStorage.removeItem(SIGNIN_EMAIL_KEY); localStorage.removeItem(SIGNIN_SENT_KEY); } catch (e) { /* ignore */ } }
   var authView = { kind: 'loading', msg: '', email: '' };
   function showLogin(msg) { authView = { kind: 'login', msg: msg || '' }; drawAuth(); }
   function showNoAccess(email) { authView = { kind: 'noaccess', email: email }; drawAuth(); }
   function drawAuth() {
     var v = authView;
     if (v.kind === 'loading') return showScreen('<div class="auth-loading"><span class="spin"></span>' + t('login.loading') + '</div>');
-    if (v.kind === 'sent') return showScreen('<h1>' + t('login.title') + '</h1><div class="auth-ok">' + icon('check') + '<span>' + t('login.sent', { email: '<b>' + esc(v.email) + '</b>' }) + '</span></div><a class="auth-link" data-act="auth-again">' + t('login.again') + '</a>');
+    if (v.kind === 'sent') return showScreen('<h1>' + t('login.title') + '</h1><div class="auth-ok">' + icon('check') + '<span>' + t(standalone() ? 'login.sentApp' : 'login.sent', { email: '<b>' + esc(v.email) + '</b>' }) + '</span></div>' + pasteForm(v) + '<a class="auth-link" data-act="auth-again">' + t('login.again') + '</a>');
     if (v.kind === 'noaccess') return showScreen('<h1>' + t('noaccess.title') + '</h1><p class="auth-sub">' + t('noaccess.sub', { email: '<b>' + esc(v.email) + '</b>' }) + '</p><button class="btn" data-act="signout">' + t('tb.signout') + '</button>');
     var confirm = v.kind === 'confirm';
     showScreen('<h1>' + t('login.title') + '</h1><p class="auth-sub">' + t(confirm ? 'login.confirm' : 'login.sub') + '</p>' + (v.msg ? '<div class="auth-err">' + esc(v.msg) + '</div>' : '') +
       '<form id="f-login" data-mode="' + (confirm ? 'confirm' : 'send') + '"><label>' + t('login.email') + '</label><input type="email" name="email" required autocomplete="email" placeholder="' + esc(CFG.emailHint) + '" value="' + esc(v.email || '') + '"><button class="btn" type="submit">' + t(confirm ? 'login.finish' : 'login.send') + '</button></form>');
   }
   document.addEventListener('submit', function (ev) {
-    var f = ev.target; if (f.id !== 'f-login') return;
+    var f = ev.target;
+    if (f.id === 'f-paste') {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var em = authView.email, link = emailLinkFrom(f.link.value);
+      if (!link) { authView = { kind: 'sent', email: em, msgKey: 'login.pasteBad' }; drawAuth(); return; }
+      f.querySelector('button').disabled = true;
+      auth.signInWithEmailLink(em, link).then(clearSignIn).catch(function () { authView = { kind: 'sent', email: em, msgKey: 'login.badLink' }; drawAuth(); });
+      return;
+    }
+    if (f.id !== 'f-login') return;
     ev.preventDefault(); ev.stopImmediatePropagation();
     var email = f.email.value.trim().toLowerCase(), btn = f.querySelector('button'); btn.disabled = true;
     if (f.getAttribute('data-mode') === 'confirm') { finishLink(email); return; }
     auth.sendSignInLinkToEmail(email, { url: location.origin + location.pathname, handleCodeInApp: true }).then(function () {
-      try { localStorage.setItem(SIGNIN_EMAIL_KEY, email); } catch (e) { /* ignore */ }
+      try { localStorage.setItem(SIGNIN_EMAIL_KEY, email); localStorage.setItem(SIGNIN_SENT_KEY, String(Date.now())); } catch (e) { /* ignore */ }
       authView = { kind: 'sent', email: email }; drawAuth();
     }).catch(function (err) { authView = { kind: 'login', msg: t('login.err', { msg: err.code || err.message }), email: email }; drawAuth(); });
   }, true);
-  document.addEventListener('click', function (ev) { if (ev.target.closest('[data-act="auth-again"]')) showLogin(); }, true);
+  document.addEventListener('click', function (ev) { if (ev.target.closest('[data-act="auth-again"]')) { clearSignIn(); showLogin(); } }, true);
 
   function finishLink(email) {
     auth.signInWithEmailLink(email, location.href).then(function () {
-      try { localStorage.removeItem(SIGNIN_EMAIL_KEY); } catch (e) { /* ignore */ }
+      clearSignIn();
       history.replaceState(null, '', location.pathname);
     }).catch(function () { history.replaceState(null, '', location.pathname); showLogin(t('login.badLink')); });
   }
@@ -1135,9 +1217,10 @@
   }
   auth.onAuthStateChanged(function (user) {
     stopData();
-    if (user) { startData(user); return; }
+    if (user) { clearSignIn(); startData(user); return; }
     session.profileId = null;
     if (linkPending && authView.kind !== 'login') { linkPending = false; if (authView.kind === 'confirm') return; }
-    showLogin();
+    var pend = pendingSignIn();
+    if (pend) { authView = { kind: 'sent', email: pend }; drawAuth(); } else showLogin();
   });
 })();

@@ -20,12 +20,13 @@ No sign-up needed. The demo runs on fictional sample data (nothing is stored; a 
 - **Dashboard**: tasks awaiting approval, who is out today, upcoming birthdays and anniversaries, personal balance, the team's next two weeks.
 - **Profiles**: employee, personal (private) and time-off tabs; private details are only visible to the person and to admins.
 - **Directory and org chart**, filters, grid/list views, employee search.
+- **Phone layout**: on small screens the app switches to a bottom tab bar, one-column pages and bottom-sheet dialogs. It also runs as an iPhone home-screen app (safe-area insets, an install hint, and a paste-the-sign-in-link flow, because iOS keeps a home-screen app's storage apart from Safari's).
 - **Bilingual** (English / Georgian) with built-in Georgian date names, since many browsers lack `ka-GE` locale data.
 - Responsive down to phone width.
 
 ## Tech stack and architecture
 
-- **Vanilla JavaScript, HTML and CSS, no framework and no build step.** The whole client is `public/app.js` (~1,100 lines) and `public/styles.css`. This was a deliberate choice: it deploys as static files and has zero dependencies to maintain.
+- **Vanilla JavaScript, HTML and CSS, no framework and no build step.** The whole client is `public/app.js` (~1,200 lines) and `public/styles.css`. This was a deliberate choice: it deploys as static files and has zero dependencies to maintain.
 - **Firebase**: Hosting, Authentication (email link), Cloud Firestore (live `onSnapshot` listeners).
 - **State and sync**: the UI mutates one in-memory `state` and calls `save()`. `save()` diffs each document against the last server snapshot (canonical JSON) and writes only what changed, in one batch. Writes the rules reject are rolled back by re-subscribing. Remote changes re-render the page, but never while the user is typing or has a dialog open.
 - **Images without Cloud Storage**: company logos are downscaled in the browser and stored inline as data URLs in Firestore (well under the 1 MB document limit), which keeps the project on the free Spark plan.
