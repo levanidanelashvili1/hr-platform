@@ -16,7 +16,10 @@ No sign-up needed. The demo runs on fictional sample data (nothing is stored; a 
 - **Multi-company**: admins and multi-company HR switch companies from the top bar or view all of theirs at once; everyone else only ever loads their own company's data.
 - **Per-company branding**: upload a logo and the app extracts the brand colours from it (canvas sampling, colour bucketing, WCAG contrast check) and re-themes itself with CSS variables.
 - **Leave management**: ten leave policies, single day / date range / half days, manager approval flow, balances with yearly allowances **prorated by start date**, cancellations.
-- **Team calendar**: Sage-style timeline with leave pills, weekends, birthdays and work anniversaries, and **Georgian public holidays**, including Orthodox Easter computed per year (Julian computus). Holidays are excluded from working-day counts.
+- **Team calendar**: Sage-style timeline with leave pills, weekends, birthdays and work anniversaries, public holidays, blackout days and working weekend days. Holidays are excluded from working-day counts.
+- **Settings for admins**: editable leave types (name, colour, yearly allowance, half days, shown as “Out of office” to colleagues, on/off, custom types), public holidays entered by hand (one-off or every year), blackout dates with per-type exceptions, working weekend days, and automatic sign-out after inactivity.
+- **Approvals**: direct manager, an optional individual approver per person, and team managers for their team, besides HR and admins. Individual allowances per person, and leavers recorded with a last day and a reason.
+- **Reports**: headcount, hires, leavers, turnover, average age and length of service, plus balances, requests awaiting approval, a filterable time-off ledger, birthdays and anniversaries, and leavers; each exports to Excel (UTF-16 tab-separated, so Georgian text and columns survive any regional setting).
 - **Dashboard**: tasks awaiting approval, who is out today, upcoming birthdays and anniversaries, personal balance, the team's next two weeks.
 - **Profiles**: employee, personal (private) and time-off tabs, and a profile photo; private details are only visible to the person, admins and the HR of their company.
 - **Directory and org chart**, filters, grid/list views, employee search.

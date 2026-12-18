@@ -6,6 +6,12 @@
   var y = new Date().getFullYear(), today = new Date();
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function rel(n) { var d = new Date(today); d.setDate(d.getDate() + n); while (n !== 0 && (d.getDay() === 0 || d.getDay() === 6)) d.setDate(d.getDate() + 1); return iso(d); }
+  // Orthodox Easter (Good Friday to Easter Monday) for the sample holiday list
+  function easter(yy) {
+    var a = yy % 4, b = yy % 7, c = yy % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+    var dt = new Date(yy, Math.floor((d + e + 114) / 31) - 1, ((d + e + 114) % 31) + 1); dt.setDate(dt.getDate() + 13);
+    return [-2, -1, 0, 1].map(function (o) { var x = new Date(dt); x.setDate(x.getDate() + o); return iso(x); });
+  }
   function md(n) { var d = new Date(today); d.setDate(d.getDate() + n); return iso(d).slice(5); }
   function svgLogo(text, c1, c2) {
     var s = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="96" viewBox="0 0 320 96"><rect width="320" height="96" fill="#fff"/>' +
@@ -21,7 +27,13 @@
       kwind: { name: 'Kartli Wind Energy', logo: svgLogo('KARTLI', '#0B5A57', '#5CC8B8'), primary: '#0B5A57', accent: '#5CC8B8' },
       mlog: { name: 'Mtkvari Logistics', logo: svgLogo('MTKVARI', '#7A2E0E', '#F59A3C'), primary: '#7A2E0E', accent: '#F59A3C' }
     },
-    employees: {}, leaves: {}, personal: {}
+    employees: {}, leaves: {}, personal: {},
+    // sample settings as an admin would enter them: public holidays (fixed dates every year, Easter for this year)
+    config: { org: { policies: [], blackout: [], workdays: [], idleMin: 0, extraHol: [
+      ['01-01', 'New Year'], ['01-02', 'New Year'], ['01-07', 'Orthodox Christmas'], ['01-19', 'Epiphany'], ['03-03', "Mother's Day"], ['03-08', "Women's Day"],
+      ['04-09', 'National Unity Day'], ['05-09', 'Victory Day'], ['05-12', "St. Andrew's Day"], ['05-26', 'Independence Day'], ['08-28', 'Assumption'],
+      ['10-14', 'Svetitskhovloba'], ['11-23', "St. George's Day"]
+    ].map(function (h) { return { date: y + '-' + h[0], name: h[1], yearly: true }; }).concat(easter(y).map(function (d) { return { date: d, name: 'Easter', yearly: false }; })) } }
   };
   function E(id, o) { data.employees[id] = Object.assign({ email: id, companyId: 'aurora', managerId: null, role: 'employee', birthday: '', location: 'Tbilisi', workPhone: '+995 32 200 00 00', empType: 'full', status: 'active' }, o); }
   E('nino@aurora.example', { name: 'Nino Beridze', title: 'HR Director', dept: 'People', role: 'admin', startDate: (y - 4) + '-03-01', birthday: md(20) });

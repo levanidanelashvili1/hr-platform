@@ -962,3 +962,82 @@ html[lang="ka"] *{text-transform:none!important}
 .hrof[hidden]{display:none}
 .cks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 14px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff}
 .cks .cb{margin:0;min-height:32px;display:flex;align-items:center;gap:8px;font-size:13.5px}
+/* settings page */
+.set-tabs{margin-bottom:18px}
+.set-list{display:flex;flex-direction:column;gap:8px;margin:12px 0 14px}
+.set-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.set-row.off{opacity:.62}
+.set-row .grow{min-width:0}
+.set-row b{color:var(--ink)}
+.set-row .muted{font-size:12.5px;margin-top:2px}
+.set-row .sw{width:14px;height:14px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.set-row .btn.sm{flex:none}
+.set-add{margin-top:4px}
+.set-sec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;margin-bottom:16px;max-width:900px}
+.set-sec .h2{margin:0 0 2px}
+.set-sec .sub{margin-bottom:6px}
+.set-form{margin-top:10px;padding-top:12px;border-top:1px solid var(--line-2)}
+.set-inline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.set-empty{margin:10px 0}
+.set-sec .set-row{border-radius:10px}
+.w-color{width:64px;height:40px;padding:3px;cursor:pointer}
+.cb-sub{margin:-12px 0 14px 24px}
+.m-foot .grow{flex:1}
+.btn.link.danger{color:var(--bad)}
+.sc th.blk,.sc td.blk{background-image:repeating-linear-gradient(135deg,rgba(100,116,139,.13) 0 4px,transparent 4px 8px)}
+.dd-menu .dd-phone{display:none}
+@media (max-width:900px), (max-height:500px) and (hover:none){
+  .dd-menu .dd-phone{display:flex}
+  .set-row{flex-wrap:wrap}
+  .set-row .grow{flex:1 1 60%}
+  .set-inline{grid-template-columns:1fr}
+  .set-sec{padding:16px 14px 14px}
+}
+/* employee card: individual allowances, leaving details */
+.left-box[hidden]{display:none}
+.ind-allow{margin:0 0 16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.ind-allow summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.ind-allow .fld-sub{margin:6px 0 8px}
+.ind-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px 14px}
+.ind-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px}
+.ind-row .pol{min-width:0}
+.ind-row input{width:90px;flex:none}
+/* reports */
+.rep-tabs{margin-bottom:16px;overflow-x:auto;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--sh-1)}
+.kpi-v{font-size:26px;font-weight:800;color:var(--navy);line-height:1.1}
+.kpi-l{font-size:13px;color:var(--text);margin-top:6px}
+.kpi-s{font-size:12px;color:var(--muted);margin-top:2px}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:grid;grid-template-columns:minmax(120px,240px) 1fr 36px;align-items:center;gap:12px;font-size:13.5px}
+.bar-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:10px;border-radius:999px;background:var(--line-2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--green)}
+.bar-row b{text-align:right;color:var(--ink)}
+.rep-filters{display:flex;flex-wrap:wrap;gap:0 12px;align-items:flex-end;margin-bottom:8px}
+.rep-filters .fld{min-width:160px}
+.rep-count{margin:4px 0 8px;font-size:12.5px}
+.rep-wrap{overflow-x:auto}
+.rep-table th,.rep-table td{white-space:nowrap}
+.co-head .btn svg.i{margin-right:2px}
+@media (max-width:900px), (max-height:500px) and (hover:none){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi{padding:14px}
+  .kpi-v{font-size:22px}
+  .bar-row{grid-template-columns:minmax(0,1fr) 34%;row-gap:4px}
+  .bar-row .bar{grid-column:1 / -1;grid-row:2}
+  .bar-row b{grid-row:1;grid-column:2}
+  .rep-filters .fld{flex:1 1 140px;min-width:0}
+  .co-head{flex-wrap:wrap;gap:10px}
+}
+/* settings / reports sections: pill tabs that wrap instead of scrolling off screen */
+.tabs.pill-tabs{margin:0 0 18px;padding:0;background:none;border:0;flex-wrap:wrap;gap:6px;overflow:visible;white-space:normal}
+.tabs.pill-tabs a{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--text);font-size:13.5px;line-height:1.3}
+.tabs.pill-tabs a.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.bar-row{grid-template-columns:minmax(160px,320px) 1fr 36px}
+.bar-l{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+@media (max-width:900px), (max-height:500px) and (hover:none){
+  .bar-row{grid-template-columns:minmax(0,1fr) 34px}
+  .tabs.pill-tabs a{padding:7px 12px;font-size:13px}
+}

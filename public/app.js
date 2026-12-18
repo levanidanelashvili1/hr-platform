@@ -32,9 +32,43 @@
     { id: 'training', c: '#FAF2AC', allow: null },
     { id: 'unpaid', c: '#FF85CB', allow: 15 },
     { id: 'study', c: '#00C8F8', allow: 5 },
-    { id: 'remote', c: '#02FF3E', allow: 10 }
+    { id: 'remote', c: '#02FF3E', allow: 10 },
+    { id: 'maternity', c: '#E58FB2', allow: 183 },
+    { id: 'matunpaid', c: '#C9A0DC', allow: null }
   ];
+  var BUILTIN_LT = LT.map(function (x) { return Object.assign({}, x); });
+  /* Organisation settings, kept in config/org and editable by admins: leave-type overrides and custom types,
+     blackout dates, extra days off, working weekend days, automatic sign-out. */
+  var orgCfg = { blackout: [], extraHol: [], workdays: [], idleMin: 0 };
+  function policyFrom(p) {
+    var o = { id: String(p.id), c: /^#[0-9a-f]{6}$/i.test(p.c || '') ? p.c : '#7A879A', allow: p.allow == null || p.allow === '' ? null : Math.max(0, +p.allow),
+      name: p.name ? String(p.name).slice(0, 60) : '', half: p.half !== false, mask: !!p.mask, active: p.active !== false };
+    if (p.custom) o.custom = true;
+    return o;
+  }
+  function applyOrg(d) {
+    d = d || {};
+    var saved = {}; (Array.isArray(d.policies) ? d.policies : []).forEach(function (p) { if (p && p.id) saved[p.id] = p; });
+    LT = BUILTIN_LT.map(function (b) { return policyFrom(saved[b.id] ? Object.assign({}, b, saved[b.id], { custom: false }) : b); });
+    (Array.isArray(d.policies) ? d.policies : []).forEach(function (p) { if (p && p.id && !BUILTIN_LT.some(function (b) { return b.id === p.id; })) LT.push(policyFrom(Object.assign({}, p, { custom: true }))); });
+    orgCfg = { blackout: Array.isArray(d.blackout) ? d.blackout : [], extraHol: Array.isArray(d.extraHol) ? d.extraHol : [], workdays: Array.isArray(d.workdays) ? d.workdays : [], idleMin: +d.idleMin || 0 };
+    holCache = {};
+  }
+  function orgDoc() {
+    return { policies: LT.map(function (p) { return { id: p.id, name: p.name || '', c: p.c, allow: p.allow == null ? null : +p.allow, half: p.half !== false, mask: !!p.mask, active: p.active !== false, custom: !!p.custom }; }),
+      blackout: orgCfg.blackout, extraHol: orgCfg.extraHol, workdays: orgCfg.workdays, idleMin: +orgCfg.idleMin || 0 };
+  }
+  function saveOrg() {
+    if (!db || !isAdmin()) return;
+    var b = db.batch(); b.set(db.collection('config').doc('org'), orgDoc());
+    b.commit().then(function () { toast(t('set.saved')); }).catch(function (err) { toast(t('m.saveFail', { msg: err.code || err.message })); });
+  }
+  function blackoutOn(s, type) { return (orgCfg.blackout || []).filter(function (b) { return b.from <= s && b.to >= s && (!type || (b.allow || []).indexOf(type) < 0); })[0]; }
+  function blackoutHit(from, to, type) { return (orgCfg.blackout || []).filter(function (b) { return b.from <= to && b.to >= from && (b.allow || []).indexOf(type) < 0; })[0]; }
   function ltOf(id) { return LT.filter(function (x) { return x.id === id; })[0] || { id: id, c: '#7A879A', allow: null }; }
+  // a type's display name: the admin's own name if set, else the built-in translation
+  function ltName(id) { var p = ltOf(id); return p.name || t('lt.' + id); }
+  function activeLT() { return LT.filter(function (x) { return x.active !== false; }); }
   var LOCATIONS = ['Tbilisi', 'Batumi', 'Kutaisi', 'Remote'];
   // values the app itself creates (default team names, the location list) are stored in English and shown translated
   var BUILTIN = { General: 'dept.general', People: 'dept.people', Tbilisi: 'loc.tbilisi', Batumi: 'loc.batumi', Kutaisi: 'loc.kutaisi', Remote: 'loc.remote' };
@@ -45,7 +79,11 @@
   /* ================= i18n ================= */
   var I18N = {
     en: {
-      'nav.dashboard': 'Dashboard', 'nav.calendar': 'Calendar', 'nav.profile': 'My profile', 'nav.company': 'Company', 'nav.timeoff': 'Time off', 'nav.profileS': 'Profile',
+      'nav.dashboard': 'Dashboard', 'nav.calendar': 'Calendar', 'nav.profile': 'My profile', 'nav.company': 'Company', 'nav.timeoff': 'Time off', 'nav.reports': 'Reports', 'rep.overview': 'Overview', 'rep.balances': 'Balances', 'rep.pending': 'Awaiting approval', 'rep.ledger': 'Time off ledger', 'rep.dates': 'Birthdays & anniversaries', 'rep.leavers': 'Leavers',
+      'rep.export': 'Export to Excel', 'rep.left': 'left', 'rep.used': 'used', 'rep.days': 'Days', 'rep.requested': 'Requested', 'rep.decidedBy': 'Decided by', 'rep.event': 'Event', 'rep.when': 'When', 'rep.type': 'Type',
+      'rep.headcount': 'Headcount', 'rep.hired30': 'Hired in the last 30 days', 'rep.left30': 'Left in the last 30 days', 'rep.turnover': 'Turnover this year', 'rep.turnoverSub': '{n} left this year',
+      'rep.avgAge': 'Average age', 'rep.avgService': 'Average length of service', 'rep.yrs': 'yrs', 'rep.outToday': 'Out today', 'rep.awaiting': 'Awaiting approval', 'rep.byTeam': 'People by team',
+      'rep.rows': '{n} rows', 'rep.empty': 'Nothing to show for these filters.', 'nav.profileS': 'Profile',
       'tb.quick': 'Quick actions', 'tb.newTimeOff': 'New time off', 'tb.signout': 'Sign out',
       'login.title': 'Sign in to {app}', 'login.sub': "Enter your work email and we'll send you a sign-in link. No password needed.", 'login.email': 'Work email', 'login.send': 'Send sign-in link',
       'login.sent': 'We sent a sign-in link to {email}. Open it on this device to sign in.', 'login.again': 'Use a different email', 'login.confirm': 'Confirm your work email to finish signing in.', 'login.finish': 'Sign in',
@@ -63,7 +101,19 @@
       'st.active': 'Active', 'st.left': 'Left',
       'es.full': 'Full-time', 'es.part': 'Part-time', 'es.contract': 'Contractor',
       'ls.pending': 'Pending', 'ls.approved': 'Approved', 'ls.rejected': 'Rejected', 'ls.cancelled': 'Cancelled',
-      'lt.annual': 'Annual Paid Leave', 'lt.sick': 'Sick Leave', 'lt.late': 'Late arrival', 'lt.early': 'Early leave', 'lt.business': 'Business Trip', 'lt.bonus': 'Bonus Day', 'lt.training': 'Training', 'lt.unpaid': 'Unpaid Leave', 'lt.study': 'Study leave', 'lt.remote': 'Remote work',
+      'lt.annual': 'Annual Paid Leave', 'lt.sick': 'Sick Leave', 'lt.late': 'Late arrival', 'lt.early': 'Early leave', 'lt.business': 'Business Trip', 'lt.bonus': 'Bonus Day', 'lt.training': 'Training', 'lt.unpaid': 'Unpaid Leave', 'lt.study': 'Study leave', 'lt.maternity': 'Maternity leave (paid)', 'lt.matunpaid': 'Maternity leave (unpaid)', 'lt.masked': 'Out of office',
+      'nav.settings': 'Settings', 'set.policies': 'Leave types', 'set.calendar': 'Calendar', 'set.security': 'Security',
+      'set.policy': 'Leave type', 'set.allowance': 'Yearly allowance', 'set.unlimited': 'Unlimited (track only)', 'set.halfDays': 'Half days', 'set.inCalendar': 'In the calendar',
+      'set.shownName': 'Name shown', 'set.active': 'Active', 'set.inactive': 'Switched off', 'set.addPolicy': 'Add leave type', 'set.editPolicy': 'Edit leave type', 'set.newPolicy': 'New leave type',
+      'set.name': 'Name', 'set.nameHint': 'Leave empty to use the standard name: {name}', 'set.color': 'Colour', 'set.allowHint': 'Days per year. Leave empty for no limit (usage is only tracked).',
+      'set.allowHalf': 'Allow half-day requests', 'set.mask': 'Colleagues see “Out of office” instead of the type', 'set.maskHint': 'The person, admins, HR and whoever approves the request still see the type.',
+      'set.activeL': 'Active (can be requested)', 'set.delPolicy': 'Delete', 'set.delPolicyQ': 'Delete the leave type “{name}”?', 'set.inUse': 'This type is used by {n} requests; switch it off instead of deleting.',
+      'set.blackout': 'Blackout dates', 'set.blackoutSub': 'Days when nobody may book leave (e.g. year-end closing).', 'set.from': 'From', 'set.to': 'To', 'set.note': 'Note', 'set.except': 'Still allowed',
+      'set.add': 'Add', 'set.none': 'None yet.', 'set.extraHol': 'Public holidays', 'set.extraHolSub': 'Days off that do not count as working days. Tick “Every year” for holidays on the same date each year; enter moving ones (e.g. Easter) for each year.', 'set.yearly': 'Every year',
+      'set.workdays': 'Working weekend days', 'set.workdaysSub': 'A Saturday or Sunday that is a working day; leave on it counts against the balance.', 'set.date': 'Date',
+      'set.idle': 'Automatic sign-out', 'set.idleSub': 'Sign people out after this long without using the app.', 'set.idleOff': 'Off', 'set.minutes': '{n} minutes', 'set.hours': '{n} hours',
+      'set.saved': 'Settings saved', 'set.edit': 'Edit', 'to.requestsN': '{n} requests', 'set.dateReq': 'Choose the date(s) first.', 'set.adminsOnly': 'Only administrators can change settings.',
+      'm.blackout': 'Leave cannot be booked on {dates}{note}.', 'm.idleOut': 'You were signed out after a period of inactivity.', 'lt.remote': 'Remote work',
       'c.GE': 'Georgia', 'c.AM': 'Armenia', 'c.AZ': 'Azerbaijan', 'c.TR': 'Turkey', 'c.UA': 'Ukraine', 'c.DE': 'Germany', 'c.GB': 'United Kingdom', 'c.US': 'United States', 'c.OT': 'Other',
       'dash.welcome': 'Welcome, {name}', 'dash.sPending': '{n} awaiting approval', 'dash.sOut': '{n} out today', 'dash.sLeft': '{n} days of leave left', 'dash.tasks': 'My tasks', 'dash.caughtUp': 'All caught up!', 'dash.upcoming': 'Upcoming time off', 'dash.noUpcoming': 'You have no upcoming time off', 'dash.history': 'History',
       'dash.twoWeeks': '{team} - Next two weeks', 'dash.anniv': 'Anniversaries', 'dash.noAnniv': 'No anniversaries in the next 30 days', 'dash.balance': 'My balance', 'dash.ooo': 'Out of office today', 'dash.allIn': 'Everyone is in the office today',
@@ -77,7 +127,11 @@
       'h.ny': 'New Year', 'h.xmas': 'Orthodox Christmas', 'h.epiph': 'Epiphany', 'h.mother': "Mother's Day", 'h.women': "International Women's Day", 'h.unity': 'National Unity Day', 'h.victory': 'Victory Day', 'h.andrew': "St. Andrew's Day", 'h.family': 'Family Sanctity Day', 'h.indep': 'Independence Day', 'h.mary': 'Mariamoba', 'h.svetitskhoveli': 'Svetitskhovloba', 'h.george': 'Giorgoba', 'h.easter': 'Orthodox Easter',
       'prof.employee': 'Employee', 'prof.personal': 'Personal', 'prof.timeoff': 'Time off',
       'f.picture': 'Profile picture', 'f.positions': 'Positions', 'f.mostRecent': 'Most recent', 'f.since': 'Since {date}', 'f.workEmail': 'Work email', 'f.workPhone': 'Work phone', 'f.start': 'Employment start date', 'f.empStatus': 'Employment status', 'f.manager': 'Direct manager', 'f.team': 'Team', 'f.current': 'current', 'f.location': 'Location', 'f.save': 'Save',
-      'f.admin': 'Admin settings', 'f.name': 'Full name', 'f.title': 'Job title', 'f.role': 'Access role', 'f.hrOf': 'Manages companies', 'f.hrOfHint': 'HR sees and manages only these companies: their people, personal details, time off and branding.', 'f.status': 'Status', 'f.none': 'None', 'f.reportsTo': 'Reports to', 'f.select': 'Select…',
+      'f.admin': 'Admin settings', 'f.name': 'Full name', 'f.title': 'Job title', 'f.role': 'Access role', 'f.teamLead': 'Team manager', 'f.teamLeadHint': 'Sees and approves the requests of everyone in their team ({team}).',
+      'f.approver': 'Additional approver', 'f.approverHint': 'Also receives this person’s requests for approval, besides the direct manager and HR.',
+      'f.allowances': 'Individual allowances', 'f.allowancesHint': 'Leave a field empty to use the standard allowance shown.', 'f.leftDate': 'Last working day', 'f.leftReason': 'Reason for leaving', 'f.leftReasonSel': 'Select a reason',
+      'lr.voluntary': 'Voluntary', 'lr.involuntary': 'Involuntary', 'lr.new_job': 'New job', 'lr.relocation': 'Moving location', 'lr.retirement': 'Retirement', 'lr.abandonment': 'Job abandonment', 'lr.death': 'Death',
+      'lr.misconduct': 'Misconduct', 'lr.absenteeism': 'Absenteeism', 'lr.performance': 'Unsatisfactory performance', 'lr.not_fit': 'Not fit for role', 'lr.layoff': 'Layoff', 'f.hrOf': 'Manages companies', 'f.hrOfHint': 'HR sees and manages only these companies: their people, personal details, time off and branding.', 'f.status': 'Status', 'f.none': 'None', 'f.reportsTo': 'Reports to', 'f.select': 'Select…',
       'f.dob': 'Date of birth', 'f.age': '{n} years old', 'f.street': 'Street 1', 'f.city': 'City', 'f.postcode': 'Postcode', 'f.country': 'Country', 'f.homePhone': 'Home phone', 'f.mobile': 'Mobile phone', 'f.personalEmail': 'Personal e-mail', 'f.pid': 'Personal Identification number', 'f.tax': 'Tax reference number', 'f.children': 'Children',
       'dur.y': '{n} year', 'dur.ys': '{n} years', 'dur.m': '{n} month', 'dur.ms': '{n} months', 'dur.d': '{n} day', 'dur.ds': '{n} days',
       'to.summary': 'Time off summary', 'to.balances': 'Time off balances', 'to.balancesSub': 'Select a policy to view detailed balance and information.', 'to.searchPolicy': 'Search by policy name',
@@ -104,7 +158,11 @@
       't.saved': 'Saved', 't.requested': 'Time off request submitted', 't.approved': 'Request approved', 't.rejected': 'Request rejected', 't.withdrawn': 'Request cancelled', 't.deleted': 'Employee deleted', 't.added': 'Employee added'
     },
     ka: {
-      'nav.dashboard': 'მთავარი', 'nav.calendar': 'კალენდარი', 'nav.profile': 'ჩემი პროფილი', 'nav.company': 'კომპანია', 'nav.timeoff': 'შვებულება', 'nav.profileS': 'პროფილი',
+      'nav.dashboard': 'მთავარი', 'nav.calendar': 'კალენდარი', 'nav.profile': 'ჩემი პროფილი', 'nav.company': 'კომპანია', 'nav.timeoff': 'შვებულება', 'nav.reports': 'რეპორტები', 'rep.overview': 'მიმოხილვა', 'rep.balances': 'ბალანსები', 'rep.pending': 'ელოდება დამტკიცებას', 'rep.ledger': 'შვებულებების რეესტრი', 'rep.dates': 'დაბადების დღეები და წლისთავები', 'rep.leavers': 'წასულები',
+      'rep.export': 'Excel-ში ექსპორტი', 'rep.left': 'დარჩა', 'rep.used': 'გამოყენ.', 'rep.days': 'დღე', 'rep.requested': 'მოთხოვნის თარიღი', 'rep.decidedBy': 'გადაწყვიტა', 'rep.event': 'მოვლენა', 'rep.when': 'როდის', 'rep.type': 'ტიპი',
+      'rep.headcount': 'თანამშრომლები', 'rep.hired30': 'აყვანილი ბოლო 30 დღეში', 'rep.left30': 'წასული ბოლო 30 დღეში', 'rep.turnover': 'დენადობა ამ წელს', 'rep.turnoverSub': 'ამ წელს წავიდა {n}',
+      'rep.avgAge': 'საშუალო ასაკი', 'rep.avgService': 'საშუალო სტაჟი', 'rep.yrs': 'წ.', 'rep.outToday': 'დღეს არ არის', 'rep.awaiting': 'ელოდება დამტკიცებას', 'rep.byTeam': 'თანამშრომლები გუნდების მიხედვით',
+      'rep.rows': '{n} ჩანაწერი', 'rep.empty': 'ამ ფილტრებით არაფერი მოიძებნა.', 'nav.profileS': 'პროფილი',
       'tb.quick': 'სწრაფი მოქმედებები', 'tb.newTimeOff': 'ახალი შვებულება', 'tb.signout': 'გასვლა',
       'login.title': '{app} — შესვლა', 'login.sub': 'შეიყვანეთ სამსახურის ელფოსტა და გამოგიგზავნით შესვლის ბმულს. პაროლი არ არის საჭირო.', 'login.email': 'სამსახურის ელფოსტა', 'login.send': 'ბმულის გაგზავნა',
       'login.sent': 'შესვლის ბმული გაიგზავნა მისამართზე {email}. გახსენით ის ამავე მოწყობილობაზე.', 'login.again': 'სხვა ელფოსტის გამოყენება', 'login.confirm': 'შესვლის დასასრულებლად დაადასტურეთ ელფოსტა.', 'login.finish': 'შესვლა',
@@ -122,7 +180,19 @@
       'st.active': 'აქტიური', 'st.left': 'წასული',
       'es.full': 'სრული განაკვეთი', 'es.part': 'ნახევარი განაკვეთი', 'es.contract': 'კონტრაქტორი',
       'ls.pending': 'მოლოდინში', 'ls.approved': 'დამტკიცებული', 'ls.rejected': 'უარყოფილი', 'ls.cancelled': 'გაუქმებული',
-      'lt.annual': 'ანაზღაურებადი შვებულება', 'lt.sick': 'ბიულეტენი', 'lt.late': 'დაგვიანება', 'lt.early': 'ადრე გასვლა', 'lt.business': 'მივლინება', 'lt.bonus': 'ბონუს დღე', 'lt.training': 'ტრენინგი', 'lt.unpaid': 'უხელფასო შვებულება', 'lt.study': 'სასწავლო შვებულება', 'lt.remote': 'დისტანციური მუშაობა',
+      'lt.annual': 'ანაზღაურებადი შვებულება', 'lt.sick': 'ბიულეტენი', 'lt.late': 'დაგვიანება', 'lt.early': 'ადრე გასვლა', 'lt.business': 'მივლინება', 'lt.bonus': 'ბონუს დღე', 'lt.training': 'ტრენინგი', 'lt.unpaid': 'უხელფასო შვებულება', 'lt.study': 'სასწავლო შვებულება', 'lt.maternity': 'დეკრეტული შვებულება (ანაზღაურებადი)', 'lt.matunpaid': 'დეკრეტული შვებულება (უხელფასო)', 'lt.masked': 'ოფისში არ არის',
+      'nav.settings': 'პარამეტრები', 'set.policies': 'შვებულების ტიპები', 'set.calendar': 'კალენდარი', 'set.security': 'უსაფრთხოება',
+      'set.policy': 'შვებულების ტიპი', 'set.allowance': 'წლიური ლიმიტი', 'set.unlimited': 'ულიმიტო (მხოლოდ აღრიცხვა)', 'set.halfDays': 'ნახევარი დღე', 'set.inCalendar': 'კალენდარში',
+      'set.shownName': 'ჩანს სახელი', 'set.active': 'აქტიური', 'set.inactive': 'გამორთული', 'set.addPolicy': 'ტიპის დამატება', 'set.editPolicy': 'ტიპის რედაქტირება', 'set.newPolicy': 'ახალი ტიპი',
+      'set.name': 'სახელი', 'set.nameHint': 'ცარიელი = სტანდარტული სახელი: {name}', 'set.color': 'ფერი', 'set.allowHint': 'დღეები წელიწადში. ცარიელი = ლიმიტის გარეშე (მხოლოდ აღირიცხება).',
+      'set.allowHalf': 'ნახევარი დღის მოთხოვნა დაშვებულია', 'set.mask': 'კოლეგები ტიპის ნაცვლად ხედავენ „ოფისში არ არის“', 'set.maskHint': 'თავად თანამშრომელი, ადმინისტრატორები, HR და დამმტკიცებელი ტიპს ისევ ხედავენ.',
+      'set.activeL': 'აქტიური (შეიძლება მოთხოვნა)', 'set.delPolicy': 'წაშლა', 'set.delPolicyQ': 'წავშალოთ ტიპი „{name}“?', 'set.inUse': 'ეს ტიპი {n} მოთხოვნაშია გამოყენებული; წაშლის ნაცვლად გამორთეთ.',
+      'set.blackout': 'აკრძალული დღეები', 'set.blackoutSub': 'დღეები, როცა შვებულების მოთხოვნა არ შეიძლება (მაგ. წლის დახურვა).', 'set.from': 'დან', 'set.to': 'მდე', 'set.note': 'შენიშვნა', 'set.except': 'მაინც დაშვებულია',
+      'set.add': 'დამატება', 'set.none': 'ჯერ არაფერია.', 'set.extraHol': 'უქმე დღეები', 'set.extraHolSub': 'დასვენების დღეები, რომლებიც სამუშაო დღედ არ ითვლება. „ყოველ წელს“ მონიშნე, თუ უქმე ყოველ წელს ერთსა და იმავე თარიღზეა; მოძრავი (მაგ. აღდგომა) თითოეული წლისთვის ცალკე შეიყვანე.', 'set.yearly': 'ყოველ წელს',
+      'set.workdays': 'სამუშაო შაბათ-კვირა', 'set.workdaysSub': 'შაბათი ან კვირა, რომელიც სამუშაო დღეა; ამ დღის შვებულება ბალანსს აკლდება.', 'set.date': 'თარიღი',
+      'set.idle': 'ავტომატური გასვლა', 'set.idleSub': 'სისტემიდან გამოყვანა, თუ ამდენ ხანს არ იყენებენ აპს.', 'set.idleOff': 'გამორთული', 'set.minutes': '{n} წუთი', 'set.hours': '{n} საათი',
+      'set.saved': 'პარამეტრები შენახულია', 'set.edit': 'რედაქტირება', 'to.requestsN': '{n} მოთხოვნა', 'set.dateReq': 'ჯერ თარიღი აირჩიეთ.', 'set.adminsOnly': 'პარამეტრების შეცვლა მხოლოდ ადმინისტრატორს შეუძლია.',
+      'm.blackout': '{dates} შვებულების მოთხოვნა არ შეიძლება{note}.', 'm.idleOut': 'დიდი ხნის უმოქმედობის გამო სისტემიდან გამოხვედით.', 'lt.remote': 'დისტანციური მუშაობა',
       'c.GE': 'საქართველო', 'c.AM': 'სომხეთი', 'c.AZ': 'აზერბაიჯანი', 'c.TR': 'თურქეთი', 'c.UA': 'უკრაინა', 'c.DE': 'გერმანია', 'c.GB': 'გაერთიანებული სამეფო', 'c.US': 'აშშ', 'c.OT': 'სხვა',
       'dash.welcome': 'მოგესალმებით, {name}', 'dash.sPending': '{n} ელოდება დამტკიცებას', 'dash.sOut': 'დღეს {n} არ არის ოფისში', 'dash.sLeft': '{n} დღე შვებულება დაგრჩა', 'dash.tasks': 'ჩემი დავალებები', 'dash.caughtUp': 'ყველაფერი შესრულებულია!', 'dash.upcoming': 'მომავალი შვებულება', 'dash.noUpcoming': 'მომავალი შვებულება არ გაქვთ', 'dash.history': 'ისტორია',
       'dash.twoWeeks': '{team} - მომდევნო ორი კვირა', 'dash.anniv': 'იუბილეები', 'dash.noAnniv': 'მომდევნო 30 დღეში იუბილე არ არის', 'dash.balance': 'ჩემი ბალანსი', 'dash.ooo': 'დღეს ოფისში არ არიან', 'dash.allIn': 'დღეს ყველა ოფისშია',
@@ -136,7 +206,11 @@
       'h.ny': 'ახალი წელი', 'h.xmas': 'შობა', 'h.epiph': 'ნათლისღება', 'h.mother': 'დედის დღე', 'h.women': 'ქალთა საერთაშორისო დღე', 'h.unity': 'ეროვნული ერთიანობის დღე', 'h.victory': 'ფაშიზმზე გამარჯვების დღე', 'h.andrew': 'ანდრია პირველწოდებულის დღე', 'h.family': 'ოჯახის სიწმინდის დღე', 'h.indep': 'დამოუკიდებლობის დღე', 'h.mary': 'მარიამობა', 'h.svetitskhoveli': 'სვეტიცხოვლობა', 'h.george': 'გიორგობა', 'h.easter': 'აღდგომა',
       'prof.employee': 'სამსახურებრივი', 'prof.personal': 'პირადი', 'prof.timeoff': 'შვებულება',
       'f.picture': 'პროფილის სურათი', 'f.positions': 'თანამდებობები', 'f.mostRecent': 'მიმდინარე', 'f.since': '{date}-დან', 'f.workEmail': 'სამსახურის ელფოსტა', 'f.workPhone': 'სამსახურის ტელეფონი', 'f.start': 'დასაქმების თარიღი', 'f.empStatus': 'დასაქმების ტიპი', 'f.manager': 'უშუალო ხელმძღვანელი', 'f.team': 'გუნდი', 'f.current': 'დღემდე', 'f.location': 'ლოკაცია', 'f.save': 'შენახვა',
-      'f.admin': 'ადმინისტრირება', 'f.name': 'სახელი და გვარი', 'f.title': 'თანამდებობა', 'f.role': 'წვდომის როლი', 'f.hrOf': 'მართავს კომპანიებს', 'f.hrOfHint': 'HR ხედავს და მართავს მხოლოდ ამ კომპანიებს: თანამშრომლებს, პირად მონაცემებს, შვებულებებს და ბრენდინგს.', 'f.status': 'სტატუსი', 'f.none': 'არცერთი', 'f.reportsTo': 'ექვემდებარება', 'f.select': 'აირჩიეთ…',
+      'f.admin': 'ადმინისტრირება', 'f.name': 'სახელი და გვარი', 'f.title': 'თანამდებობა', 'f.role': 'წვდომის როლი', 'f.teamLead': 'გუნდის მენეჯერი', 'f.teamLeadHint': 'ხედავს და ამტკიცებს თავისი გუნდის ({team}) ყველა წევრის მოთხოვნას.',
+      'f.approver': 'დამატებითი დამმტკიცებელი', 'f.approverHint': 'ამ თანამშრომლის მოთხოვნები მასაც მიუვა დასამტკიცებლად, უშუალო ხელმძღვანელისა და HR-ის გარდა.',
+      'f.allowances': 'ინდივიდუალური ლიმიტები', 'f.allowancesHint': 'ცარიელი ველი = ნაჩვენები სტანდარტული ლიმიტი.', 'f.leftDate': 'ბოლო სამუშაო დღე', 'f.leftReason': 'წასვლის მიზეზი', 'f.leftReasonSel': 'აირჩიეთ მიზეზი',
+      'lr.voluntary': 'ნებაყოფლობითი', 'lr.involuntary': 'იძულებითი', 'lr.new_job': 'ახალი სამსახური', 'lr.relocation': 'საცხოვრებლის შეცვლა', 'lr.retirement': 'პენსია', 'lr.abandonment': 'სამსახურის მიტოვება', 'lr.death': 'გარდაცვალება',
+      'lr.misconduct': 'დისციპლინის დარღვევა', 'lr.absenteeism': 'გაცდენები', 'lr.performance': 'არადამაკმაყოფილებელი შედეგები', 'lr.not_fit': 'არ შეესაბამება პოზიციას', 'lr.layoff': 'შტატის შემცირება', 'f.hrOf': 'მართავს კომპანიებს', 'f.hrOfHint': 'HR ხედავს და მართავს მხოლოდ ამ კომპანიებს: თანამშრომლებს, პირად მონაცემებს, შვებულებებს და ბრენდინგს.', 'f.status': 'სტატუსი', 'f.none': 'არცერთი', 'f.reportsTo': 'ექვემდებარება', 'f.select': 'აირჩიეთ…',
       'f.dob': 'დაბადების თარიღი', 'f.age': '{n} წლის', 'f.street': 'მისამართი', 'f.city': 'ქალაქი', 'f.postcode': 'საფოსტო ინდექსი', 'f.country': 'ქვეყანა', 'f.homePhone': 'სახლის ტელეფონი', 'f.mobile': 'მობილური ტელეფონი', 'f.personalEmail': 'პირადი ელფოსტა', 'f.pid': 'პირადი ნომერი', 'f.tax': 'საგადასახადო ნომერი', 'f.children': 'შვილები',
       'dur.y': '{n} წელი', 'dur.ys': '{n} წელი', 'dur.m': '{n} თვე', 'dur.ms': '{n} თვე', 'dur.d': '{n} დღე', 'dur.ds': '{n} დღე',
       'to.summary': 'შვებულების მიმოხილვა', 'to.balances': 'შვებულების ბალანსი', 'to.balancesSub': 'აირჩიეთ ტიპი დეტალური ინფორმაციის სანახავად.', 'to.searchPolicy': 'ძებნა ტიპის მიხედვით',
@@ -186,6 +260,7 @@
     pin: '<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/>',
     calx: '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M9.5 13l5 5M14.5 13l-5 5"/>',
     cake: '<path d="M4 21h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 16c2 1.5 4-1.5 6 0s4-1.5 6 0 4-1.5 4 0M12 12V8M12 5.5c-.8-1 .5-2.5 0-3 1 .8 1.5 2 0 3z"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -258,29 +333,21 @@
   var toastTimer;
   function toast(msg) { var el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200); }
 
-  /* ---------- Georgian public holidays ---------- */
-  var HOL_FIXED = { '01-01': 'h.ny', '01-02': 'h.ny', '01-07': 'h.xmas', '01-19': 'h.epiph', '03-03': 'h.mother', '03-08': 'h.women', '04-09': 'h.unity', '05-09': 'h.victory', '05-12': 'h.andrew', '05-17': 'h.family', '05-26': 'h.indep', '08-28': 'h.mary', '10-14': 'h.svetitskhoveli', '11-23': 'h.george' };
+  /* ---------- public holidays: only what admins enter in Settings (a one-off date, or the same date every year) ---------- */
   var holCache = {};
-  function orthodoxEaster(y) {
-    var a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
-    var month = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1;
-    var dt = new Date(y, month - 1, day); dt.setDate(dt.getDate() + 13); return dt;
+  function holidayName(s) {
+    var md = s.slice(5), x = (orgCfg.extraHol || []).filter(function (h) { return h.date === s || (h.yearly && h.date && h.date.slice(5) === md); })[0];
+    return x ? (x.name || t('cal.holiday')) : '';
   }
-  function holidays(y) {
-    if (holCache[y]) return holCache[y];
-    var m = {};
-    Object.keys(HOL_FIXED).forEach(function (k) { m[y + '-' + k] = HOL_FIXED[k]; });
-    var ea = orthodoxEaster(y);
-    [-2, -1, 0, 1].forEach(function (o) { var d = new Date(ea); d.setDate(d.getDate() + o); m[iso(d)] = 'h.easter'; });
-    return (holCache[y] = m);
+  function isWorkday(s) {
+    if ((orgCfg.workdays || []).some(function (w) { return w.date === s; })) return true;
+    var g = parse(s).getDay(); return g !== 0 && g !== 6 && !holidayName(s);
   }
-  function holidayName(s) { var k = holidays(+s.slice(0, 4))[s]; return k ? t(k) : ''; }
-  function isWorkday(s) { var g = parse(s).getDay(); return g !== 0 && g !== 6 && !holidays(+s.slice(0, 4))[s]; }
   function workdays(from, to) { var n = 0, s = from; while (s <= to) { if (isWorkday(s)) n++; s = addDays(s, 1); } return n; }
   function nextWorkday(s) { var d = addDays(s, 1); while (!isWorkday(d)) d = addDays(d, 1); return d; }
 
   /* ================= Firestore sync ================= */
-  var EMP_FIELDS = ['name', 'email', 'companyId', 'title', 'dept', 'managerId', 'role', 'startDate', 'birthday', 'location', 'workPhone', 'empType', 'status', 'photo', 'hrOf'];
+  var EMP_FIELDS = ['name', 'email', 'companyId', 'title', 'dept', 'managerId', 'role', 'startDate', 'birthday', 'location', 'workPhone', 'empType', 'status', 'photo', 'hrOf', 'approvers', 'allow', 'teamLead', 'leftDate', 'leftReason'];
   var COMPANY_FIELDS = ['name', 'logo', 'primary', 'accent'];
   var PERSONAL_FIELDS = ['birthDate', 'street', 'city', 'postcode', 'country', 'homePhone', 'mobile', 'personalEmail', 'pid', 'tax', 'children'];
   var LEAVE_FIELDS = ['empId', 'companyId', 'type', 'from', 'to', 'part', 'days', 'note', 'status', 'created', 'updated', 'decidedBy'];
@@ -340,9 +407,18 @@
   function activeEmps() { return allActive().filter(inScope); }
   function company(id) { return state.companies.filter(function (c) { return c.id === id; })[0]; }
   function companyName(id) { var c = company(id); return c ? c.name : ''; }
-  function canApprove(l) { if (l.empId === session.userId) return false; if (managesCo(l.companyId)) return true; var e = emp(l.empId); return isManager() && !!e && e.managerId === session.userId; }
+  // decides on this person's requests besides admins/HR: their manager, their individual approver(s), their team manager
+  function approvesFor(e) {
+    var u = me(); if (!e || !u || e.id === u.id) return false;
+    return (u.role === 'manager' && e.managerId === u.id) || (Array.isArray(e.approvers) && e.approvers.indexOf(u.id) >= 0)
+      || (u.teamLead === true && e.companyId === u.companyId && !!e.dept && e.dept === u.dept);
+  }
+  function canApprove(l) { if (l.empId === session.userId) return false; if (managesCo(l.companyId)) return true; return approvesFor(emp(l.empId)); }
+  // colleagues see "Out of office" for leave types that hide their name; the person and those who decide see the type
+  function seesType(l) { if (l.empId === session.userId || managesCo(l.companyId)) return true; return approvesFor(emp(l.empId)); }
+  function leaveLook(l) { var p = ltOf(l.type); return p.mask && !seesType(l) ? { c: '#9AA6B2', name: t('lt.masked') } : { c: p.c, name: ltName(l.type) }; }
   function pendingForMe() { return state.leaves.filter(function (l) { return l.status === 'pending' && inScope(emp(l.empId)) && canApprove(l); }); }
-  function canSeeLeavesOf(id) { var e = emp(id); return id === session.userId || isAdmin() || (!!e && managesCo(e.companyId)) || (isManager() && !!e && e.managerId === session.userId); }
+  function canSeeLeavesOf(id) { var e = emp(id); return id === session.userId || isAdmin() || (!!e && managesCo(e.companyId)) || approvesFor(e); }
   /* Allowances are per calendar year and unused days do not carry over. A leave's days count against the year
      they fall in: booking January in December uses next year's allowance, and a leave across New Year is split. */
   function yearPart(l, y) {
@@ -360,7 +436,9 @@
       if (l.status === 'approved') used += d; else pend += d;
       var u = l.updated || l.created || l.from; if (u > upd) upd = u;
     });
-    var base = ltOf(type).allow, allow = allowanceFor(emp(empId), base, y);
+    var who = emp(empId), base = ltOf(type).allow;
+    if (base != null && who && who.allow && who.allow[type] != null && who.allow[type] !== '') base = +who.allow[type];   // individual allowance
+    var allow = allowanceFor(who, base, y);
     return { year: y, allow: allow, base: base, prorated: allow != null && allow !== base, used: used, pending: pend, left: allow == null ? null : allow - used - pend, updated: upd };
   }
   /* Yearly allowance prorated by start date: in the year someone joins they get the share of the year
@@ -395,8 +473,10 @@
   /* ================= shell ================= */
   var NAV = [
     { id: 'dashboard', icon: 'dashboard' }, { id: 'calendar', icon: 'calendar' }, { id: 'profile', icon: 'user' },
-    { id: 'company', icon: 'users' }, { id: 'timeoff', icon: 'plane' }
+    { id: 'company', icon: 'users' }, { id: 'timeoff', icon: 'plane' },
+    { id: 'reports', icon: 'chart', only: function () { return hasHrTools(); } }, { id: 'settings', icon: 'gear', only: function () { return isAdmin(); } }
   ];
+  function navItems() { return NAV.filter(function (n) { return !n.only || n.only(); }); }
   function allLabel() { return isAdmin() ? t('cos.all') : t('cos.allMine'); }
   function renderTopbar() {
     var u = me(); if (!u) return;
@@ -408,7 +488,9 @@
     h += '<div class="dd-menu"><a data-act="new-leave">' + icon('calendar') + t('tb.newTimeOff') + '</a></div></div>';
     h += '<div class="dd' + (session.dd === 'user' ? ' open' : '') + '"><button class="tb-btn" data-dd="user">' + avatar(u, 'xs') + '<span>' + esc(u.name) + '</span>' + icon('down') + '</button>';
     h += '<div class="dd-menu right"><div class="dd-label"><b class="dd-name">' + esc(u.name) + '</b>' + esc(u.email) + ' · ' + t('role.' + u.role) + '</div>' +
-      (installEvt ? '<a data-act="app-install">' + icon('download') + t('menu.install') + '</a>' : '') + '<a data-go="profile">' + icon('user') + t('nav.profile') + '</a><div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
+      (installEvt ? '<a data-act="app-install">' + icon('download') + t('menu.install') + '</a>' : '') + '<a data-go="profile">' + icon('user') + t('nav.profile') + '</a>' +
+      (hasHrTools() ? '<a data-go="reports" class="dd-phone">' + icon('chart') + t('nav.reports') + '</a>' : '') + (isAdmin() ? '<a data-go="settings" class="dd-phone">' + icon('gear') + t('nav.settings') + '</a>' : '') +
+      '<div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
     if (hasSwitcher()) {
       var cur = curCompany(), mine = myCompanies(), n = function (id) { return allActive().filter(function (e) { return !id || e.companyId === id; }).length; };
       h += '<div class="dd' + (session.dd === 'co' ? ' open' : '') + '"><button class="tb-btn tb-co-btn" data-dd="co">' + icon('building') + '<span>' + esc(cur ? companyName(cur) : allLabel()) + '</span>' + icon('down') + '</button>';
@@ -426,7 +508,7 @@
     $('app').classList.toggle('collapsed', collapsed);
     var h = '<div class="sb-search">' + (collapsed ? '<button class="sb-ico" data-act="expand-search" title="' + esc(t('sb.search')) + '">' + icon('search') + '</button>' : '<input id="emp-search" autocomplete="off" placeholder="' + esc(t('sb.search')) + '">' + icon('search') + '<div class="sb-results" id="sb-results"></div>') + '</div>';
     h += '<button class="sb-toggle" data-act="toggle-side">' + icon(collapsed ? 'right' : 'left') + '</button><nav class="sb-nav">';
-    h += NAV.map(function (n) {
+    h += navItems().map(function (n) {
       var active = session.view === n.id && (n.id !== 'profile' || session.profileId === session.userId);
       var cnt = pendingForMe().length, badge = n.id === 'timeoff' && cnt ? '<span class="sb-count">' + cnt + '</span>' : '';
       return '<a data-go="' + n.id + '" class="' + (active ? 'active' : '') + '" title="' + esc(t('nav.' + n.id)) + '">' + icon(n.icon) + '<span>' + t('nav.' + n.id) + '</span>' + badge + '</a>';
@@ -463,7 +545,8 @@
     if (session.view === 'profile' && !emp(session.profileId)) session.profileId = session.userId;
     document.documentElement.lang = lang;
     renderTopbar(); renderSide(); renderTabbar();
-    var fn = { dashboard: vDashboard, calendar: vCalendar, profile: vProfile, company: vCompany, timeoff: vTimeoff }[session.view] || vDashboard;
+    if ((session.view === 'reports' && !hasHrTools()) || (session.view === 'settings' && !isAdmin())) session.view = 'dashboard';
+    var fn = { dashboard: vDashboard, calendar: vCalendar, profile: vProfile, company: vCompany, timeoff: vTimeoff, reports: vReports, settings: vSettings }[session.view] || vDashboard;
     var cobar = hasSwitcher() ? '<button type="button" class="m-cobar" data-dd="co">' + icon('building') + '<span>' + esc(curCompany() ? companyName(curCompany()) : allLabel()) + '</span>' + icon('down') + '</button>' : '';
     $('main').innerHTML = '<div class="page">' + cobar + fn() + '</div>';
   }
@@ -475,9 +558,10 @@
 
   /* ================= shared bits ================= */
   function chip(s) { return '<span class="chip-st s-' + s + '">' + t('ls.' + s) + '</span>'; }
-  function pol(type) { return '<span class="pol"><i style="background:' + ltOf(type).c + '"></i>' + t('lt.' + type) + '</span>'; }
+  function pol(type) { return '<span class="pol"><i style="background:' + ltOf(type).c + '"></i>' + ltName(type) + '</span>'; }
   function darken(hex) { var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16); var l = 0.299 * r + 0.587 * g + 0.114 * b; var k = l > 140 ? 0.58 : 1; return 'rgb(' + Math.round(r * k) + ',' + Math.round(g * k) + ',' + Math.round(b * k) + ')'; }
-  function polText(type) { return '<span class="pol-t" style="color:' + darken(ltOf(type).c) + '">' + t('lt.' + type) + '</span>'; }
+  function lookText(l) { var k = leaveLook(l); return '<span class="pol-t" style="color:' + darken(k.c) + '">' + esc(k.name) + '</span>'; }
+  function polText(type) { return '<span class="pol-t" style="color:' + darken(ltOf(type).c) + '">' + ltName(type) + '</span>'; }
   function textOn(hex) { var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16); return 0.299 * r + 0.587 * g + 0.114 * b > 185 ? '#3B3B2A' : '#fff'; }
   function card(iconName, title, body, extra) { return '<section class="wcard"><div class="wcard-h"><span class="wcard-ic">' + icon(iconName) + '</span><h3>' + title + '</h3>' + (extra || '') + '</div><div class="wcard-b">' + body + '</div></section>'; }
   function personLink(e, sub) { return '<div class="person" data-act="profile" data-id="' + e.id + '">' + avatar(e) + '<div class="person-t"><div class="pname">' + esc(e.name) + '</div><div class="pmeta">' + (sub == null ? esc(e.title) : sub) + '</div></div></div>'; }
@@ -493,7 +577,7 @@
 
   /* ================= dashboard ================= */
   function balanceList(empId) {
-    return LT.map(function (tp) {
+    return activeLT().map(function (tp) {
       var b = balance(empId, tp.id), big = b.allow == null ? b.used : b.left, meta = [];
       if (b.allow != null) meta.push('<b>' + t('bal.available', { n: b.left }) + '</b>' + (b.prorated ? ' <span class="pro">' + t('bal.prorated') + '</span>' : ''));
       if (b.updated) meta.push(t('bal.updated', { date: fmtNum(b.updated) }));
@@ -501,7 +585,7 @@
       if (b.pending) meta.push('<span class="pend">' + t('bal.pending', { n: b.pending }) + '</span>');
       var nb = balance(empId, tp.id, curYear() + 1);
       if (nb.allow != null && (nb.used || nb.pending)) meta.push('<span class="next">' + t('bal.nextYear', { y: nb.year, n: nb.left }) + '</span>');
-      return '<div class="bi"><div class="n" style="color:' + tp.c + '">' + big + '</div><div class="nm">' + t('lt.' + tp.id) + '</div><div class="meta">' + meta.join(' · ') + '</div></div>';
+      return '<div class="bi"><div class="n" style="color:' + tp.c + '">' + big + '</div><div class="nm">' + ltName(tp.id) + '</div><div class="meta">' + meta.join(' · ') + '</div></div>';
     }).join('');
   }
   function vDashboard() {
@@ -535,7 +619,7 @@
     var out = outOn(today);
     h += card('users', t('dash.ooo'), out.length ? out.map(function (l) {
       var e = emp(l.empId), back = daysBetween(today, nextWorkday(l.to));
-      return '<div class="orow" data-act="profile" data-id="' + e.id + '">' + avatar(e) + '<div><b>' + esc(e.name) + '</b><div class="pmeta">' + polText(l.type) + ' ' + (back <= 1 ? t('ooo.back1') : t('ooo.back', { n: back })) + '</div></div></div>';
+      return '<div class="orow" data-act="profile" data-id="' + e.id + '">' + avatar(e) + '<div><b>' + esc(e.name) + '</b><div class="pmeta">' + lookText(l) + ' ' + (back <= 1 ? t('ooo.back1') : t('ooo.back', { n: back })) + '</div></div></div>';
     }).join('') : '<div class="empty">' + t('dash.allIn') + '</div>', '<span class="wcard-gear">' + icon('gear') + '</span>');
     return h + '</div></div>';
   }
@@ -563,7 +647,7 @@
     h += '<select id="cal-period" class="sel">' + [[14, 'cal.p2'], [28, 'cal.p4'], ['month', 'cal.pm']].map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(session.calPeriod) ? ' selected' : '') + '>' + t(o[1]) + '</option>'; }).join('') + '</select>';
     h += '<button class="sc-arrow" data-act="next">' + icon('right') + '</button></div><div class="sc-range">' + range(iso(rg.start), iso(end)) + ' · <a data-act="today">' + t('b.today') + '</a></div></div></div>';
     h += people.length ? calTable(rg, people, false) : '<div class="wcard"><div class="empty">' + t('cal.nobody') + '</div></div>';
-    h += '<div class="sc-legend">' + LT.map(function (x) { return '<span><i style="background:' + x.c + '"></i>' + t('lt.' + x.id) + '</span>'; }).join('') +
+    h += '<div class="sc-legend">' + activeLT().map(function (x) { return '<span><i style="background:' + x.c + '"></i>' + esc(ltName(x.id)) + '</span>'; }).join('') +
       '<span><i class="pend"></i>' + t('cal.pendingLegend') + '</span><span><i style="background:#FFC0C3"></i>' + t('cal.holiday') + '</span><span><i style="background:rgba(0,128,0,.17)"></i>' + t('cal.bday') + '</span><span><i style="background:rgba(128,0,128,.17)"></i>' + t('cal.anniv') + '</span></div>';
     return h;
   }
@@ -597,10 +681,11 @@
   /* Sage-style table: per-team header rows, date numbers in every cell, leave days as coloured pills */
   function calTable(rg, people, mini) {
     var today = todayIso(), days = [];
-    for (var i = 0; i < rg.days; i++) { var d = new Date(rg.start); d.setDate(d.getDate() + i); days.push({ d: d, s: iso(d), wk: d.getDay() === 0 || d.getDay() === 6, hol: holidayName(iso(d)) }); }
+    for (var i = 0; i < rg.days; i++) { var d = new Date(rg.start); d.setDate(d.getDate() + i); var ds = iso(d); days.push({ d: d, s: ds, wk: (d.getDay() === 0 || d.getDay() === 6) && !isWorkday(ds), hol: holidayName(ds), blk: blackoutOn(ds) }); }
     var first = days[0].s, last = days[days.length - 1].s;
     var leaves = state.leaves.filter(function (l) { return (l.status === 'approved' || l.status === 'pending') && l.from <= last && l.to >= first; });
-    function colCls(x) { return (x.wk ? ' wk' : '') + (x.hol ? ' hol' : '') + (x.s === today ? ' today' : ''); }
+    function colCls(x) { return (x.wk ? ' wk' : '') + (x.hol ? ' hol' : '') + (x.blk ? ' blk' : '') + (x.s === today ? ' today' : ''); }
+    function dayTips(x) { var a = []; if (x.hol) a.push(holTip(x)); if (x.blk) a.push({ c: '#64748B', t: t('set.blackout') + (x.blk.note ? ' · ' + x.blk.note : ''), s: fmtNum(x.blk.from) + (x.blk.to !== x.blk.from ? ' – ' + fmtNum(x.blk.to) : '') }); return a; }
     var groups = {};
     var byCo = !mini && !curCompany();
     people.forEach(function (e) { var g = byCo ? companyName(e.companyId) + ' · ' + label(e.dept) : label(e.dept); (groups[g] = groups[g] || []).push(e); });
@@ -609,7 +694,7 @@
     var h = '<div class="sc-wrap' + (mini ? ' mini' : '') + '"><table class="sc">';
     Object.keys(groups).sort().forEach(function (dept) {
       if (!mini) h += '<tr class="sc-glabel"><th colspan="' + span + '"><span>' + esc(dept) + '</span></th></tr>';
-      h += '<tr class="sc-group"><th class="sc-name">' + (mini ? '' : esc(dept)) + '</th>' + days.map(function (x) { return '<th class="' + colCls(x).trim() + '"' + (x.hol ? tipAttr([holTip(x)]) : '') + '>' + fmtDate(x.d, 'wd') + '</th>'; }).join('') + '</tr>';
+      h += '<tr class="sc-group"><th class="sc-name">' + (mini ? '' : esc(dept)) + '</th>' + days.map(function (x) { return '<th class="' + colCls(x).trim() + '"' + (x.hol || x.blk ? tipAttr(dayTips(x)) : '') + '>' + fmtDate(x.d, 'wd') + '</th>'; }).join('') + '</tr>';
       groups[dept].sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (e) {
         var mine = leaves.filter(function (l) { return l.empId === e.id; });
         var bd = e.birthday || '', an = e.startDate ? e.startDate.slice(5) : '', anY = e.startDate ? +e.startDate.slice(0, 4) : 0;
@@ -618,13 +703,14 @@
         days.forEach(function (x) {
           var l = mine.filter(function (y) { return y.from <= x.s && y.to >= x.s; })[0];
           var md = x.s.slice(5), cls = colCls(x), tips = [];
-          if (l) tips.push({ c: ltOf(l.type).c, t: t('lt.' + l.type) + (l.status === 'pending' ? ' · ' + t('ls.pending') : ''), s: e.name + ' · ' + numRange(l) + (l.part ? ' · ' + partLong(l) : '') });
+          var look = l ? leaveLook(l) : null;
+          if (l) tips.push({ c: look.c, t: look.name + (l.status === 'pending' ? ' · ' + t('ls.pending') : ''), s: e.name + ' · ' + numRange(l) + (l.part ? ' · ' + partLong(l) : '') });
           if (x.hol) tips.push(holTip(x));
           if (bd === md) { cls += ' bday'; tips.push({ c: '#3DAA5C', t: t('cal.bday'), s: e.name }); }
           else if (an === md && x.d.getFullYear() > anY) { cls += ' anniv'; tips.push({ c: '#9B4DCA', t: t('cal.anniv') + ' · ' + plural(x.d.getFullYear() - anY, 'dur.y', 'dur.ys'), s: e.name }); }
           var num = String(x.d.getDate()).padStart(2, '0'), tip = tips.length ? tipAttr(tips) : '';
           if (l) {
-            var c = ltOf(l.type).c, prevIn = l.from < x.s && x.s !== first, nextIn = l.to > x.s && x.s !== last;
+            var c = look.c, prevIn = l.from < x.s && x.s !== first, nextIn = l.to > x.s && x.s !== last;
             h += '<td class="' + cls.trim() + '"' + tip + '><span class="pill' + (l.status === 'pending' ? ' pending' : '') + (l.part ? ' half' : '') + (prevIn ? ' jl' : '') + (nextIn ? ' jr' : '') + '" style="--c:' + c + ';color:' + textOn(c) + '">' + num + '</span></td>';
           } else {
             h += '<td class="' + cls.trim() + '"' + tip + '><span class="num">' + num + '</span></td>';
@@ -640,7 +726,7 @@
   function fld(label, inner, sub) { return '<div class="fld"><label>' + label + '</label>' + inner + (sub ? '<div class="fld-sub">' + sub + '</div>' : '') + '</div>'; }
   function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (String(v) === String(cur == null ? '' : cur) ? ' selected' : '') + '>' + esc(label) + '</option>'; }
   function vProfile() {
-    var e = emp(session.profileId), self = e.id === session.userId, mgr = isManager() && e.managerId === session.userId;
+    var e = emp(session.profileId), self = e.id === session.userId, mgr = approvesFor(e);
     if (!self && !canManage(e) && !mgr) return employeeCard(e);
     var tabs = [['employee', 'id'], ['personal', 'user'], ['timeoff', 'clock']].filter(function (x) { return x[0] !== 'personal' || self || canManage(e); });
     if (!tabs.some(function (x) { return x[0] === session.profileTab; })) session.profileTab = 'employee';
@@ -654,11 +740,14 @@
       (companyName(e.companyId) ? '<span class="tag">' + icon('building') + esc(companyName(e.companyId)) + '</span>' : '') +
       (e.dept ? '<span class="tag">' + icon('users') + esc(label(e.dept)) + '</span>' : '') +
       '<span class="tag">' + icon('user') + roleText(e) + '</span>' + (e.location ? '<span class="tag">' + esc(label(e.location)) + '</span>' : '') +
-      (isAway(e.id) ? '<span class="tag away-tag">' + t('co.away') + '</span>' : '') + '</div></div></div>';
+      (e.teamLead ? '<span class="tag">' + icon('users') + t('f.teamLead') + '</span>' : '') + (isAway(e.id) ? '<span class="tag away-tag">' + t('co.away') + '</span>' : '') + '</div></div></div>';
     h += session.profileTab === 'personal' ? profPersonal(e) : session.profileTab === 'timeoff' ? profTimeoff(e) : profEmployee(e);
     return h + '</section></div>';
   }
   // "HR · Company A, Company B" for HR; the plain role otherwise
+  var LEAVE_REASONS = [{ id: 'new_job', g: 'voluntary' }, { id: 'relocation', g: 'voluntary' }, { id: 'retirement', g: 'voluntary' }, { id: 'abandonment', g: 'voluntary' }, { id: 'death', g: 'voluntary' },
+    { id: 'misconduct', g: 'involuntary' }, { id: 'absenteeism', g: 'involuntary' }, { id: 'performance', g: 'involuntary' }, { id: 'not_fit', g: 'involuntary' }, { id: 'layoff', g: 'involuntary' }];
+  function reasonGroup(id) { var r = LEAVE_REASONS.filter(function (x) { return x.id === id; })[0]; return r ? r.g : ''; }
   function roleText(e) {
     var r = t('role.' + (e.role || 'employee'));
     if (e.role !== 'hr' || !Array.isArray(e.hrOf)) return r;
@@ -713,7 +802,19 @@
       h += fld(t('f.name'), '<input name="name" value="' + esc(e.name) + '" required>');
       h += fld(t('f.title'), '<input name="title" value="' + esc(e.title) + '">');
       h += roleFields(e);
+      h += '<label class="cb"><input type="checkbox" name="teamLead"' + (e.teamLead ? ' checked' : '') + '> ' + t('f.teamLead') + '</label><div class="fld-sub cb-sub">' + t('f.teamLeadHint', { team: esc(label(e.dept) || '—') }) + '</div>';
+      var cand = allActive().filter(function (x) { return x.id !== e.id && x.companyId === e.companyId; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+      h += fld(t('f.approver'), '<select name="approver">' + opt('', t('f.none'), (e.approvers || [])[0] || '') + cand.map(function (x) { return opt(x.id, x.name, (e.approvers || [])[0] || ''); }).join('') + '</select>', t('f.approverHint'));
+      var lim = activeLT().filter(function (p) { return p.allow != null; });
+      h += '<details class="ind-allow"' + (e.allow && Object.keys(e.allow).length ? ' open' : '') + '><summary>' + t('f.allowances') + '</summary><div class="fld-sub">' + t('f.allowancesHint') + '</div><div class="ind-grid">' + lim.map(function (p) {
+        var v = e.allow && e.allow[p.id] != null ? e.allow[p.id] : '';
+        return '<label class="ind-row"><span class="pol"><i style="background:' + p.c + '"></i>' + esc(ltName(p.id)) + '</span><input type="number" name="allow_' + esc(p.id) + '" min="0" max="366" step="0.5" value="' + esc(v) + '" placeholder="' + p.allow + '"></label>';
+      }).join('') + '</div></details>';
       h += fld(t('f.status'), '<select name="status">' + ['active', 'left'].map(function (x) { return opt(x, t('st.' + x), e.status); }).join('') + '</select>');
+      h += '<div class="left-box"' + (e.status === 'left' ? '' : ' hidden') + '><div class="two">' + fld(t('f.leftDate'), '<input type="date" name="leftDate" class="w-date" value="' + esc(e.leftDate || '') + '">') +
+        fld(t('f.leftReason'), '<select name="leftReason">' + opt('', t('f.leftReasonSel'), e.leftReason || '') + ['voluntary', 'involuntary'].map(function (g) {
+          return '<optgroup label="' + esc(t('lr.' + g)) + '">' + LEAVE_REASONS.filter(function (r) { return r.g === g; }).map(function (r) { return opt(r.id, t('lr.' + r.id), e.leftReason || ''); }).join('') + '</optgroup>';
+        }).join('') + '</select>') + '</div></div>';
       if (e.id !== session.userId) h += '<button type="button" class="btn outline danger" data-act="del-emp" data-id="' + e.id + '">' + icon('trash') + t('b.delete') + '</button>';
       h += '</div>';
     }
@@ -739,19 +840,19 @@
     h += '<div class="bal-head"><div><h2 class="h2">' + t('to.balances') + '</h2><div class="muted sub">' + t('to.balancesSub') + '</div></div><div class="seg bal-y">' +
       [curYear(), curYear() + 1].map(function (x) { return '<button type="button" data-act="bal-year" data-y="' + x + '" class="' + (x === y ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div></div>';
     h += '<div class="uline-search" style="max-width:280px;margin:18px 0">' + icon('search') + '<input type="search" id="bal-q" placeholder="' + esc(t('to.searchPolicy')) + '" value="' + esc(session.balQ) + '"></div>';
-    var list = LT.filter(function (x) { return !session.balQ || t('lt.' + x.id).toLowerCase().indexOf(session.balQ.toLowerCase()) >= 0; });
+    var list = activeLT().filter(function (x) { return !session.balQ || ltName(x.id).toLowerCase().indexOf(session.balQ.toLowerCase()) >= 0; });
     var shown = session.balAll || session.balQ ? list : list.slice(0, 4);
     h += '<div class="bcards">' + shown.map(function (tp) {
       var b = balance(e.id, tp.id, y), body;
       if (b.allow != null) body = '<div class="bc-l">' + t('to.available') + '</div><div class="bc-v">' + t('to.of', { n: b.left, m: b.allow }) + '</div><div class="pbar"><i style="width:' + (b.allow ? Math.max(0, Math.min(100, b.left / b.allow * 100)) : 0) + '%"></i></div>' +
         (b.prorated ? '<div class="bc-pro">' + t('to.prorated', { date: fmtNum(e.startDate), n: b.base }) + '</div>' : '');
       else body = '<div class="bc-l">' + t('to.usedL') + '</div><div class="bc-v">' + t('to.days', { n: b.used }) + '</div>';
-      return '<div class="bc"><div class="bc-h"><i style="background:' + tp.c + '"></i><b>' + t('lt.' + tp.id) + '</b></div><div class="bc-p">01/01/' + y + ' - 31/12/' + y + '</div><div class="bc-b">' + body + '</div><a class="bc-d" data-act="pol-details" data-id="' + tp.id + '">' + icon('eye') + t('to.viewDetails') + '</a></div>';
+      return '<div class="bc"><div class="bc-h"><i style="background:' + tp.c + '"></i><b>' + ltName(tp.id) + '</b></div><div class="bc-p">01/01/' + y + ' - 31/12/' + y + '</div><div class="bc-b">' + body + '</div><a class="bc-d" data-act="pol-details" data-id="' + tp.id + '">' + icon('eye') + t('to.viewDetails') + '</a></div>';
     }).join('') + '</div>';
     if (!session.balQ && list.length > 4) h += '<div class="center"><button class="btn outline pill" data-act="bal-more">' + (session.balAll ? t('to.showLess') : t('to.showMore')) + '</button></div>';
     var years = Array.from(new Set(state.leaves.filter(function (l) { return l.empId === e.id; }).map(function (l) { return l.from.slice(0, 4); }))).sort().reverse();
     h += '<div class="to-head" id="to-requests" style="margin-top:36px"><h1 class="h1s">' + t('to.requests') + '</h1></div>';
-    h += '<div class="to-filters"><select id="to-policy" class="bare">' + opt('', t('to.allPolicies'), session.to.policy) + LT.map(function (x) { return opt(x.id, t('lt.' + x.id), session.to.policy); }).join('') + '</select>';
+    h += '<div class="to-filters"><select id="to-policy" class="bare">' + opt('', t('to.allPolicies'), session.to.policy) + LT.map(function (x) { return opt(x.id, ltName(x.id), session.to.policy); }).join('') + '</select>';
     h += '<select id="to-year" class="bare">' + opt('', t('to.allYears'), session.to.year) + years.map(function (x) { return opt(x, x, session.to.year); }).join('') + '</select>';
     h += '<select id="to-status" class="bare">' + opt('', t('to.allStatuses'), session.to.status) + ['pending', 'approved', 'rejected', 'cancelled'].map(function (x) { return opt(x, t('ls.' + x), session.to.status); }).join('') + '</select></div>';
     var mine = state.leaves.filter(function (l) { return l.empId === e.id && (!session.to.policy || l.type === session.to.policy) && (!session.to.year || l.from.slice(0, 4) === session.to.year) && (!session.to.status || l.status === session.to.status); });
@@ -834,6 +935,150 @@
     return h + '<div class="m-foot"><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
   }
 
+  /* ================= reports (admins and HR; scoped by the company picker) ================= */
+  var REPORTS = ['overview', 'balances', 'pending', 'ledger', 'dates', 'leavers'];
+  function scopedAll() { return state.employees.filter(inScope); }
+  function daysAgo(n) { var d = todayDate(); d.setDate(d.getDate() - n); return iso(d); }
+  function reportData(kind) {
+    var today = todayIso(), y = curYear(), emps = activeEmps().slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var cols = [], rows = [], lim = activeLT();
+    if (kind === 'balances') {
+      var yr = session.repYear || y;
+      cols = [t('f.name'), t('cos.company'), t('f.team')].concat(lim.map(function (p) { return ltName(p.id) + (p.allow != null ? ' (' + t('rep.left') + ')' : ' (' + t('rep.used') + ')'); }));
+      rows = emps.map(function (e) { return [e.name, companyName(e.companyId), label(e.dept)].concat(lim.map(function (p) { var b = balance(e.id, p.id, yr); return b.allow != null ? b.left + ' / ' + b.allow : b.used; })); });
+    } else if (kind === 'pending') {
+      cols = [t('f.name'), t('cos.company'), t('to.policy'), t('to.dates'), t('rep.days'), t('rep.requested')];
+      rows = state.leaves.filter(function (l) { return l.status === 'pending' && inScope(emp(l.empId)); }).sort(function (a, b) { return a.from < b.from ? -1 : 1; })
+        .map(function (l) { var e = emp(l.empId) || {}; return [e.name || l.empId, companyName(l.companyId), ltName(l.type), numRange(l), l.days, fmtNum(l.created)]; });
+    } else if (kind === 'ledger') {
+      var f = session.led || {}, from = f.from || (y + '-01-01'), to = f.to || (y + '-12-31');
+      cols = [t('f.name'), t('cos.company'), t('to.policy'), t('set.from'), t('set.to'), t('rep.days'), t('to.status'), t('rep.decidedBy'), t('rep.requested')];
+      rows = state.leaves.filter(function (l) { return inScope(emp(l.empId)) && l.to >= from && l.from <= to && (!f.type || l.type === f.type) && (!f.status || l.status === f.status); })
+        .sort(function (a, b) { return a.from < b.from ? -1 : 1; })
+        .map(function (l) { var e = emp(l.empId) || {}, dby = l.decidedBy ? emp(l.decidedBy) : null; return [e.name || l.empId, companyName(l.companyId), ltName(l.type), fmtNum(l.from), fmtNum(l.to), l.days, t('ls.' + l.status), dby ? dby.name : (l.decidedBy || ''), fmtNum(l.created)]; });
+    } else if (kind === 'dates') {
+      cols = [t('f.name'), t('cos.company'), t('rep.event'), t('set.date'), t('rep.when')];
+      rows = celebrations(90).map(function (c) { return [c.e.name, companyName(c.e.companyId), c.kind === 'bday' ? t('cal.bday') : t('cal.anniv') + ' · ' + plural(c.years, 'dur.y', 'dur.ys'), fmtNum(iso(c.date)), whenLabel(c.diff)]; });
+    } else if (kind === 'leavers') {
+      cols = [t('f.name'), t('cos.company'), t('f.team'), t('f.title'), t('f.start'), t('f.leftDate'), t('f.leftReason'), t('rep.type')];
+      rows = scopedAll().filter(function (e) { return e.status === 'left'; }).sort(function (a, b) { return (b.leftDate || '') < (a.leftDate || '') ? -1 : 1; })
+        .map(function (e) { return [e.name, companyName(e.companyId), label(e.dept), e.title || '', fmtNum(e.startDate), fmtNum(e.leftDate), e.leftReason ? t('lr.' + e.leftReason) : '', e.leftReason ? t('lr.' + reasonGroup(e.leftReason)) : '']; });
+    }
+    return { cols: cols, rows: rows };
+  }
+  function overviewStats() {
+    var y = curYear(), jan1 = y + '-01-01', today = todayIso(), act = activeEmps(), all = scopedAll();
+    var left = all.filter(function (e) { return e.status === 'left' && e.leftDate; });
+    var atJan1 = all.filter(function (e) { return (e.startDate || '') < jan1 && (e.status !== 'left' || (e.leftDate || '9999') >= jan1); }).length;
+    var leftYear = left.filter(function (e) { return e.leftDate >= jan1 && e.leftDate <= today; }).length, avgHead = (atJan1 + act.length) / 2;
+    var ages = act.map(function (e) { var pd = state.personal[e.id]; return pd && pd.birthDate ? age(pd.birthDate) : null; }).filter(function (x) { return x != null; });
+    var svc = act.filter(function (e) { return e.startDate; }).map(function (e) { return (todayDate() - parse(e.startDate)) / (365.25 * 864e5); });
+    var avg = function (a) { return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; };
+    return {
+      head: act.length, hired30: act.filter(function (e) { return (e.startDate || '') > daysAgo(30) && e.startDate <= today; }).length,
+      left30: left.filter(function (e) { return e.leftDate > daysAgo(30) && e.leftDate <= today; }).length, leftYear: leftYear,
+      turnover: avgHead ? Math.round(leftYear / avgHead * 1000) / 10 : 0, age: avg(ages), service: avg(svc), out: outOn(today).length,
+      pending: state.leaves.filter(function (l) { return l.status === 'pending' && inScope(emp(l.empId)); }).length
+    };
+  }
+  function vReports() {
+    var kind = REPORTS.indexOf(session.rep) >= 0 ? session.rep : 'overview';
+    var h = '<div class="co-head"><h1>' + t('nav.reports') + '</h1>' + (kind !== 'overview' ? '<button class="btn outline" data-act="rep-export">' + icon('download') + t('rep.export') + '</button>' : '') + '</div>';
+    h += '<div class="tabs pill-tabs">' + REPORTS.map(function (k) { return '<a data-rep="' + k + '" class="' + (k === kind ? 'on' : '') + '">' + t('rep.' + k) + '</a>'; }).join('') + '</div>';
+    if (kind === 'overview') {
+      var st = overviewStats(), num = function (v, unit) { return v == null ? '—' : (Math.round(v * 10) / 10) + (unit || ''); };
+      var cards = [['rep.headcount', st.head], ['rep.hired30', st.hired30], ['rep.left30', st.left30], ['rep.turnover', st.turnover + '%', t('rep.turnoverSub', { n: st.leftYear })],
+        ['rep.avgAge', num(st.age)], ['rep.avgService', num(st.service, ' ' + t('rep.yrs'))], ['rep.outToday', st.out], ['rep.awaiting', st.pending]];
+      h += '<div class="kpis">' + cards.map(function (c) { return '<div class="kpi"><div class="kpi-v">' + c[1] + '</div><div class="kpi-l">' + t(c[0]) + '</div>' + (c[2] ? '<div class="kpi-s">' + c[2] + '</div>' : '') + '</div>'; }).join('') + '</div>';
+      var by = {}, act = activeEmps();
+      act.forEach(function (e) { var k = (curCompany() ? '' : companyName(e.companyId) + ' · ') + label(e.dept || '—'); by[k] = (by[k] || 0) + 1; });
+      var keys = Object.keys(by).sort(), max = Math.max.apply(null, keys.map(function (k) { return by[k]; }).concat([1]));
+      h += '<div class="wcard"><div class="wcard-h"><h3>' + t('rep.byTeam') + '</h3></div><div class="wcard-b bars">' + (keys.length ? keys.map(function (k) {
+        return '<div class="bar-row"><span class="bar-l">' + esc(k) + '</span><span class="bar"><i style="width:' + Math.round(by[k] / max * 100) + '%"></i></span><b>' + by[k] + '</b></div>'; }).join('') : '<div class="empty">' + t('cal.nobody') + '</div>') + '</div></div>';
+      return h;
+    }
+    if (kind === 'balances') h += '<div class="rep-filters"><select id="rep-year" class="sel">' + [curYear() - 1, curYear(), curYear() + 1].map(function (x) { return opt(x, x, session.repYear || curYear()); }).join('') + '</select></div>';
+    if (kind === 'ledger') {
+      var f = session.led || {}, y = curYear();
+      h += '<div class="rep-filters">' + fld(t('set.from'), '<input type="date" id="led-from" class="w-date" value="' + esc(f.from || y + '-01-01') + '">') + fld(t('set.to'), '<input type="date" id="led-to" class="w-date" value="' + esc(f.to || y + '-12-31') + '">') +
+        fld(t('to.policy'), '<select id="led-type">' + opt('', t('to.allPolicies'), f.type || '') + LT.map(function (x) { return opt(x.id, ltName(x.id), f.type || ''); }).join('') + '</select>') +
+        fld(t('to.status'), '<select id="led-status">' + opt('', t('to.allStatuses'), f.status || '') + ['pending', 'approved', 'rejected', 'cancelled'].map(function (x) { return opt(x, t('ls.' + x), f.status || ''); }).join('') + '</select>') + '</div>';
+    }
+    var r = reportData(kind);
+    h += '<div class="muted rep-count">' + t('rep.rows', { n: r.rows.length }) + '</div>';
+    if (!r.rows.length) return h + '<div class="wcard"><div class="empty">' + t('rep.empty') + '</div></div>';
+    return h + '<div class="wcard flush rep-wrap"><table class="list rep-table"><thead><tr>' + r.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      r.rows.map(function (row) { return '<tr>' + row.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  // Excel-friendly export: UTF-16 text with tabs opens in Excel with columns and Georgian letters intact, whatever the regional settings
+  function exportReport() {
+    var kind = REPORTS.indexOf(session.rep) >= 0 ? session.rep : 'overview'; if (kind === 'overview') return;
+    var r = reportData(kind), cell = function (v) { return String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' '); };
+    var txt = [r.cols].concat(r.rows).map(function (row) { return row.map(cell).join('\t'); }).join('\r\n');
+    var buf = new Uint8Array(2 + txt.length * 2); buf[0] = 0xFF; buf[1] = 0xFE;
+    for (var i = 0; i < txt.length; i++) { var c = txt.charCodeAt(i); buf[2 + i * 2] = c & 255; buf[3 + i * 2] = c >> 8; }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'text/csv;charset=utf-16le' }));
+    a.download = t('rep.' + kind).replace(/[\\/:*?"<>|]+/g, '') + ' ' + todayIso() + '.csv'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  /* ================= settings (admins) ================= */
+  function vSettings() {
+    var tab = session.setTab || 'policies';
+    var h = '<div class="co-head"><h1>' + t('nav.settings') + '</h1></div><div class="tabs pill-tabs">' + ['policies', 'calendar', 'security'].map(function (x) {
+      return '<a data-settab="' + x + '" class="' + (tab === x ? 'on' : '') + '">' + t('set.' + x) + '</a>'; }).join('') + '</div>';
+    return h + (tab === 'calendar' ? setCalendar() : tab === 'security' ? setSecurity() : setPolicies());
+  }
+  function setPolicies() {
+    var h = '<div class="set-list">' + LT.map(function (p) {
+      var used = state.leaves.filter(function (l) { return l.type === p.id; }).length;
+      return '<div class="set-row' + (p.active === false ? ' off' : '') + '"><span class="sw" style="background:' + p.c + '"></span><div class="grow"><b>' + esc(ltName(p.id)) + '</b>' +
+        '<div class="muted">' + (p.allow == null ? t('set.unlimited') : t('set.allowance') + ': ' + t('to.days', { n: p.allow })) + ' · ' + (p.half !== false ? t('set.halfDays') + ' ✓' : t('set.halfDays') + ' ✗') +
+        (p.mask ? ' · ' + t('set.inCalendar') + ': „' + t('lt.masked') + '“' : '') + ' · ' + t('to.requestsN', { n: used }) + '</div></div>' +
+        '<span class="chip-st ' + (p.active === false ? 's-cancelled' : 's-approved') + '">' + t(p.active === false ? 'set.inactive' : 'set.active') + '</span>' +
+        '<button type="button" class="btn sm outline" data-act="pol-edit" data-id="' + esc(p.id) + '">' + icon('edit') + '<span>' + t('set.edit') + '</span></button></div>';
+    }).join('') + '</div>';
+    return h + '<button type="button" class="btn outline set-add" data-act="pol-new">' + icon('plus') + t('set.addPolicy') + '</button>';
+  }
+  function policyForm(id) {
+    var p = id ? ltOf(id) : { id: '', c: '#3B82F6', allow: null, name: '', half: true, mask: false, active: true, custom: true }, isNew = !id;
+    var std = !p.custom ? t('lt.' + p.id) : '';
+    var h = '<div class="m-head"><h2>' + t(isNew ? 'set.newPolicy' : 'set.editPolicy') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-pol" class="mform" data-id="' + esc(p.id) + '">';
+    h += '<div class="two">' + fld(t('set.name') + (p.custom ? ' *' : ''), '<input name="name" maxlength="60" value="' + esc(p.name) + '"' + (std ? ' placeholder="' + esc(std) + '"' : ' required') + '>', std ? t('set.nameHint', { name: esc(std) }) : '') +
+      fld(t('set.color'), '<input type="color" name="c" value="' + esc(p.c) + '" class="w-color">') + '</div>';
+    h += fld(t('set.allowance'), '<input type="number" name="allow" min="0" max="366" step="0.5" value="' + (p.allow == null ? '' : p.allow) + '" placeholder="∞">', t('set.allowHint'));
+    h += '<label class="cb"><input type="checkbox" name="half"' + (p.half !== false ? ' checked' : '') + '> ' + t('set.allowHalf') + '</label>';
+    h += '<label class="cb"><input type="checkbox" name="mask"' + (p.mask ? ' checked' : '') + '> ' + t('set.mask') + '</label><div class="fld-sub cb-sub">' + t('set.maskHint') + '</div>';
+    h += '<label class="cb"><input type="checkbox" name="active"' + (p.active !== false ? ' checked' : '') + '> ' + t('set.activeL') + '</label>';
+    var del = !isNew && p.custom ? '<button type="button" class="btn link danger" data-act="pol-del" data-id="' + esc(p.id) + '">' + icon('trash') + t('set.delPolicy') + '</button>' : '';
+    return h + '<div class="m-foot">' + del + '<span class="grow"></span><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
+  }
+  function setCalendar() {
+    var pols = activeLT();
+    function list(items, kind, line) {
+      return items.length ? '<div class="set-list">' + items.map(function (x, i) { return '<div class="set-row">' + line(x) + '<button type="button" class="btn sm outline danger icon" title="' + esc(t('b.delete')) + '" data-act="org-del" data-kind="' + kind + '" data-i="' + i + '">' + icon('trash') + '</button></div>'; }).join('') + '</div>' : '<div class="muted set-empty">' + t('set.none') + '</div>';
+    }
+    var h = '<section class="set-sec"><h2 class="h2">' + t('set.extraHol') + '</h2><div class="muted sub">' + t('set.extraHolSub') + '</div>';
+    h += list(orgCfg.extraHol, 'extraHol', function (x) { return '<div class="grow"><b>' + (x.yearly ? fmtNum(x.date).slice(0, 5) + ' · ' + t('set.yearly') : fmtNum(x.date)) + '</b> · ' + esc(x.name) + '</div>'; });
+    h += '<form id="f-xhol" class="set-form"><div class="set-inline">' + fld(t('set.date'), '<input type="date" name="date" class="w-date">') + fld(t('set.name'), '<input name="name" maxlength="60" required>') + '</div>' +
+      '<label class="cb"><input type="checkbox" name="yearly"> ' + t('set.yearly') + '</label><button class="btn outline" type="submit">' + icon('plus') + t('set.add') + '</button></form></section>';
+    h += '<section class="set-sec"><h2 class="h2">' + t('set.workdays') + '</h2><div class="muted sub">' + t('set.workdaysSub') + '</div>';
+    h += list(orgCfg.workdays, 'workdays', function (x) { return '<div class="grow"><b>' + fmtNum(x.date) + '</b>' + (x.note ? ' · ' + esc(x.note) : '') + '</div>'; });
+    h += '<form id="f-wday" class="set-form"><div class="set-inline">' + fld(t('set.date'), '<input type="date" name="date" class="w-date">') + fld(t('set.note'), '<input name="note" maxlength="60">') + '</div><button class="btn outline" type="submit">' + icon('plus') + t('set.add') + '</button></form></section>';
+    h += '<section class="set-sec"><h2 class="h2">' + t('set.blackout') + '</h2><div class="muted sub">' + t('set.blackoutSub') + '</div>';
+    h += list(orgCfg.blackout, 'blackout', function (b) { return '<div class="grow"><b>' + fmtNum(b.from) + (b.to !== b.from ? ' – ' + fmtNum(b.to) : '') + '</b>' + (b.note ? ' · ' + esc(b.note) : '') +
+      ((b.allow || []).length ? '<div class="muted">' + t('set.except') + ': ' + b.allow.map(function (x) { return esc(ltName(x)); }).join(', ') + '</div>' : '') + '</div>'; });
+    h += '<form id="f-blk" class="set-form"><div class="set-inline">' + fld(t('set.from'), '<input type="date" name="from" class="w-date">') + fld(t('set.to'), '<input type="date" name="to" class="w-date">') + fld(t('set.note'), '<input name="note" maxlength="80">') + '</div>' +
+      fld(t('set.except'), '<div class="cks">' + pols.map(function (p) { return '<label class="cb"><input type="checkbox" name="allow" value="' + esc(p.id) + '"> ' + esc(ltName(p.id)) + '</label>'; }).join('') + '</div>') +
+      '<button class="btn outline" type="submit">' + icon('plus') + t('set.add') + '</button></form></section>';
+    return h;
+  }
+  function setSecurity() {
+    var cur = +orgCfg.idleMin || 0, opts = [0, 30, 60, 120, 240, 480, 1440];
+    return '<section class="set-sec"><h2 class="h2">' + t('set.idle') + '</h2><div class="muted sub">' + t('set.idleSub') + '</div>' +
+      '<select id="set-idle" class="sel">' + opts.map(function (m) { return opt(m, m === 0 ? t('set.idleOff') : m < 60 ? t('set.minutes', { n: m }) : t('set.hours', { n: m / 60 }), cur); }).join('') + '</select></section>';
+  }
+  function readDates(f) { return { from: f.from ? f.from.value : '', to: f.to ? f.to.value : '', date: f.date ? f.date.value : '' }; }
+
   /* ================= time off page ================= */
   function vTimeoff() {
     var h = '<div class="sc-top"><button class="btn" data-act="new-leave">' + icon('plus') + t('b.request') + '</button></div>';
@@ -846,7 +1091,7 @@
   function histRow(l) {
     var e = emp(l.empId);
     var when = l.from === l.to ? fmtNum(l.from) + ', ' + partShort(l) : numRange(l);
-    return '<div class="hrow"><div class="person" data-act="profile" data-id="' + e.id + '">' + avatar(e) + '<div class="person-t"><div class="pname">' + esc(e.name) + '</div><div class="pmeta">' + t('lt.' + l.type) + '</div></div></div>' +
+    return '<div class="hrow"><div class="person" data-act="profile" data-id="' + e.id + '">' + avatar(e) + '<div class="person-t"><div class="pname">' + esc(e.name) + '</div><div class="pmeta">' + ltName(l.type) + '</div></div></div>' +
       '<div class="hdate">' + icon('calendar') + '<span>' + when + '</span></div>' + chip(l.status) + '<div class="hact">' + leaveActions(l) + '</div></div>';
   }
 
@@ -871,11 +1116,12 @@
     var r = session.req, b = r.type ? availText(r.type, reqYears(r)) : '';
     var h = '<div class="m-head"><h2>' + t('req.title') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-req" class="mform">';
     h += '<div class="req-note"><span class="star">*</span> ' + t('req.required') + '</div>';
-    h += fld(t('req.policy') + ' <span class="star">*</span>', '<select name="type" id="req-type">' + opt('', t('req.selectPolicy'), r.type) + LT.map(function (x) { return opt(x.id, t('lt.' + x.id), r.type); }).join('') + '</select>', b);
+    h += fld(t('req.policy') + ' <span class="star">*</span>', '<select name="type" id="req-type">' + opt('', t('req.selectPolicy'), r.type) + activeLT().map(function (x) { return opt(x.id, ltName(x.id), r.type); }).join('') + '</select>', b);
     h += '<div class="m-sep"></div><div class="segbig"><button type="button" data-mode="single" class="' + (r.mode === 'single' ? 'on' : '') + '">' + t('req.single') + '</button><button type="button" data-mode="multi" class="' + (r.mode === 'multi' ? 'on' : '') + '">' + t('req.multi') + '</button></div>';
     if (r.mode === 'single') {
       h += fld(t('req.date') + ' <span class="star">*</span>', '<input type="date" name="date" class="w-date" value="' + esc(r.date) + '">');
-      h += '<label class="cb"><input type="checkbox" name="part"' + (r.part ? ' checked' : '') + '> ' + t('req.partDay') + '</label>';
+      if (r.type && ltOf(r.type).half === false) r.part = false;
+      else h += '<label class="cb"><input type="checkbox" name="part"' + (r.part ? ' checked' : '') + '> ' + t('req.partDay') + '</label>';
       if (r.part) h += '<div class="part"><div class="part-l">' + t('req.partOf') + '</div>' + ['first', 'second'].map(function (x) { return '<label class="rb"><input type="radio" name="half" value="' + x + '"' + (r.half === x ? ' checked' : '') + '><span><b>' + t('req.' + x) + '</b><small>' + t('req.hours') + '</small></span></label>'; }).join('') + '</div>';
     } else {
       h += '<div class="two narrow">' + fld(t('req.start') + ' <span class="star">*</span>', '<input type="date" name="start" class="w-date" value="' + esc(r.start) + '">') + fld(t('req.end') + ' <span class="star">*</span>', '<input type="date" name="end" class="w-date" value="' + esc(r.end) + '">') + '</div>';
@@ -891,7 +1137,7 @@
     var f = $('f-req'); if (!f) return;
     var r = session.req;
     r.type = f.type.value; r.note = f.note.value;
-    if (r.mode === 'single') { r.date = f.date.value; r.part = f.part.checked; var hf = f.querySelector('input[name=half]:checked'); if (hf) r.half = hf.value; }
+    if (r.mode === 'single') { r.date = f.date.value; r.part = !!(f.part && f.part.checked); var hf = f.querySelector('input[name=half]:checked'); if (hf) r.half = hf.value; }
     else { r.start = f.start.value; r.end = f.end.value; }
   }
   function submitReq() {
@@ -909,6 +1155,8 @@
       from = r.start; to = r.end; days = workdays(from, to);
       if (!days) { alert(t('m.noWorkdays')); return; }
     }
+    var blk = blackoutHit(from, to, r.type);
+    if (blk) { alert(t('m.blackout', { dates: fmtNum(blk.from) + (blk.to !== blk.from ? ' – ' + fmtNum(blk.to) : ''), note: blk.note ? ' (' + blk.note + ')' : '' })); return; }
     var over = reqYears(r).filter(function (p) { var b = balance(session.userId, r.type, p.y); return b.left != null && p.days > b.left; })[0];
     if (over) { var ob = balance(session.userId, r.type, over.y); if (!confirm(over.y === curYear() ? t('m.exceeds', { left: ob.left }) : t('m.exceedsY', { y: over.y, left: ob.left }))) return; }
     var now = todayIso();
@@ -1066,6 +1314,8 @@
     if ((x = el.closest('[data-co]'))) { setCompany(x.getAttribute('data-co')); session.dd = null; render(); return; }
     if ((x = el.closest('[data-go]'))) { go(x.getAttribute('data-go'), x.getAttribute('data-tab') ? { tab: x.getAttribute('data-tab') } : null); return; }
     if ((x = el.closest('[data-ptab]'))) { session.profileTab = x.getAttribute('data-ptab'); render(); return; }
+    if ((x = el.closest('[data-rep]'))) { session.rep = x.getAttribute('data-rep'); render(); return; }
+    if ((x = el.closest('[data-settab]'))) { session.setTab = x.getAttribute('data-settab'); render(); return; }
     if ((x = el.closest('[data-cotab]'))) { session.companyTab = x.getAttribute('data-cotab'); render(); return; }
     if ((x = el.closest('#f-req [data-mode]'))) { readReq(); session.req.mode = x.getAttribute('data-mode'); openModal(reqForm()); return; }
     if (el.id === 'modal') { closeModal(); return; }
@@ -1113,6 +1363,21 @@
       case 'expand-search': session.side = false; try { localStorage.setItem(SIDE_KEY, '0'); } catch (e) { /* ignore */ } renderSide(); var s = $('emp-search'); if (s) s.focus(); break;
       case 'toggle-filters': session.filtersOpen = !session.filtersOpen; render(); break;
       case 'photo-del': { var pe = emp(id); if (pe && (pe.id === session.userId || canManage(pe)) && confirm(t('ph.removeQ'))) { pe.photo = null; save(); render(); toast(t('ph.gone')); } break; }
+      case 'pol-edit': if (isAdmin()) openModal(policyForm(id)); break;
+      case 'pol-new': if (isAdmin()) openModal(policyForm(null)); break;
+      case 'pol-del': {
+        var pd = ltOf(id); if (!isAdmin() || !pd.custom) break;
+        var nUse = state.leaves.filter(function (z) { return z.type === id; }).length;
+        if (nUse) { alert(t('set.inUse', { n: nUse })); break; }
+        if (!confirm(t('set.delPolicyQ', { name: ltName(id) }))) break;
+        LT = LT.filter(function (z) { return z.id !== id; }); closeModal(); saveOrg(); render(); break;
+      }
+      case 'org-del': {
+        var kind = x.getAttribute('data-kind'), ix = +x.getAttribute('data-i');
+        if (!isAdmin() || !Array.isArray(orgCfg[kind])) break;
+        orgCfg[kind] = orgCfg[kind].filter(function (z, i) { return i !== ix; }); holCache = {}; saveOrg(); render(); break;
+      }
+      case 'rep-export': if (hasHrTools()) exportReport(); break;
       case 'bal-more': session.balAll = !session.balAll; render(); break;
       case 'bal-year': session.balY = +x.getAttribute('data-y'); render(); break;
       case 'pol-details': session.to.policy = id; render(); var rq = $('to-requests'); if (rq) rq.scrollIntoView({ behavior: 'smooth' }); break;
@@ -1132,7 +1397,12 @@
   document.addEventListener('change', function (ev) {
     var tg = ev.target, id = tg.id;
     if (tg.name === 'role' && tg.form) { var hb = tg.form.querySelector('.hrof'); if (hb) hb.hidden = tg.value !== 'hr'; return; }
+    if (tg.name === 'status' && tg.form) { var lb = tg.form.querySelector('.left-box'); if (lb) lb.hidden = tg.value !== 'left'; return; }
     if (id === 'cal-dept') { session.calDept = tg.value; render(); return; }
+    if (id === 'rep-year') { session.repYear = +tg.value; render(); return; }
+    if (id === 'led-from' || id === 'led-to' || id === 'led-type' || id === 'led-status') { session.led = session.led || {}; session.led[id.slice(4)] = tg.value; render(); return; }
+    if (id === 'set-idle' && isAdmin()) { orgCfg.idleMin = +tg.value || 0; saveOrg(); render(); return; }
+    if (id === 'req-type' && session.req) { readReq(); openModal(reqForm()); return; }
     if (id === 'cal-period') { session.calPeriod = tg.value === 'month' ? 'month' : +tg.value; session.calStart = session.calPeriod === 'month' ? monthStart(new Date()) : weekStart(new Date()); render(); return; }
     if (id === 'co-team') { session.co.team = tg.value; render(); return; }
     if (id === 'co-loc') { session.co.loc = tg.value; render(); return; }
@@ -1168,12 +1438,42 @@
     var f = ev.target, d = {};
     new FormData(f).forEach(function (v, k) { d[k] = v; });
     if (f.id === 'f-req') { submitReq(); return; }
+    if (f.id === 'f-pol' && isAdmin()) {
+      var pid = f.getAttribute('data-id'), np = { name: (d.name || '').trim(), c: d.c, allow: d.allow === '' || d.allow == null ? null : Math.max(0, +d.allow), half: !!f.half.checked, mask: !!f.mask.checked, active: !!f.active.checked };
+      if (!pid) {
+        if (!np.name) { alert(t('m.nameReq')); return; }
+        LT.push(policyFrom(Object.assign(np, { id: 'p' + Date.now().toString(36), custom: true })));
+      } else {
+        var pp = ltOf(pid); if (!pp) return;
+        if (pp.custom && !np.name) { alert(t('m.nameReq')); return; }
+        Object.assign(pp, policyFrom(Object.assign({}, pp, np)));
+      }
+      closeModal(); saveOrg(); render(); return;
+    }
+    if ((f.id === 'f-blk' || f.id === 'f-xhol' || f.id === 'f-wday') && isAdmin()) {
+      var dd = readDates(f);
+      if (f.id === 'f-blk') {
+        if (!dd.from) { alert(t('set.dateReq')); return; }
+        var to2 = dd.to && dd.to >= dd.from ? dd.to : dd.from;
+        orgCfg.blackout = orgCfg.blackout.concat([{ from: dd.from, to: to2, note: (d.note || '').trim().slice(0, 80), allow: [].map.call(f.querySelectorAll('input[name="allow"]:checked'), function (z) { return z.value; }) }]).sort(function (a, b) { return a.from < b.from ? -1 : 1; });
+      } else {
+        if (!dd.date) { alert(t('set.dateReq')); return; }
+        var key = f.id === 'f-xhol' ? 'extraHol' : 'workdays', item = f.id === 'f-xhol' ? { date: dd.date, name: (d.name || '').trim().slice(0, 60), yearly: !!(f.yearly && f.yearly.checked) } : { date: dd.date, note: (d.note || '').trim().slice(0, 60) };
+        orgCfg[key] = orgCfg[key].filter(function (z) { return z.date !== dd.date; }).concat([item]).sort(function (a, b) { var ka = (a.yearly ? '0000' : a.date.slice(0, 4)) + a.date.slice(4), kb = (b.yearly ? '0000' : b.date.slice(0, 4)) + b.date.slice(4); return ka < kb ? -1 : 1; });
+      }
+      holCache = {}; saveOrg(); render(); return;
+    }
     if (f.id === 'f-emp') {
       var e = emp(f.getAttribute('data-id')), self = e.id === session.userId;
       if (canManage(e)) {
         if (!d.name || !d.name.trim()) { alert(t('m.nameReq')); return; }
         if ('role' in d && !readRole(f, d, e)) return;
         ['workPhone', 'startDate', 'empType', 'dept', 'location', 'title', 'status'].forEach(function (k) { if (k in d) e[k] = d[k]; });
+        e.teamLead = f.teamLead && f.teamLead.checked ? true : null;
+        e.approvers = d.approver && d.approver !== e.id ? [d.approver] : null;
+        var al = {}; [].forEach.call(f.querySelectorAll('input[name^="allow_"]'), function (z) { if (z.value !== '') al[z.name.slice(6)] = Math.max(0, +z.value); });
+        e.allow = Object.keys(al).length ? al : null;
+        if (e.status === 'left') { e.leftDate = d.leftDate || e.leftDate || todayIso(); e.leftReason = d.leftReason || e.leftReason || null; } else { e.leftDate = null; e.leftReason = null; }
         if (d.companyId && d.companyId !== e.companyId && managesCo(d.companyId)) {   // moving companies: their requests move too
           e.companyId = d.companyId;
           state.leaves.forEach(function (l) { if (l.empId === e.id) l.companyId = d.companyId; });
@@ -1306,7 +1606,7 @@
       var em = authView.email, link = emailLinkFrom(f.link.value);
       if (!link) { authView = { kind: 'sent', email: em, msgKey: 'login.pasteBad' }; drawAuth(); return; }
       f.querySelector('button').disabled = true;
-      auth.signInWithEmailLink(em, link).then(clearSignIn).catch(function () { authView = { kind: 'sent', email: em, msgKey: 'login.badLink' }; drawAuth(); });
+      auth.signInWithEmailLink(em, link).then(function () { clearSignIn(); touchActivity(true); }).catch(function () { authView = { kind: 'sent', email: em, msgKey: 'login.badLink' }; drawAuth(); });
       return;
     }
     if (f.id !== 'f-login') return;
@@ -1322,7 +1622,7 @@
 
   function finishLink(email) {
     auth.signInWithEmailLink(email, location.href).then(function () {
-      clearSignIn();
+      clearSignIn(); touchActivity(true);
       history.replaceState(null, '', location.pathname);
     }).catch(function () { history.replaceState(null, '', location.pathname); showLogin(t('login.badLink')); });
   }
@@ -1332,7 +1632,7 @@
   function stopData() {
     unsubs.forEach(function (u) { u(); }); unsubs = [];
     Object.keys(pSubs).forEach(function (id) { pSubs[id](); }); pSubs = {}; personalReady = {};
-    ready = {}; started = false; state = { employees: [], leaves: [], personal: {}, companies: [] }; synced = { employees: {}, personal: {}, leaves: {}, companies: {} };
+    ready = {}; started = false; state = { employees: [], leaves: [], personal: {}, companies: [] }; applyOrg(null); synced = { employees: {}, personal: {}, leaves: {}, companies: {} };
   }
   function resubscribe() { var u = auth && auth.currentUser; stopData(); if (u) startData(u); }
   function denied(err) { if (err && err.code === 'permission-denied') { stopData(); showNoAccess(auth.currentUser ? auth.currentUser.email : ''); } else toast(String(err && (err.code || err.message))); }
@@ -1388,6 +1688,8 @@
       synced.leaves = {}; docs.forEach(function (d) { synced.leaves[d.id] = canon(pick(d.data(), LEAVE_FIELDS)); });
       ready.leaves = true; dataChanged();
     });
+    unsubs.push(db.collection('config').doc('org').onSnapshot(function (d) { applyOrg(d.exists ? d.data() : null); ready.org = true; dataChanged(); checkIdle(); },
+      function () { applyOrg(null); ready.org = true; dataChanged(); }));   // unreadable settings: run on the built-in defaults
     unsubs.push(db.collection('companies').onSnapshot(function (snap) {
       state.companies = snap.docs.map(function (d) { var x = d.data(); return { id: d.id, name: x.name || d.id, logo: x.logo || null, primary: x.primary || null, accent: x.accent || null }; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
       synced.companies = {}; snap.docs.forEach(function (d) { synced.companies[d.id] = canon(pick(d.data(), COMPANY_FIELDS)); });
@@ -1416,7 +1718,7 @@
   /* Re-render on remote changes, but never while the user is typing or has a dialog open. */
   function busy() { var a = document.activeElement; return !$('modal').classList.contains('hidden') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest('#main')); }
   function dataChanged() {
-    if (!ready.employees || !ready.leaves || !ready.personalLoaded || !ready.companies) return;
+    if (!ready.employees || !ready.leaves || !ready.personalLoaded || !ready.companies || !ready.org) return;
     if (!started) { started = true; if (me()) migrateCompanies(); render(); return; }
     // several listeners often report one change (HR: one per company), so redraw once after they have all arrived
     if (renderTimer) return;
@@ -1424,6 +1726,22 @@
   }
   var renderTimer = null;
   document.addEventListener('focusout', function () { setTimeout(function () { if (renderPending && started && !busy()) render(); }, 0); });
+
+  /* ---- automatic sign-out: the last activity is kept in this browser, so it also covers an app left closed ---- */
+  var IDLE_KEY = 'hrp-last-act', idleOut = false, lastTouch = 0;
+  function touchActivity(force) {
+    var now = Date.now(); if (!force && now - lastTouch < 15000) return; lastTouch = now;
+    try { localStorage.setItem(IDLE_KEY, String(now)); } catch (e) { /* ignore */ }
+  }
+  function checkIdle() {
+    var mins = +orgCfg.idleMin || 0; if (!mins || !started || !auth || !auth.currentUser) return;
+    var last = 0; try { last = +localStorage.getItem(IDLE_KEY) || 0; } catch (e) { /* ignore */ }
+    if (!last) { touchActivity(true); return; }
+    if (Date.now() - last > mins * 60000) { idleOut = true; auth.signOut(); }
+  }
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (n) { document.addEventListener(n, function () { if (started) touchActivity(); }, { passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkIdle(); });
+  setInterval(checkIdle, 30000);
 
   /* ================= boot ================= */
   if (!window.firebase || !window.FIREBASE_CONFIG) { showScreen('<h1>' + esc(CFG.appName) + '</h1><p class="auth-sub">Firebase SDK failed to load.</p>'); return; }
@@ -1439,6 +1757,7 @@
     stopData();
     if (user) { clearSignIn(); startData(user); return; }
     session.profileId = null;
+    if (idleOut) { idleOut = false; showLogin(t('m.idleOut')); return; }
     if (linkPending && authView.kind !== 'login') { linkPending = false; if (authView.kind === 'confirm') return; }
     var pend = pendingSignIn();
     if (pend) { authView = { kind: 'sent', email: pend }; drawAuth(); } else showLogin();

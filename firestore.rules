@@ -5,6 +5,7 @@ rules_version = '2';
 //  employees/{email}  directory card (company, name, title, team, manager, role, work contacts, birthday MM-DD)
 //  personal/{email}   private details (address, IDs, phones, full date of birth) — the person, admins and their company's HR
 //  leaves/{id}        time-off requests — visible to staff of the same company (like the Sage calendar)
+//  config/org         organisation settings: leave types, blackout dates, extra days off, working weekend days, sign-out — admins edit
 // Roles: employee, manager (approves direct reports), hr (administers the companies listed in hrOf), admin (all companies).
 // Admins work across all companies; HR across the companies in their hrOf; everyone else sees only their own company.
 service cloud.firestore {
@@ -43,6 +44,27 @@ service cloud.firestore {
     function isManagerOf(email) {
       return isEmployee() && exists(empPath(email)) && get(empPath(email)).data.managerId == myEmail();
     }
+    // named as one of the person's individual approvers
+    function isApproverOf(email) {
+      return isEmployee() && exists(empPath(email)) && get(empPath(email)).data.get('approvers', null) is list
+        && myEmail() in get(empPath(email)).data.approvers;
+    }
+    // team manager of the person's team (same company, same non-empty team)
+    function isTeamLeadOf(email) {
+      return isEmployee() && get(empPath(myEmail())).data.get('teamLead', false) == true && exists(empPath(email))
+        && get(empPath(email)).data.companyId == myCompany()
+        && get(empPath(email)).data.get('dept', '') != ''
+        && get(empPath(email)).data.get('dept', '') == get(empPath(myEmail())).data.get('dept', '');
+    }
+    // the optional employee fields, when present, have the right shape
+    function validExtras() {
+      let d = request.resource.data;
+      return (d.get('approvers', null) == null || (d.approvers is list && d.approvers.size() <= 5))
+        && (d.get('allow', null) == null || d.allow is map)
+        && (d.get('teamLead', null) == null || d.teamLead is bool)
+        && (d.get('leftDate', null) == null || d.leftDate is string)
+        && (d.get('leftReason', null) == null || d.leftReason is string);
+    }
     // profile photo: none, or a small JPEG/PNG/WebP image stored inline (the app shrinks it to ~15 KB)
     function validPhoto() {
       return request.resource.data.get('photo', null) == null
@@ -79,11 +101,11 @@ service cloud.firestore {
         || (signedIn() && email == myEmail())
         || (isEmployee() && resource.data.companyId == myCompany())
         || isHrOf(resource.data.companyId);
-      allow create: if validPhoto() && (isAdmin() || hrManages(email, request.resource.data));
+      allow create: if validPhoto() && validExtras() && (isAdmin() || hrManages(email, request.resource.data));
       allow delete: if isAdmin() || hrManages(email, resource.data);
       // Admins edit everything; HR edits staff of their companies (and may move them only between those companies);
       // people may edit only their own work phone, location and profile photo.
-      allow update: if validPhoto()
+      allow update: if validPhoto() && validExtras()
         && (isAdmin()
             || (hrManages(email, resource.data) && hrManages(email, request.resource.data))
             || (isEmployee() && email == myEmail() && onlyChanges(['workPhone', 'location', 'photo'])));
@@ -107,14 +129,25 @@ service cloud.firestore {
         // the requester can cancel their own request
         || (isEmployee() && resource.data.empId == myEmail() && request.resource.data.status == 'cancelled'
             && onlyChanges(['status', 'updated']))
-        // a manager can approve/reject pending requests of their direct reports
-        || (isManagerOf(resource.data.empId) && resource.data.status == 'pending'
+        // a manager, an individual approver or the team manager can approve/reject pending requests of that person
+        || ((isManagerOf(resource.data.empId) || isApproverOf(resource.data.empId) || isTeamLeadOf(resource.data.empId)) && resource.data.status == 'pending'
             && request.resource.data.status in ['approved', 'rejected']
             && onlyChanges(['status', 'updated', 'decidedBy']))
         // HR handles requests in their companies (not their own), e.g. approve/reject, or follow a person moved between them
         || (isHrOf(resource.data.companyId) && isHrOf(request.resource.data.companyId)
             && resource.data.empId != myEmail() && request.resource.data.empId == resource.data.empId));
       allow delete: if isAdmin() || (isHrOf(resource.data.companyId) && resource.data.empId != myEmail());
+    }
+
+    match /config/{id} {
+      allow read: if isEmployee() || isSuper();
+      allow create, update: if isAdmin() && id == 'org'
+        && request.resource.data.keys().hasOnly(['policies', 'blackout', 'extraHol', 'workdays', 'idleMin'])
+        && request.resource.data.get('policies', []) is list && request.resource.data.get('policies', []).size() <= 60
+        && request.resource.data.get('blackout', []) is list && request.resource.data.get('blackout', []).size() <= 200
+        && request.resource.data.get('extraHol', []) is list && request.resource.data.get('extraHol', []).size() <= 200
+        && request.resource.data.get('workdays', []) is list && request.resource.data.get('workdays', []).size() <= 200
+        && (request.resource.data.get('idleMin', 0) is int || request.resource.data.get('idleMin', 0) is float);
     }
   }
 }
