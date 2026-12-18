@@ -57,9 +57,9 @@
       'ios.title': 'Install {app} on your iPhone', 'ios.body': 'Tap {share} Share, then “Add to Home Screen”.', 'ios.close': 'Close',
       'and.title': 'Install the {app} app', 'and.body': 'Opens full screen from your home screen.', 'and.install': 'Install', 'menu.install': 'Install the app',
       'noaccess.title': "You don't have access yet", 'noaccess.sub': '{email} is not in the {app} directory. Please ask HR to add you.',
-      'm.emailReq': 'Work email is required.', 'm.emailExists': 'An employee with this email already exists.', 'm.saveFail': 'Could not save ({msg}). Your change was undone.',
+      'm.emailReq': 'Work email is required.', 'm.emailExists': 'An employee with this email already exists.', 'm.hrOfReq': 'Select at least one company for this HR.', 'm.coNotYours': 'You can add people only to the companies you manage.', 'm.saveFail': 'Could not save ({msg}). Your change was undone.',
       'sb.search': 'Search employees', 'sb.none': 'No employees found',
-      'role.admin': 'Admin', 'role.manager': 'Manager', 'role.employee': 'Employee',
+      'role.admin': 'Admin', 'role.hr': 'HR', 'role.manager': 'Manager', 'role.employee': 'Employee',
       'st.active': 'Active', 'st.left': 'Left',
       'es.full': 'Full-time', 'es.part': 'Part-time', 'es.contract': 'Contractor',
       'ls.pending': 'Pending', 'ls.approved': 'Approved', 'ls.rejected': 'Rejected', 'ls.cancelled': 'Cancelled',
@@ -77,7 +77,7 @@
       'h.ny': 'New Year', 'h.xmas': 'Orthodox Christmas', 'h.epiph': 'Epiphany', 'h.mother': "Mother's Day", 'h.women': "International Women's Day", 'h.unity': 'National Unity Day', 'h.victory': 'Victory Day', 'h.andrew': "St. Andrew's Day", 'h.family': 'Family Sanctity Day', 'h.indep': 'Independence Day', 'h.mary': 'Mariamoba', 'h.svetitskhoveli': 'Svetitskhovloba', 'h.george': 'Giorgoba', 'h.easter': 'Orthodox Easter',
       'prof.employee': 'Employee', 'prof.personal': 'Personal', 'prof.timeoff': 'Time off',
       'f.picture': 'Profile picture', 'f.positions': 'Positions', 'f.mostRecent': 'Most recent', 'f.since': 'Since {date}', 'f.workEmail': 'Work email', 'f.workPhone': 'Work phone', 'f.start': 'Employment start date', 'f.empStatus': 'Employment status', 'f.manager': 'Direct manager', 'f.team': 'Team', 'f.current': 'current', 'f.location': 'Location', 'f.save': 'Save',
-      'f.admin': 'Admin settings', 'f.name': 'Full name', 'f.title': 'Job title', 'f.role': 'Access role', 'f.status': 'Status', 'f.none': 'None', 'f.reportsTo': 'Reports to', 'f.select': 'Select…',
+      'f.admin': 'Admin settings', 'f.name': 'Full name', 'f.title': 'Job title', 'f.role': 'Access role', 'f.hrOf': 'Manages companies', 'f.hrOfHint': 'HR sees and manages only these companies: their people, personal details, time off and branding.', 'f.status': 'Status', 'f.none': 'None', 'f.reportsTo': 'Reports to', 'f.select': 'Select…',
       'f.dob': 'Date of birth', 'f.age': '{n} years old', 'f.street': 'Street 1', 'f.city': 'City', 'f.postcode': 'Postcode', 'f.country': 'Country', 'f.homePhone': 'Home phone', 'f.mobile': 'Mobile phone', 'f.personalEmail': 'Personal e-mail', 'f.pid': 'Personal Identification number', 'f.tax': 'Tax reference number', 'f.children': 'Children',
       'dur.y': '{n} year', 'dur.ys': '{n} years', 'dur.m': '{n} month', 'dur.ms': '{n} months', 'dur.d': '{n} day', 'dur.ds': '{n} days',
       'to.summary': 'Time off summary', 'to.balances': 'Time off balances', 'to.balancesSub': 'Select a policy to view detailed balance and information.', 'to.searchPolicy': 'Search by policy name',
@@ -93,7 +93,7 @@
       'co.directory': 'Directory', 'co.org': 'Org Chart', 'co.title': 'Company directory', 'co.filters': 'Select filters', 'co.teams': 'Teams', 'co.allTeams': 'All teams', 'co.locations': 'Locations', 'co.allLocations': 'All locations',
       'co.working': 'Working status', 'co.everyone': 'Everyone', 'co.workingNow': 'Working', 'co.away': 'Away', 'co.count': '{n} employees', 'co.sortBy': 'Sort by: {x}', 'co.firstAZ': 'First name (A to Z)', 'co.firstZA': 'First name (Z to A)', 'co.lastAZ': 'Last name (A to Z)',
       'co.grid': 'Grid view', 'co.list': 'List view', 'co.add': 'Add employee', 'co.none': 'No employees match the filters.',
-      'cos.all': 'All companies', 'cos.manage': 'Manage companies', 'cos.company': 'Company', 'cos.title': 'Companies', 'cos.sub': 'Companies managed by the HR team. Admins can switch between them in the top bar.',
+      'cos.all': 'All companies', 'cos.allMine': 'All my companies', 'cos.manage': 'Manage companies', 'cos.company': 'Company', 'cos.title': 'Companies', 'cos.sub': 'Companies managed by the HR team. Admins can switch between them in the top bar.',
       'cos.newName': 'New company name', 'cos.add': 'Add company', 'cos.people': '{n} employees', 'cos.del': 'Delete', 'cos.cantDel': 'Move its employees to another company first.', 'cos.delConfirm': 'Delete company "{name}"?', 'cos.nameReq': 'Company name is required.', 'cos.save': 'Save names', 'cos.view': 'View',
       'cos.edit': 'Edit company', 'cos.newTitle': 'New company', 'cos.name': 'Company name', 'cos.logo': 'Logo', 'cos.logoHint': 'PNG, JPG or SVG. Colours are picked from the logo automatically.', 'cos.upload': 'Upload logo', 'cos.change': 'Change logo',
       'cos.colors': 'Brand colours', 'cos.primary': 'Main colour', 'cos.accent': 'Accent colour', 'cos.auto': 'Detected from the logo — adjust if needed.', 'cos.preview': 'Preview', 'cos.logoReq': 'Please upload the company logo.', 'cos.logoBad': 'Could not read this image file.', 'cos.logoBig': 'The logo file is too large. Please use a smaller image.', 'cos.back': 'Back', 'cos.saveCo': 'Save company', 'cos.noLogo': 'No logo',
@@ -116,9 +116,9 @@
       'ios.title': 'დააყენეთ {app} iPhone-ზე', 'ios.body': 'დააჭირეთ {share} Share-ს, შემდეგ „Add to Home Screen“-ს.', 'ios.close': 'დახურვა',
       'and.title': 'დააყენეთ {app} აპი', 'and.body': 'მთავარ ეკრანზე გამოჩნდება და სრულ ეკრანზე გაიხსნება.', 'and.install': 'დაყენება', 'menu.install': 'აპის დაყენება',
       'noaccess.title': 'წვდომა ჯერ არ გაქვთ', 'noaccess.sub': '{email} არ არის {app}-ის თანამშრომლების სიაში. სთხოვეთ HR-ს დაგამატოთ.',
-      'm.emailReq': 'სამსახურის ელფოსტა სავალდებულოა.', 'm.emailExists': 'ამ ელფოსტით თანამშრომელი უკვე არსებობს.', 'm.saveFail': 'ვერ შეინახა ({msg}). ცვლილება გაუქმდა.',
+      'm.emailReq': 'სამსახურის ელფოსტა სავალდებულოა.', 'm.emailExists': 'ამ ელფოსტით თანამშრომელი უკვე არსებობს.', 'm.hrOfReq': 'მონიშნეთ ერთი კომპანია მაინც.', 'm.coNotYours': 'თანამშრომლის დამატება მხოლოდ თქვენს კომპანიებში შეგიძლიათ.', 'm.saveFail': 'ვერ შეინახა ({msg}). ცვლილება გაუქმდა.',
       'sb.search': 'თანამშრომლის ძებნა', 'sb.none': 'ვერ მოიძებნა',
-      'role.admin': 'ადმინისტრატორი', 'role.manager': 'მენეჯერი', 'role.employee': 'თანამშრომელი',
+      'role.admin': 'ადმინისტრატორი', 'role.hr': 'HR', 'role.manager': 'მენეჯერი', 'role.employee': 'თანამშრომელი',
       'st.active': 'აქტიური', 'st.left': 'წასული',
       'es.full': 'სრული განაკვეთი', 'es.part': 'ნახევარი განაკვეთი', 'es.contract': 'კონტრაქტორი',
       'ls.pending': 'მოლოდინში', 'ls.approved': 'დამტკიცებული', 'ls.rejected': 'უარყოფილი', 'ls.cancelled': 'გაუქმებული',
@@ -136,7 +136,7 @@
       'h.ny': 'ახალი წელი', 'h.xmas': 'შობა', 'h.epiph': 'ნათლისღება', 'h.mother': 'დედის დღე', 'h.women': 'ქალთა საერთაშორისო დღე', 'h.unity': 'ეროვნული ერთიანობის დღე', 'h.victory': 'ფაშიზმზე გამარჯვების დღე', 'h.andrew': 'ანდრია პირველწოდებულის დღე', 'h.family': 'ოჯახის სიწმინდის დღე', 'h.indep': 'დამოუკიდებლობის დღე', 'h.mary': 'მარიამობა', 'h.svetitskhoveli': 'სვეტიცხოვლობა', 'h.george': 'გიორგობა', 'h.easter': 'აღდგომა',
       'prof.employee': 'სამსახურებრივი', 'prof.personal': 'პირადი', 'prof.timeoff': 'შვებულება',
       'f.picture': 'პროფილის სურათი', 'f.positions': 'თანამდებობები', 'f.mostRecent': 'მიმდინარე', 'f.since': '{date}-დან', 'f.workEmail': 'სამსახურის ელფოსტა', 'f.workPhone': 'სამსახურის ტელეფონი', 'f.start': 'დასაქმების თარიღი', 'f.empStatus': 'დასაქმების ტიპი', 'f.manager': 'უშუალო ხელმძღვანელი', 'f.team': 'გუნდი', 'f.current': 'დღემდე', 'f.location': 'ლოკაცია', 'f.save': 'შენახვა',
-      'f.admin': 'ადმინისტრირება', 'f.name': 'სახელი და გვარი', 'f.title': 'თანამდებობა', 'f.role': 'წვდომის როლი', 'f.status': 'სტატუსი', 'f.none': 'არცერთი', 'f.reportsTo': 'ექვემდებარება', 'f.select': 'აირჩიეთ…',
+      'f.admin': 'ადმინისტრირება', 'f.name': 'სახელი და გვარი', 'f.title': 'თანამდებობა', 'f.role': 'წვდომის როლი', 'f.hrOf': 'მართავს კომპანიებს', 'f.hrOfHint': 'HR ხედავს და მართავს მხოლოდ ამ კომპანიებს: თანამშრომლებს, პირად მონაცემებს, შვებულებებს და ბრენდინგს.', 'f.status': 'სტატუსი', 'f.none': 'არცერთი', 'f.reportsTo': 'ექვემდებარება', 'f.select': 'აირჩიეთ…',
       'f.dob': 'დაბადების თარიღი', 'f.age': '{n} წლის', 'f.street': 'მისამართი', 'f.city': 'ქალაქი', 'f.postcode': 'საფოსტო ინდექსი', 'f.country': 'ქვეყანა', 'f.homePhone': 'სახლის ტელეფონი', 'f.mobile': 'მობილური ტელეფონი', 'f.personalEmail': 'პირადი ელფოსტა', 'f.pid': 'პირადი ნომერი', 'f.tax': 'საგადასახადო ნომერი', 'f.children': 'შვილები',
       'dur.y': '{n} წელი', 'dur.ys': '{n} წელი', 'dur.m': '{n} თვე', 'dur.ms': '{n} თვე', 'dur.d': '{n} დღე', 'dur.ds': '{n} დღე',
       'to.summary': 'შვებულების მიმოხილვა', 'to.balances': 'შვებულების ბალანსი', 'to.balancesSub': 'აირჩიეთ ტიპი დეტალური ინფორმაციის სანახავად.', 'to.searchPolicy': 'ძებნა ტიპის მიხედვით',
@@ -152,7 +152,7 @@
       'co.directory': 'თანამშრომლები', 'co.org': 'ორგსტრუქტურა', 'co.title': 'კომპანიის თანამშრომლები', 'co.filters': 'ფილტრები', 'co.teams': 'გუნდები', 'co.allTeams': 'ყველა გუნდი', 'co.locations': 'ლოკაციები', 'co.allLocations': 'ყველა ლოკაცია',
       'co.working': 'სამუშაო სტატუსი', 'co.everyone': 'ყველა', 'co.workingNow': 'სამსახურშია', 'co.away': 'არ არის', 'co.count': '{n} თანამშრომელი', 'co.sortBy': 'დალაგება: {x}', 'co.firstAZ': 'სახელი (A-Z)', 'co.firstZA': 'სახელი (Z-A)', 'co.lastAZ': 'გვარი (A-Z)',
       'co.grid': 'ბარათები', 'co.list': 'სია', 'co.add': 'თანამშრომლის დამატება', 'co.none': 'ფილტრებს არავინ შეესაბამება.',
-      'cos.all': 'ყველა კომპანია', 'cos.manage': 'კომპანიების მართვა', 'cos.company': 'კომპანია', 'cos.title': 'კომპანიები', 'cos.sub': 'კომპანიები, რომლებსაც HR მართავს. ადმინისტრატორი მათ შორის ზედა ზოლიდან გადაერთვება.',
+      'cos.all': 'ყველა კომპანია', 'cos.allMine': 'ჩემი ყველა კომპანია', 'cos.manage': 'კომპანიების მართვა', 'cos.company': 'კომპანია', 'cos.title': 'კომპანიები', 'cos.sub': 'კომპანიები, რომლებსაც HR მართავს. ადმინისტრატორი მათ შორის ზედა ზოლიდან გადაერთვება.',
       'cos.newName': 'ახალი კომპანიის სახელი', 'cos.add': 'კომპანიის დამატება', 'cos.people': '{n} თანამშრომელი', 'cos.del': 'წაშლა', 'cos.cantDel': 'ჯერ თანამშრომლები სხვა კომპანიაში გადაიყვანეთ.', 'cos.delConfirm': 'წავშალოთ კომპანია „{name}“?', 'cos.nameReq': 'კომპანიის სახელი სავალდებულოა.', 'cos.save': 'სახელების შენახვა', 'cos.view': 'ნახვა',
       'cos.edit': 'კომპანიის რედაქტირება', 'cos.newTitle': 'ახალი კომპანია', 'cos.name': 'კომპანიის სახელი', 'cos.logo': 'ლოგო', 'cos.logoHint': 'PNG, JPG ან SVG. ფერები ლოგოდან ავტომატურად აირჩევა.', 'cos.upload': 'ლოგოს ატვირთვა', 'cos.change': 'ლოგოს შეცვლა',
       'cos.colors': 'ფირმული ფერები', 'cos.primary': 'მთავარი ფერი', 'cos.accent': 'დამატებითი ფერი', 'cos.auto': 'ლოგოდან ამოცნობილი — საჭიროების შემთხვევაში შეცვალეთ.', 'cos.preview': 'გადახედვა', 'cos.logoReq': 'ატვირთეთ კომპანიის ლოგო.', 'cos.logoBad': 'სურათის წაკითხვა ვერ მოხერხდა.', 'cos.logoBig': 'ლოგოს ფაილი ძალიან დიდია. გამოიყენეთ უფრო პატარა სურათი.', 'cos.back': 'უკან', 'cos.saveCo': 'კომპანიის შენახვა', 'cos.noLogo': 'ლოგო არ არის',
@@ -280,7 +280,7 @@
   function nextWorkday(s) { var d = addDays(s, 1); while (!isWorkday(d)) d = addDays(d, 1); return d; }
 
   /* ================= Firestore sync ================= */
-  var EMP_FIELDS = ['name', 'email', 'companyId', 'title', 'dept', 'managerId', 'role', 'startDate', 'birthday', 'location', 'workPhone', 'empType', 'status', 'photo'];
+  var EMP_FIELDS = ['name', 'email', 'companyId', 'title', 'dept', 'managerId', 'role', 'startDate', 'birthday', 'location', 'workPhone', 'empType', 'status', 'photo', 'hrOf'];
   var COMPANY_FIELDS = ['name', 'logo', 'primary', 'accent'];
   var PERSONAL_FIELDS = ['birthDate', 'street', 'city', 'postcode', 'country', 'homePhone', 'mobile', 'personalEmail', 'pid', 'tax', 'children'];
   var LEAVE_FIELDS = ['empId', 'companyId', 'type', 'from', 'to', 'part', 'days', 'note', 'status', 'created', 'updated', 'decidedBy'];
@@ -303,7 +303,7 @@
     var emps = {}; state.employees.forEach(function (e) { emps[e.id] = e; });
     var lvs = {}; state.leaves.forEach(function (l) { lvs[l.id] = l; });
     var cos = {}; state.companies.forEach(function (c) { cos[c.id] = c; });
-    if (isAdmin()) sync('companies', cos, COMPANY_FIELDS);
+    if (hasHrTools()) sync('companies', cos, COMPANY_FIELDS);
     sync('employees', emps, EMP_FIELDS); sync('leaves', lvs, LEAVE_FIELDS); sync('personal', state.personal, PERSONAL_FIELDS);
     if (n) batch.commit().catch(function (err) { toast(t('m.saveFail', { msg: err.code || err.message })); resubscribe(); });
   }
@@ -311,19 +311,38 @@
   /* ================= lookups / permissions ================= */
   function emp(id) { return state.employees.filter(function (e) { return e.id === id; })[0]; }
   function me() { return emp(session.userId); }
-  function isAdmin() { return me().role === 'admin'; }
-  function isManager() { return me().role === 'manager'; }
+  function isAdmin() { var u = me(); return !!u && u.role === 'admin'; }
+  function isManager() { var u = me(); return !!u && u.role === 'manager'; }
+  /* HR administers only the companies listed in their hrOf; admins administer all companies. */
+  function hrCompanies() { var u = me(); return u && u.role === 'hr' && Array.isArray(u.hrOf) ? u.hrOf : []; }
+  function managesCo(cid) { return isAdmin() || hrCompanies().indexOf(cid) >= 0; }
+  function isStaff(e) { return !e.role || e.role === 'employee' || e.role === 'manager'; }
+  // may administer this person's record: admins anyone; HR the staff (employees, managers) of their companies, never themselves
+  function canManage(e) { return !!e && (isAdmin() || (e.id !== session.userId && managesCo(e.companyId) && isStaff(e))); }
+  function hasHrTools() { return isAdmin() || hrCompanies().length > 0; }
+  // companies whose people are loaded and can be picked in the top bar: all for admins, own + HR companies otherwise
+  function myCompanies() {
+    var u = me(); if (!u) return [];
+    if (isAdmin()) return state.companies.map(function (c) { return c.id; });
+    var list = hrCompanies().slice(); if (list.indexOf(u.companyId) < 0) list.push(u.companyId);
+    return list;
+  }
+  function hasSwitcher() { return isAdmin() || myCompanies().length > 1; }
   function reports(id) { return state.employees.filter(function (e) { return e.managerId === id && e.status !== 'left'; }); }
   function allActive() { return state.employees.filter(function (e) { return e.status !== 'left'; }); }
-  /* Admins pick a company in the top bar ('' = all companies); everyone else is fixed to their own company. */
-  function curCompany() { var u = me(); return u && u.role === 'admin' ? session.company : (u ? u.companyId : ''); }
+  /* Admins and multi-company HR pick a company in the top bar ('' = all of theirs); everyone else is fixed to their own company. */
+  function curCompany() {
+    var u = me(); if (!u) return '';
+    if (!hasSwitcher()) return u.companyId;
+    return session.company && myCompanies().indexOf(session.company) >= 0 ? session.company : '';
+  }
   function inScope(e) { var c = curCompany(); return !!e && (!c || e.companyId === c); }
   function activeEmps() { return allActive().filter(inScope); }
   function company(id) { return state.companies.filter(function (c) { return c.id === id; })[0]; }
   function companyName(id) { var c = company(id); return c ? c.name : ''; }
-  function canApprove(l) { if (l.empId === session.userId) return false; if (isAdmin()) return true; var e = emp(l.empId); return isManager() && !!e && e.managerId === session.userId; }
+  function canApprove(l) { if (l.empId === session.userId) return false; if (managesCo(l.companyId)) return true; var e = emp(l.empId); return isManager() && !!e && e.managerId === session.userId; }
   function pendingForMe() { return state.leaves.filter(function (l) { return l.status === 'pending' && inScope(emp(l.empId)) && canApprove(l); }); }
-  function canSeeLeavesOf(id) { var e = emp(id); return id === session.userId || isAdmin() || (isManager() && e && e.managerId === session.userId); }
+  function canSeeLeavesOf(id) { var e = emp(id); return id === session.userId || isAdmin() || (!!e && managesCo(e.companyId)) || (isManager() && !!e && e.managerId === session.userId); }
   /* Allowances are per calendar year and unused days do not carry over. A leave's days count against the year
      they fall in: booking January in December uses next year's allowance, and a leave across New Year is split. */
   function yearPart(l, y) {
@@ -378,6 +397,7 @@
     { id: 'dashboard', icon: 'dashboard' }, { id: 'calendar', icon: 'calendar' }, { id: 'profile', icon: 'user' },
     { id: 'company', icon: 'users' }, { id: 'timeoff', icon: 'plane' }
   ];
+  function allLabel() { return isAdmin() ? t('cos.all') : t('cos.allMine'); }
   function renderTopbar() {
     var u = me(); if (!u) return;
     var tc = themeCompany();
@@ -389,12 +409,12 @@
     h += '<div class="dd' + (session.dd === 'user' ? ' open' : '') + '"><button class="tb-btn" data-dd="user">' + avatar(u, 'xs') + '<span>' + esc(u.name) + '</span>' + icon('down') + '</button>';
     h += '<div class="dd-menu right"><div class="dd-label"><b class="dd-name">' + esc(u.name) + '</b>' + esc(u.email) + ' · ' + t('role.' + u.role) + '</div>' +
       (installEvt ? '<a data-act="app-install">' + icon('download') + t('menu.install') + '</a>' : '') + '<a data-go="profile">' + icon('user') + t('nav.profile') + '</a><div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
-    if (u.role === 'admin') {
-      var cur = session.company, n = function (id) { return allActive().filter(function (e) { return !id || e.companyId === id; }).length; };
-      h += '<div class="dd' + (session.dd === 'co' ? ' open' : '') + '"><button class="tb-btn tb-co-btn" data-dd="co">' + icon('building') + '<span>' + esc(cur ? companyName(cur) : t('cos.all')) + '</span>' + icon('down') + '</button>';
-      h += '<div class="dd-menu right co-menu"><a data-co="" class="' + (!cur ? 'on' : '') + '">' + icon(!cur ? 'check' : 'blank') + '<span class="grow">' + t('cos.all') + '</span><small>' + n('') + '</small></a>';
-      h += state.companies.map(function (c) { return '<a data-co="' + esc(c.id) + '" class="' + (cur === c.id ? 'on' : '') + '">' + icon(cur === c.id ? 'check' : 'blank') + '<span class="grow">' + esc(c.name) + '</span><small>' + n(c.id) + '</small></a>'; }).join('');
-      h += '<div class="dd-sep"></div><a data-act="manage-companies">' + icon('gear') + t('cos.manage') + '</a></div></div>';
+    if (hasSwitcher()) {
+      var cur = curCompany(), mine = myCompanies(), n = function (id) { return allActive().filter(function (e) { return !id || e.companyId === id; }).length; };
+      h += '<div class="dd' + (session.dd === 'co' ? ' open' : '') + '"><button class="tb-btn tb-co-btn" data-dd="co">' + icon('building') + '<span>' + esc(cur ? companyName(cur) : allLabel()) + '</span>' + icon('down') + '</button>';
+      h += '<div class="dd-menu right co-menu"><a data-co="" class="' + (!cur ? 'on' : '') + '">' + icon(!cur ? 'check' : 'blank') + '<span class="grow">' + allLabel() + '</span><small>' + n('') + '</small></a>';
+      h += state.companies.filter(function (c) { return mine.indexOf(c.id) >= 0; }).map(function (c) { return '<a data-co="' + esc(c.id) + '" class="' + (cur === c.id ? 'on' : '') + '">' + icon(cur === c.id ? 'check' : 'blank') + '<span class="grow">' + esc(c.name) + '</span><small>' + n(c.id) + '</small></a>'; }).join('');
+      h += hasHrTools() ? '<div class="dd-sep"></div><a data-act="manage-companies">' + icon('gear') + t('cos.manage') + '</a></div></div>' : '</div></div>';
     } else {
       h += '<span class="tb-co">' + esc(companyName(u.companyId)) + '</span>';
     }
@@ -444,7 +464,7 @@
     document.documentElement.lang = lang;
     renderTopbar(); renderSide(); renderTabbar();
     var fn = { dashboard: vDashboard, calendar: vCalendar, profile: vProfile, company: vCompany, timeoff: vTimeoff }[session.view] || vDashboard;
-    var cobar = me().role === 'admin' ? '<button type="button" class="m-cobar" data-dd="co">' + icon('building') + '<span>' + esc(session.company ? companyName(session.company) : t('cos.all')) + '</span>' + icon('down') + '</button>' : '';
+    var cobar = hasSwitcher() ? '<button type="button" class="m-cobar" data-dd="co">' + icon('building') + '<span>' + esc(curCompany() ? companyName(curCompany()) : allLabel()) + '</span>' + icon('down') + '</button>' : '';
     $('main').innerHTML = '<div class="page">' + cobar + fn() + '</div>';
   }
   function go(view, extra) {
@@ -621,22 +641,53 @@
   function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (String(v) === String(cur == null ? '' : cur) ? ' selected' : '') + '>' + esc(label) + '</option>'; }
   function vProfile() {
     var e = emp(session.profileId), self = e.id === session.userId, mgr = isManager() && e.managerId === session.userId;
-    if (!self && !isAdmin() && !mgr) return employeeCard(e);
-    var tabs = [['employee', 'id'], ['personal', 'user'], ['timeoff', 'clock']].filter(function (x) { return x[0] !== 'personal' || self || isAdmin(); });
+    if (!self && !canManage(e) && !mgr) return employeeCard(e);
+    var tabs = [['employee', 'id'], ['personal', 'user'], ['timeoff', 'clock']].filter(function (x) { return x[0] !== 'personal' || self || canManage(e); });
     if (!tabs.some(function (x) { return x[0] === session.profileTab; })) session.profileTab = 'employee';
     var h = '<div class="prof"><aside class="psub"><div class="psub-h">' + avatar(e, 'sm') + '<b>' + esc(e.name) + '</b></div>';
     h += tabs.map(function (x) { return '<a data-ptab="' + x[0] + '" class="' + (session.profileTab === x[0] ? 'active' : '') + '">' + icon(x[1]) + '<span>' + t('prof.' + x[0]) + '</span>' + (session.profileTab === x[0] ? icon('right') : '') + '</a>'; }).join('');
     h += '</aside><section class="pbody">';
-    var canPhoto = e.id === session.userId || isAdmin();
+    var canPhoto = e.id === session.userId || canManage(e);
     h += '<div class="phead"><div class="ph-av"><div class="ph-pic">' + avatar(e, 'xl') +
       (canPhoto ? '<label class="ph-cam" title="' + esc(t(e.photo ? 'ph.change' : 'ph.add')) + '">' + icon('camera') + '<span class="sr">' + t(e.photo ? 'ph.change' : 'ph.add') + '</span><input type="file" id="photo-file" data-id="' + esc(e.id) + '" accept="image/*"></label>' : '') + '</div>' +
       (canPhoto && e.photo ? '<button type="button" class="ph-del" data-act="photo-del" data-id="' + esc(e.id) + '">' + t('ph.remove') + '</button>' : '') + '</div><div class="phead-t"><h1>' + esc(e.name) + '</h1><div class="phead-sub">' + esc(e.title || '') + '</div><div class="phead-tags">' +
       (companyName(e.companyId) ? '<span class="tag">' + icon('building') + esc(companyName(e.companyId)) + '</span>' : '') +
       (e.dept ? '<span class="tag">' + icon('users') + esc(label(e.dept)) + '</span>' : '') +
-      '<span class="tag">' + icon('user') + t('role.' + e.role) + '</span>' + (e.location ? '<span class="tag">' + esc(label(e.location)) + '</span>' : '') +
+      '<span class="tag">' + icon('user') + roleText(e) + '</span>' + (e.location ? '<span class="tag">' + esc(label(e.location)) + '</span>' : '') +
       (isAway(e.id) ? '<span class="tag away-tag">' + t('co.away') + '</span>' : '') + '</div></div></div>';
     h += session.profileTab === 'personal' ? profPersonal(e) : session.profileTab === 'timeoff' ? profTimeoff(e) : profEmployee(e);
     return h + '</section></div>';
+  }
+  // "HR · Company A, Company B" for HR; the plain role otherwise
+  function roleText(e) {
+    var r = t('role.' + (e.role || 'employee'));
+    if (e.role !== 'hr' || !Array.isArray(e.hrOf)) return r;
+    var names = e.hrOf.map(companyName).filter(Boolean);
+    return names.length ? r + ' · ' + esc(names.join(', ')) : r;
+  }
+  // role picker (+ HR company checkboxes for admins); HR can hand out only the employee and manager roles
+  function roleFields(e) {
+    var roles = isAdmin() ? ['employee', 'manager', 'hr', 'admin'] : ['employee', 'manager'], cur = e.role || 'employee';
+    var h = fld(t('f.role'), '<select name="role">' + roles.map(function (x) { return opt(x, t('role.' + x), cur); }).join('') + '</select>');
+    if (isAdmin()) {
+      var list = Array.isArray(e.hrOf) ? e.hrOf : [e.companyId || curCompany() || me().companyId];
+      h += '<div class="hrof"' + (cur === 'hr' ? '' : ' hidden') + '>' + fld(t('f.hrOf'), '<div class="cks">' + state.companies.map(function (c) {
+        return '<label class="cb"><input type="checkbox" name="hrOf" value="' + esc(c.id) + '"' + (list.indexOf(c.id) >= 0 ? ' checked' : '') + '> ' + esc(c.name) + '</label>';
+      }).join('') + '</div>', t('f.hrOfHint')) + '</div>';
+    }
+    return h;
+  }
+  // role (+ HR companies) from a submitted form; false when the form is not acceptable
+  function readRole(f, d, target) {
+    var allowed = isAdmin() ? ['employee', 'manager', 'hr', 'admin'] : ['employee', 'manager'];
+    var role = allowed.indexOf(d.role) >= 0 ? d.role : (target.role || 'employee');
+    var hrOf = null;
+    if (role === 'hr') {
+      hrOf = [].map.call(f.querySelectorAll('input[name="hrOf"]:checked'), function (x) { return x.value; });
+      if (!hrOf.length) { alert(t('m.hrOfReq')); return false; }
+    }
+    target.role = role; target.hrOf = hrOf;
+    return true;
   }
   function employeeCard(e) {
     var m = e.managerId ? emp(e.managerId) : null;
@@ -645,7 +696,7 @@
     return h + '</table><a class="ecard-close" data-go="company">' + t('b.close') + '</a></div>';
   }
   function profEmployee(e) {
-    var admin = isAdmin(), self = e.id === session.userId, dis = admin ? '' : ' disabled', selfDis = admin || self ? '' : ' disabled';
+    var admin = canManage(e), self = e.id === session.userId, dis = admin ? '' : ' disabled', selfDis = admin || self ? '' : ' disabled';
     var m = e.managerId ? emp(e.managerId) : null;
     var h = '<form class="pform" id="f-emp" data-id="' + e.id + '">';
     h += fld(t('f.positions'), '<div class="pos-box"><div class="pos"><span class="pos-dot"></span><div><b>' + esc(e.title) + '</b> <span class="mr">' + t('f.mostRecent') + '</span><div>' + t('f.since', { date: fmtNum(e.startDate) }) + '</div><div class="muted">' + dur(e.startDate) + '</div></div></div></div>');
@@ -655,13 +706,13 @@
     h += fld(t('f.empStatus'), '<select name="empType"' + dis + '>' + EMP_TYPES.map(function (x) { return opt(x, t('es.' + x), e.empType); }).join('') + '</select>');
     h += fld(t('f.manager'), admin ? '<select name="managerId">' + opt('', t('f.none'), e.managerId || '') + activeEmps().filter(function (x) { return x.id !== e.id; }).map(function (x) { return opt(x.id, x.name, e.managerId); }).join('') + '</select>' : '<div class="ro person-ro">' + (m ? avatar(m, 'xs') + esc(m.name) : '—') + '</div>');
     h += fld(t('f.team'), '<input name="dept" value="' + esc(e.dept) + '"' + dis + '>', fmtNum(e.startDate) + ' - ' + t('f.current') + '<br>' + dur(e.startDate));
-    h += fld(t('cos.company'), admin ? '<select name="companyId">' + state.companies.map(function (c) { return opt(c.id, c.name, e.companyId); }).join('') + '</select>' : '<div class="ro">' + esc(companyName(e.companyId)) + '</div>');
+    h += fld(t('cos.company'), admin ? '<select name="companyId">' + state.companies.filter(function (c) { return managesCo(c.id); }).map(function (c) { return opt(c.id, c.name, e.companyId); }).join('') + '</select>' : '<div class="ro">' + esc(companyName(e.companyId)) + '</div>');
     h += fld(t('f.location'), '<select name="location"' + selfDis + '>' + LOCATIONS.map(function (x) { return opt(x, label(x), e.location); }).join('') + '</select>');
     if (admin) {
       h += '<div class="admin-box"><h3>' + t('f.admin') + '</h3>';
       h += fld(t('f.name'), '<input name="name" value="' + esc(e.name) + '" required>');
       h += fld(t('f.title'), '<input name="title" value="' + esc(e.title) + '">');
-      h += fld(t('f.role'), '<select name="role">' + ['employee', 'manager', 'admin'].map(function (x) { return opt(x, t('role.' + x), e.role); }).join('') + '</select>');
+      h += roleFields(e);
       h += fld(t('f.status'), '<select name="status">' + ['active', 'left'].map(function (x) { return opt(x, t('st.' + x), e.status); }).join('') + '</select>');
       if (e.id !== session.userId) h += '<button type="button" class="btn outline danger" data-act="del-emp" data-id="' + e.id + '">' + icon('trash') + t('b.delete') + '</button>';
       h += '</div>';
@@ -670,11 +721,12 @@
     return h + '</form>';
   }
   function profPersonal(e) {
-    var can = isAdmin() || e.id === session.userId, dis = can ? '' : ' disabled';
+    var can = canManage(e) || e.id === session.userId, dis = can ? '' : ' disabled';
+    if (!personalLoaded(e.id)) return '<div class="wcard"><div class="empty"><span class="spin"></span> ' + t('login.loading') + '</div></div>';
     var pe = state.personal[e.id] || {};
     function inp(n, label, type) { return fld(t(label), '<input name="' + n + '" type="' + (type || 'text') + '" value="' + esc(pe[n]) + '"' + dis + '>'); }
     var h = '<form class="pform" id="f-personal" data-id="' + e.id + '">';
-    h += fld(t('f.dob'), '<div class="inline"><input type="date" name="birthDate" class="w-date" value="' + esc(pe.birthDate) + '"' + (isAdmin() ? '' : ' disabled') + '>' + (isAdmin() ? '' : '<span class="lock">' + icon('lock') + '</span>') + '</div>', pe.birthDate ? t('f.age', { n: age(pe.birthDate) }) : '');
+    h += fld(t('f.dob'), '<div class="inline"><input type="date" name="birthDate" class="w-date" value="' + esc(pe.birthDate) + '"' + (canManage(e) ? '' : ' disabled') + '>' + (canManage(e) ? '' : '<span class="lock">' + icon('lock') + '</span>') + '</div>', pe.birthDate ? t('f.age', { n: age(pe.birthDate) }) : '');
     h += inp('street', 'f.street') + inp('city', 'f.city') + inp('postcode', 'f.postcode');
     h += fld(t('f.country'), '<select name="country"' + dis + '>' + opt('', t('f.select'), pe.country) + COUNTRIES.map(function (c) { return opt(c, t('c.' + c), pe.country); }).join('') + '</select>');
     h += inp('homePhone', 'f.homePhone', 'tel') + inp('mobile', 'f.mobile', 'tel') + inp('personalEmail', 'f.personalEmail', 'email') + inp('pid', 'f.pid') + inp('tax', 'f.tax') + inp('children', 'f.children', 'number');
@@ -731,7 +783,7 @@
       if (key === 'lastAZ') { var la = a.name.split(' ').slice(-1)[0], lb = b.name.split(' ').slice(-1)[0]; return la.localeCompare(lb); }
       return key === 'firstZA' ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name);
     });
-    var h = '<div class="co-head"><h1>' + t('co.title') + '</h1>' + (isAdmin() ? '<button class="btn" data-act="add-emp">' + icon('plus') + t('co.add') + '</button>' : '') + '</div>';
+    var h = '<div class="co-head"><h1>' + t('co.title') + '</h1>' + (hasHrTools() ? '<button class="btn" data-act="add-emp">' + icon('plus') + t('co.add') + '</button>' : '') + '</div>';
     h += '<a class="filters-tg" data-act="toggle-filters">' + icon(session.filtersOpen ? 'up' : 'down') + t('co.filters') + '</a>';
     if (session.filtersOpen) {
       h += '<div class="filters">' + fld(t('co.teams'), '<select id="co-team">' + opt('', t('co.allTeams'), f.team) + teams.map(function (x) { return opt(x, label(x), f.team); }).join('') + '</select>');
@@ -773,11 +825,12 @@
   function addEmpForm() {
     var h = '<div class="m-head"><h2>' + t('co.add') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-add" class="mform">';
     h += fld(t('f.name') + ' *', '<input name="name" required>') + fld(t('f.workEmail') + ' *', '<input name="email" type="email" required>');
-    h += fld(t('cos.company'), '<select name="companyId">' + state.companies.map(function (c) { return opt(c.id, c.name, curCompany() || me().companyId); }).join('') + '</select>');
+    var cos = state.companies.filter(function (c) { return managesCo(c.id); }), def = managesCo(curCompany()) ? curCompany() : managesCo(me().companyId) ? me().companyId : (cos[0] || {}).id;
+    h += fld(t('cos.company'), '<select name="companyId">' + cos.map(function (c) { return opt(c.id, c.name, def); }).join('') + '</select>');
     h += '<div class="two">' + fld(t('f.title'), '<input name="title">') + fld(t('f.team'), '<input name="dept">') + '</div>';
     h += '<div class="two">' + fld(t('f.start'), '<input type="date" name="startDate" value="' + todayIso() + '">') + fld(t('f.dob'), '<input type="date" name="birthDate">') + '</div>';
     h += '<div class="two">' + fld(t('f.manager'), '<select name="managerId">' + opt('', t('f.none'), '') + activeEmps().map(function (x) { return opt(x.id, x.name, ''); }).join('') + '</select>') + fld(t('f.location'), '<select name="location">' + LOCATIONS.map(function (x) { return opt(x, label(x), 'Tbilisi'); }).join('') + '</select>') + '</div>';
-    h += fld(t('f.role'), '<select name="role">' + ['employee', 'manager', 'admin'].map(function (x) { return opt(x, t('role.' + x), 'employee'); }).join('') + '</select>');
+    h += roleFields({ role: 'employee', companyId: def });
     return h + '<div class="m-foot"><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
   }
 
@@ -933,7 +986,7 @@
     return url.length > 110000 ? null : url;
   }
   function handlePhotoFile(file, id) {
-    var e = emp(id); if (!file || !e || !(e.id === session.userId || isAdmin())) return;
+    var e = emp(id); if (!file || !e || !(e.id === session.userId || canManage(e))) return;
     var fr = new FileReader();
     fr.onload = function () {
       var img = new Image();
@@ -952,14 +1005,14 @@
   function companiesForm() {
     var h = '<div class="m-head"><h2>' + t('cos.title') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><div class="mform">';
     h += '<p class="muted sub" style="margin:0 0 14px">' + t('cos.sub') + '</p><div class="co-list">';
-    h += state.companies.map(function (c) {
+    h += state.companies.filter(function (c) { return managesCo(c.id); }).map(function (c) {
       var n = state.employees.filter(function (e) { return e.companyId === c.id && e.status !== 'left'; }).length;
       return '<div class="co-row">' + logoThumb(c) + '<div class="grow"><b>' + esc(c.name) + '</b><div class="co-meta"><span class="muted">' + t('cos.people', { n: n }) + '</span>' + swatches(c) + '</div></div><div class="co-acts">' +
         '<button type="button" class="btn sm outline" data-act="co-view" data-id="' + esc(c.id) + '">' + t('cos.view') + '</button>' +
         '<button type="button" class="btn sm outline icon" title="' + esc(t('cos.edit')) + '" data-act="co-edit" data-id="' + esc(c.id) + '">' + icon('edit') + '</button>' +
-        '<button type="button" class="btn sm outline danger icon" title="' + esc(t('cos.del')) + '" data-act="co-del" data-id="' + esc(c.id) + '"' + (n ? ' disabled' : '') + '>' + icon('trash') + '</button></div></div>';
+        (isAdmin() ? '<button type="button" class="btn sm outline danger icon" title="' + esc(t('cos.del')) + '" data-act="co-del" data-id="' + esc(c.id) + '"' + (n ? ' disabled' : '') + '>' + icon('trash') + '</button>' : '') + '</div></div>';
     }).join('');
-    h += '</div><button type="button" class="btn outline" style="margin-top:14px" data-act="co-new">' + icon('plus') + t('cos.add') + '</button>';
+    h += '</div>' + (isAdmin() ? '<button type="button" class="btn outline" style="margin-top:14px" data-act="co-new">' + icon('plus') + t('cos.add') + '</button>' : '');
     return h + '<div class="m-sep" style="margin-top:18px"></div><div class="m-foot"><button type="button" class="btn" data-act="close">' + t('b.close') + '</button></div></div>';
   }
   function companyForm() {
@@ -1021,15 +1074,16 @@
     var act = x.getAttribute('data-act'), id = x.getAttribute('data-id'), l = id ? findLeave(id) : null;
     switch (act) {
       case 'close': closeModal(); break;
-      case 'manage-companies': session.dd = null; renderTopbar(); openModal(companiesForm()); break;
-      case 'co-new': session.coEdit = { id: null, name: '', logo: null, primary: null, accent: null }; openModal(companyForm()); break;
-      case 'co-edit': { var ce = company(id); if (!ce) break; session.coEdit = { id: ce.id, name: ce.name, logo: ce.logo, primary: ce.primary, accent: ce.accent }; openModal(companyForm()); break; }
+      case 'manage-companies': if (!hasHrTools()) break; session.dd = null; renderTopbar(); openModal(companiesForm()); break;
+      case 'co-new': if (!isAdmin()) break; session.coEdit = { id: null, name: '', logo: null, primary: null, accent: null }; openModal(companyForm()); break;
+      case 'co-edit': { var ce = company(id); if (!ce || !managesCo(ce.id)) break; session.coEdit = { id: ce.id, name: ce.name, logo: ce.logo, primary: ce.primary, accent: ce.accent }; openModal(companyForm()); break; }
       case 'co-back': session.coEdit = null; openModal(companiesForm()); break;
       case 'co-save-one': {
         var ed = session.coEdit; if (!ed) break;
         ed.name = ($('coe-name') || {}).value ? $('coe-name').value.trim() : '';
         if (!ed.name) { alert(t('cos.nameReq')); break; }
         if (!ed.logo) { alert(t('cos.logoReq')); break; }
+        if (ed.id ? !managesCo(ed.id) : !isAdmin()) break;
         var target = ed.id ? company(ed.id) : null;
         if (!target) { target = { id: db.collection('companies').doc().id }; state.companies.push(target); }
         target.name = ed.name; target.logo = ed.logo; target.primary = ed.primary; target.accent = ed.accent;
@@ -1038,14 +1092,14 @@
         save(); openModal(companiesForm()); render(); toast(t('t.saved')); break;
       }
       case 'co-del': {
-        var co = company(id); if (!co) break;
+        var co = company(id); if (!co || !isAdmin()) break;
         if (state.employees.some(function (e) { return e.companyId === id; })) { alert(t('cos.cantDel')); break; }
         if (!confirm(t('cos.delConfirm', { name: co.name }))) break;
         state.companies = state.companies.filter(function (c) { return c.id !== id; });
         if (session.company === id) setCompany('');
         save(); openModal(companiesForm()); render(); break;
       }
-      case 'co-view': setCompany(id); closeModal(); go(session.view === 'dashboard' ? 'dashboard' : 'company'); break;
+      case 'co-view': if (myCompanies().indexOf(id) < 0) break; setCompany(id); closeModal(); go(session.view === 'dashboard' ? 'dashboard' : 'company'); break;
       case 'signout': session.dd = null; if (auth) auth.signOut(); break;
       case 'profile': closeModal(); go('profile', { id: id }); break;
       case 'new-leave': session.dd = null; renderTopbar(); newReq(); openModal(reqForm()); break;
@@ -1058,13 +1112,13 @@
       case 'toggle-side': session.side = !session.side; try { localStorage.setItem(SIDE_KEY, session.side ? '1' : '0'); } catch (e) { /* ignore */ } renderSide(); break;
       case 'expand-search': session.side = false; try { localStorage.setItem(SIDE_KEY, '0'); } catch (e) { /* ignore */ } renderSide(); var s = $('emp-search'); if (s) s.focus(); break;
       case 'toggle-filters': session.filtersOpen = !session.filtersOpen; render(); break;
-      case 'photo-del': { var pe = emp(id); if (pe && (pe.id === session.userId || isAdmin()) && confirm(t('ph.removeQ'))) { pe.photo = null; save(); render(); toast(t('ph.gone')); } break; }
+      case 'photo-del': { var pe = emp(id); if (pe && (pe.id === session.userId || canManage(pe)) && confirm(t('ph.removeQ'))) { pe.photo = null; save(); render(); toast(t('ph.gone')); } break; }
       case 'bal-more': session.balAll = !session.balAll; render(); break;
       case 'bal-year': session.balY = +x.getAttribute('data-y'); render(); break;
       case 'pol-details': session.to.policy = id; render(); var rq = $('to-requests'); if (rq) rq.scrollIntoView({ behavior: 'smooth' }); break;
-      case 'add-emp': openModal(addEmpForm()); break;
+      case 'add-emp': if (hasHrTools()) openModal(addEmpForm()); break;
       case 'del-emp':
-        if (confirm(t('m.delConfirm'))) {
+        if (canManage(emp(id)) && id !== session.userId && confirm(t('m.delConfirm'))) {
           state.employees = state.employees.filter(function (e) { return e.id !== id; });
           state.employees.forEach(function (e) { if (e.managerId === id) e.managerId = null; });
           state.leaves = state.leaves.filter(function (z) { return z.empId !== id; });
@@ -1077,6 +1131,7 @@
 
   document.addEventListener('change', function (ev) {
     var tg = ev.target, id = tg.id;
+    if (tg.name === 'role' && tg.form) { var hb = tg.form.querySelector('.hrof'); if (hb) hb.hidden = tg.value !== 'hr'; return; }
     if (id === 'cal-dept') { session.calDept = tg.value; render(); return; }
     if (id === 'cal-period') { session.calPeriod = tg.value === 'month' ? 'month' : +tg.value; session.calStart = session.calPeriod === 'month' ? monthStart(new Date()) : weekStart(new Date()); render(); return; }
     if (id === 'co-team') { session.co.team = tg.value; render(); return; }
@@ -1115,10 +1170,11 @@
     if (f.id === 'f-req') { submitReq(); return; }
     if (f.id === 'f-emp') {
       var e = emp(f.getAttribute('data-id')), self = e.id === session.userId;
-      if (isAdmin()) {
+      if (canManage(e)) {
         if (!d.name || !d.name.trim()) { alert(t('m.nameReq')); return; }
-        ['workPhone', 'startDate', 'empType', 'dept', 'location', 'title', 'role', 'status'].forEach(function (k) { if (k in d) e[k] = d[k]; });
-        if (d.companyId && d.companyId !== e.companyId) {   // moving companies: their requests move too
+        if ('role' in d && !readRole(f, d, e)) return;
+        ['workPhone', 'startDate', 'empType', 'dept', 'location', 'title', 'status'].forEach(function (k) { if (k in d) e[k] = d[k]; });
+        if (d.companyId && d.companyId !== e.companyId && managesCo(d.companyId)) {   // moving companies: their requests move too
           e.companyId = d.companyId;
           state.leaves.forEach(function (l) { if (l.empId === e.id) l.companyId = d.companyId; });
         }
@@ -1128,22 +1184,24 @@
     }
     if (f.id === 'f-personal') {
       var p = emp(f.getAttribute('data-id'));
-      if (isAdmin() || p.id === session.userId) {
+      if (canManage(p) || p.id === session.userId) {
         var pd = state.personal[p.id] = Object.assign({}, state.personal[p.id] || {});
         ['street', 'city', 'postcode', 'country', 'homePhone', 'mobile', 'personalEmail', 'pid', 'tax', 'children'].forEach(function (k) { if (k in d) pd[k] = d[k]; });
-        if (isAdmin() && 'birthDate' in d) { pd.birthDate = d.birthDate; p.birthday = d.birthDate ? d.birthDate.slice(5) : ''; }
+        if (canManage(p) && 'birthDate' in d) { pd.birthDate = d.birthDate; p.birthday = d.birthDate ? d.birthDate.slice(5) : ''; }
         save(); render(); toast(t('t.saved'));
       }
       return;
     }
-    if (f.id === 'f-add' && isAdmin()) {
+    if (f.id === 'f-add' && hasHrTools()) {
       if (!d.name || !d.name.trim()) { alert(t('m.nameReq')); return; }
+      if (!managesCo(d.companyId)) { alert(t('m.coNotYours')); return; }
       var em = (d.email || '').trim().toLowerCase();
       if (!em) { alert(t('m.emailReq')); return; }
       if (emp(em)) { alert(t('m.emailExists')); return; }
       var ne = { id: em, name: d.name.trim(), email: em, companyId: d.companyId || curCompany() || me().companyId, title: d.title, dept: d.dept || 'General', managerId: d.managerId || null, role: d.role, startDate: d.startDate || todayIso(), birthday: d.birthDate ? d.birthDate.slice(5) : '', location: d.location, status: 'active', empType: 'full', workPhone: '' };
+      if (!readRole(f, d, ne)) return;
       state.employees.push(ne);
-      if (d.birthDate) state.personal[em] = { birthDate: d.birthDate, country: 'GE' };
+      if (d.birthDate) { state.personal[em] = { birthDate: d.birthDate, country: 'GE' }; personalReady[em] = true; }
       save(); closeModal(); go('profile', { id: ne.id }); toast(t('t.added'));
     }
   });
@@ -1270,15 +1328,26 @@
   }
 
   /* ================= data subscriptions ================= */
-  function stopData() { unsubs.forEach(function (u) { u(); }); unsubs = []; ready = {}; started = false; state = { employees: [], leaves: [], personal: {}, companies: [] }; synced = { employees: {}, personal: {}, leaves: {}, companies: {} }; }
+  var pSubs = {}, personalReady = {};   // HR: one listener per person whose private details they may see
+  function stopData() {
+    unsubs.forEach(function (u) { u(); }); unsubs = [];
+    Object.keys(pSubs).forEach(function (id) { pSubs[id](); }); pSubs = {}; personalReady = {};
+    ready = {}; started = false; state = { employees: [], leaves: [], personal: {}, companies: [] }; synced = { employees: {}, personal: {}, leaves: {}, companies: {} };
+  }
   function resubscribe() { var u = auth && auth.currentUser; stopData(); if (u) startData(u); }
   function denied(err) { if (err && err.code === 'permission-denied') { stopData(); showNoAccess(auth.currentUser ? auth.currentUser.email : ''); } else toast(String(err && (err.code || err.message))); }
+  // private details are on screen only once loaded (so an empty form is never saved over them)
+  function personalLoaded(id) { return isAdmin() || id === session.userId ? !!ready.personalLoaded : !!personalReady[id]; }
+  function onPersonalDoc(d) {
+    if (d.exists) { state.personal[d.id] = d.data(); synced.personal[d.id] = canon(pick(d.data(), PERSONAL_FIELDS)); }
+    else { delete state.personal[d.id]; delete synced.personal[d.id]; }
+  }
   function startData(user) {
     var myId = (user.email || '').toLowerCase(), superAdmin = SUPER_ADMINS.indexOf(myId) >= 0;
     session.userId = myId; if (!session.profileId) session.profileId = myId;
     try { session.company = localStorage.getItem(COMPANY_KEY) || ''; } catch (e) { session.company = ''; }
     authView = { kind: 'loading' }; drawAuth();
-    // 1) my own record decides what I may load (admin: everything; others: my company only)
+    // 1) my own record decides what I may load (admin: everything; HR: own company + the companies they run; others: own company)
     unsubs.push(db.collection('employees').doc(myId).onSnapshot(function (d) {
       var mine = d.exists ? d.data() : null;
       if (!mine && superAdmin) {
@@ -1291,46 +1360,69 @@
         return;
       }
       if (!mine || mine.status === 'left') { stopData(); showNoAccess(user.email); return; }
-      var admin = superAdmin || mine.role === 'admin', scope = admin ? '*' : (mine.companyId || '-');
-      if (ready.scope && ready.scope !== scope) { resubscribe(); return; }   // role or company changed: reload with the new scope
-      if (!ready.scope) { ready.scope = scope; subscribeAll(myId, admin, mine.companyId || '-'); }
+      var admin = superAdmin || mine.role === 'admin', hr = !admin && mine.role === 'hr' && Array.isArray(mine.hrOf) ? mine.hrOf.slice().sort() : [];
+      var cids = [mine.companyId || '-'].concat(hr.filter(function (c) { return c !== mine.companyId; }));
+      var scope = admin ? '*' : cids.join(',') + (hr.length ? '|hr:' + hr.join(',') : '');
+      if (ready.scope && ready.scope !== scope) { resubscribe(); return; }   // role or companies changed: reload with the new scope
+      if (!ready.scope) { ready.scope = scope; subscribeAll(myId, admin, cids, hr); }
     }, denied));
   }
-  function subscribeAll(myId, admin, cid) {
-    var empQ = admin ? db.collection('employees') : db.collection('employees').where('companyId', '==', cid);
-    var leaveQ = admin ? db.collection('leaves') : db.collection('leaves').where('companyId', '==', cid);
-    unsubs.push(empQ.onSnapshot(function (snap) {
-      state.employees = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
-      synced.employees = {}; snap.docs.forEach(function (d) { synced.employees[d.id] = canon(pick(d.data(), EMP_FIELDS)); });
-      ready.employees = true; dataChanged();
-    }, denied));
-    unsubs.push(leaveQ.onSnapshot(function (snap) {
-      state.leaves = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
-      synced.leaves = {}; snap.docs.forEach(function (d) { synced.leaves[d.id] = canon(pick(d.data(), LEAVE_FIELDS)); });
+  // listen to several queries as one list (HR: one query per company, since rules are checked per company)
+  function listenAll(queries, onDocs) {
+    var parts = queries.map(function () { return null; });
+    queries.forEach(function (q, i) {
+      unsubs.push(q.onSnapshot(function (snap) { parts[i] = snap.docs; if (parts.every(Boolean)) onDocs([].concat.apply([], parts)); }, denied));
+    });
+  }
+  function subscribeAll(myId, admin, cids, hr) {
+    function per(col) { return admin ? [db.collection(col)] : cids.map(function (c) { return db.collection(col).where('companyId', '==', c); }); }
+    listenAll(per('employees'), function (docs) {
+      state.employees = docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      synced.employees = {}; docs.forEach(function (d) { synced.employees[d.id] = canon(pick(d.data(), EMP_FIELDS)); });
+      ready.employees = true;
+      if (hr.length) syncPersonalSubs(myId, hr);
+      dataChanged();
+    });
+    listenAll(per('leaves'), function (docs) {
+      state.leaves = docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      synced.leaves = {}; docs.forEach(function (d) { synced.leaves[d.id] = canon(pick(d.data(), LEAVE_FIELDS)); });
       ready.leaves = true; dataChanged();
-    }, denied));
+    });
     unsubs.push(db.collection('companies').onSnapshot(function (snap) {
       state.companies = snap.docs.map(function (d) { var x = d.data(); return { id: d.id, name: x.name || d.id, logo: x.logo || null, primary: x.primary || null, accent: x.accent || null }; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
       synced.companies = {}; snap.docs.forEach(function (d) { synced.companies[d.id] = canon(pick(d.data(), COMPANY_FIELDS)); });
       ready.companies = true; dataChanged();
     }, denied));
-    var onPersonal = function (docs) {
-      state.personal = {}; synced.personal = {};
-      docs.forEach(function (d) { if (d.exists) { state.personal[d.id] = d.data(); synced.personal[d.id] = canon(pick(d.data(), PERSONAL_FIELDS)); } });
-      ready.personalLoaded = true; dataChanged();
-    };
-    // admins see everyone's private details; everyone else only their own document
-    unsubs.push(admin ? db.collection('personal').onSnapshot(function (ps) { onPersonal(ps.docs); }, denied)
-                      : db.collection('personal').doc(myId).onSnapshot(function (d) { onPersonal([d]); }, denied));
+    // admins see everyone's private details; everyone else their own document (HR also their companies' staff, below)
+    if (admin) unsubs.push(db.collection('personal').onSnapshot(function (ps) {
+      state.personal = {}; synced.personal = {}; ps.docs.forEach(onPersonalDoc); ready.personalLoaded = true; dataChanged();
+    }, denied));
+    else unsubs.push(db.collection('personal').doc(myId).onSnapshot(function (d) { onPersonalDoc(d); ready.personalLoaded = true; dataChanged(); }, denied));
+  }
+  // HR: keep one listener per staff member of their companies (private details carry no company field to query by)
+  function syncPersonalSubs(myId, hr) {
+    var want = {};
+    state.employees.forEach(function (e) { if (e.id !== myId && hr.indexOf(e.companyId) >= 0 && isStaff(e)) want[e.id] = true; });
+    Object.keys(pSubs).forEach(function (id) {
+      if (want[id]) return;
+      pSubs[id](); delete pSubs[id]; delete personalReady[id]; delete state.personal[id]; delete synced.personal[id];
+    });
+    Object.keys(want).forEach(function (id) {
+      if (pSubs[id]) return;
+      pSubs[id] = db.collection('personal').doc(id).onSnapshot(function (d) { onPersonalDoc(d); personalReady[id] = true; dataChanged(); },
+        function () { personalReady[id] = true; });   // access ended (role or company just changed): the next directory update drops it
+    });
   }
   /* Re-render on remote changes, but never while the user is typing or has a dialog open. */
   function busy() { var a = document.activeElement; return !$('modal').classList.contains('hidden') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest('#main')); }
   function dataChanged() {
     if (!ready.employees || !ready.leaves || !ready.personalLoaded || !ready.companies) return;
     if (!started) { started = true; if (me()) migrateCompanies(); render(); return; }
-    if (busy()) { renderPending = true; return; }
-    render();
+    // several listeners often report one change (HR: one per company), so redraw once after they have all arrived
+    if (renderTimer) return;
+    renderTimer = setTimeout(function () { renderTimer = null; if (!started) return; if (busy()) { renderPending = true; return; } render(); }, 30);
   }
+  var renderTimer = null;
   document.addEventListener('focusout', function () { setTimeout(function () { if (renderPending && started && !busy()) render(); }, 0); });
 
   /* ================= boot ================= */

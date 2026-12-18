@@ -3,9 +3,10 @@ rules_version = '2';
 // HR Platform — who can read/write what. Enforced by Firebase on the server.
 //  companies/{id}     companies the HR team manages (name only)
 //  employees/{email}  directory card (company, name, title, team, manager, role, work contacts, birthday MM-DD)
-//  personal/{email}   private details (address, IDs, phones, full date of birth) — the person + admins only
+//  personal/{email}   private details (address, IDs, phones, full date of birth) — the person, admins and their company's HR
 //  leaves/{id}        time-off requests — visible to staff of the same company (like the Sage calendar)
-// Admins work across all companies; everyone else only sees their own company.
+// Roles: employee, manager (approves direct reports), hr (administers the companies listed in hrOf), admin (all companies).
+// Admins work across all companies; HR across the companies in their hrOf; everyone else sees only their own company.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -25,6 +26,20 @@ service cloud.firestore {
     function isAdmin() {
       return isSuper() || (isEmployee() && get(empPath(myEmail())).data.role == 'admin');
     }
+    // HR of company cid: an active employee with role 'hr' whose hrOf list names that company
+    function isHrOf(cid) {
+      return isEmployee() && get(empPath(myEmail())).data.role == 'hr'
+        && get(empPath(myEmail())).data.get('hrOf', null) is list
+        && cid in get(empPath(myEmail())).data.hrOf;
+    }
+    // ordinary staff (employee or manager, no HR companies): the only records company HR may create, change or delete
+    function isStaff(rec) {
+      return rec.get('role', 'employee') in ['employee', 'manager'] && rec.get('hrOf', null) == null;
+    }
+    // HR may manage this person: staff of one of their companies, and never themselves
+    function hrManages(email, rec) {
+      return email != myEmail() && isHrOf(rec.get('companyId', '')) && isStaff(rec);
+    }
     function isManagerOf(email) {
       return isEmployee() && exists(empPath(email)) && get(empPath(email)).data.managerId == myEmail();
     }
@@ -37,49 +52,69 @@ service cloud.firestore {
     function onlyChanges(keys) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
     }
-
-    match /companies/{id} {
-      allow read: if isEmployee() || isSuper();
-      allow delete: if isAdmin();
-      // name + logo (small image stored inline as a data URL) + two brand colours
-      allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['name', 'logo', 'primary', 'accent'])
+    // whoever approves or rejects a request is recorded as the decider (so "approved by" cannot be forged)
+    function decidedByMe() {
+      return !(request.resource.data.status in ['approved', 'rejected'])
+        || request.resource.data.status == resource.data.status
+        || request.resource.data.get('decidedBy', null) == myEmail();
+    }
+    function validCompany() {
+      return request.resource.data.keys().hasOnly(['name', 'logo', 'primary', 'accent'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0
         && (request.resource.data.get('logo', null) == null
             || (request.resource.data.logo is string && request.resource.data.logo.size() < 400000));
+    }
+
+    match /companies/{id} {
+      allow read: if isEmployee() || isSuper();
+      // only admins add or remove companies; HR may update the name, logo and colours of their own companies
+      allow create: if isAdmin() && validCompany();
+      allow delete: if isAdmin();
+      allow update: if (isAdmin() || isHrOf(id)) && validCompany();
     }
 
     match /employees/{email} {
       // everyone may read their own record (to learn their role/company); colleagues only within the same company
       allow read: if isAdmin()
         || (signedIn() && email == myEmail())
-        || (isEmployee() && resource.data.companyId == myCompany());
-      allow create: if isAdmin() && validPhoto();
-      allow delete: if isAdmin();
-      // Admins edit everything; people may edit only their own work phone, location and profile photo.
+        || (isEmployee() && resource.data.companyId == myCompany())
+        || isHrOf(resource.data.companyId);
+      allow create: if validPhoto() && (isAdmin() || hrManages(email, request.resource.data));
+      allow delete: if isAdmin() || hrManages(email, resource.data);
+      // Admins edit everything; HR edits staff of their companies (and may move them only between those companies);
+      // people may edit only their own work phone, location and profile photo.
       allow update: if validPhoto()
-        && (isAdmin() || (isEmployee() && email == myEmail() && onlyChanges(['workPhone', 'location', 'photo'])));
+        && (isAdmin()
+            || (hrManages(email, resource.data) && hrManages(email, request.resource.data))
+            || (isEmployee() && email == myEmail() && onlyChanges(['workPhone', 'location', 'photo'])));
     }
 
     match /personal/{email} {
-      allow read, write: if isAdmin() || (isEmployee() && email == myEmail());
+      // HR rights follow the person's employee record (as it is after this write, so a new hire can be added with details)
+      allow read, delete: if isAdmin() || (isEmployee() && email == myEmail())
+        || (exists(empPath(email)) && hrManages(email, get(empPath(email)).data));
+      allow create, update: if isAdmin() || (isEmployee() && email == myEmail())
+        || (existsAfter(empPath(email)) && hrManages(email, getAfter(empPath(email)).data));
     }
 
     match /leaves/{id} {
-      allow read: if isAdmin() || (isEmployee() && resource.data.companyId == myCompany());
+      allow read: if isAdmin() || (isEmployee() && resource.data.companyId == myCompany()) || isHrOf(resource.data.companyId);
       // Anyone can request time off for themselves, in their own company; it always starts as pending.
       allow create: if isAdmin()
         || (isEmployee() && request.resource.data.empId == myEmail() && request.resource.data.status == 'pending'
             && request.resource.data.companyId == myCompany());
-      allow update: if isAdmin()
+      allow update: if decidedByMe() && (isAdmin()
         // the requester can cancel their own request
         || (isEmployee() && resource.data.empId == myEmail() && request.resource.data.status == 'cancelled'
             && onlyChanges(['status', 'updated']))
         // a manager can approve/reject pending requests of their direct reports
         || (isManagerOf(resource.data.empId) && resource.data.status == 'pending'
             && request.resource.data.status in ['approved', 'rejected']
-            && onlyChanges(['status', 'updated', 'decidedBy']));
-      allow delete: if isAdmin();
+            && onlyChanges(['status', 'updated', 'decidedBy']))
+        // HR handles requests in their companies (not their own), e.g. approve/reject, or follow a person moved between them
+        || (isHrOf(resource.data.companyId) && isHrOf(request.resource.data.companyId)
+            && resource.data.empId != myEmail() && request.resource.data.empId == resource.data.empId));
+      allow delete: if isAdmin() || (isHrOf(resource.data.companyId) && resource.data.empId != myEmail());
     }
   }
 }

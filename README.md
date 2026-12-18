@@ -3,7 +3,7 @@
 An HR system for a team that manages **several companies** from one place: employee directory and org chart, leave requests with approvals, a team calendar, leave balances, and per-company branding. It was built as a replacement for a Sage HR subscription; this repository contains the code with all organisation-specific details removed.
 
 **▶ Live demo: [hr-platform-demo.web.app](https://hr-platform-demo.web.app)**
-No sign-up needed. The demo runs on fictional sample data (nothing is stored; a reload resets it). Use the bar at the bottom to view it as an **Admin**, a **Manager**, an **Employee**, or someone from **another company**. The UI is available in English and Georgian.
+No sign-up needed. The demo runs on fictional sample data (nothing is stored; a reload resets it). Use the bar at the bottom to view it as an **Admin**, an **HR** person who runs two of the three companies, a **Manager**, an **Employee**, or someone from **another company**. The UI is available in English and Georgian.
 
 **🎬 2-minute walkthrough** (click to play):
 
@@ -12,13 +12,13 @@ No sign-up needed. The demo runs on fictional sample data (nothing is stored; a 
 ## Features
 
 - **Sign-in without passwords**: Firebase Auth email links; access is limited to people in the directory.
-- **Roles**: admin (HR), manager, employee, each enforced by Firestore security rules on the server, not only hidden in the UI.
-- **Multi-company**: admins switch companies from the top bar or view all at once; everyone else only ever loads their own company's data.
+- **Roles**: admin (all companies), HR (only the companies assigned to them), manager, employee, each enforced by Firestore security rules on the server, not only hidden in the UI.
+- **Multi-company**: admins and multi-company HR switch companies from the top bar or view all of theirs at once; everyone else only ever loads their own company's data.
 - **Per-company branding**: upload a logo and the app extracts the brand colours from it (canvas sampling, colour bucketing, WCAG contrast check) and re-themes itself with CSS variables.
 - **Leave management**: ten leave policies, single day / date range / half days, manager approval flow, balances with yearly allowances **prorated by start date**, cancellations.
 - **Team calendar**: Sage-style timeline with leave pills, weekends, birthdays and work anniversaries, and **Georgian public holidays**, including Orthodox Easter computed per year (Julian computus). Holidays are excluded from working-day counts.
 - **Dashboard**: tasks awaiting approval, who is out today, upcoming birthdays and anniversaries, personal balance, the team's next two weeks.
-- **Profiles**: employee, personal (private) and time-off tabs; private details are only visible to the person and to admins.
+- **Profiles**: employee, personal (private) and time-off tabs, and a profile photo; private details are only visible to the person, admins and the HR of their company.
 - **Directory and org chart**, filters, grid/list views, employee search.
 - **Phone layout**: on small screens the app switches to a bottom tab bar, one-column pages and bottom-sheet dialogs. It also runs as an iPhone home-screen app (safe-area insets, an install hint, and a paste-the-sign-in-link flow, because iOS keeps a home-screen app's storage apart from Safari's).
 - **Bilingual** (English / Georgian) with built-in Georgian date names, since many browsers lack `ka-GE` locale data.
@@ -37,16 +37,18 @@ No sign-up needed. The demo runs on fictional sample data (nothing is stored; a 
 | Collection | Contents | Who can read |
 |---|---|---|
 | `companies/{id}` | name, logo (data URL), primary and accent colour | all staff |
-| `employees/{email}` | directory card: company, title, team, manager, role, work contacts, birthday (MM-DD) | admins: all; staff: own company |
-| `personal/{email}` | address, phones, personal IDs, full date of birth | the person + admins |
-| `leaves/{id}` | type, dates, part-day, days, status, company | admins: all; staff: own company |
+| `employees/{email}` | directory card: company, title, team, manager, role (+ HR companies), work contacts, birthday (MM-DD), photo | admins: all; HR: own + assigned companies; staff: own company |
+| `personal/{email}` | address, phones, personal IDs, full date of birth | the person, admins, HR of the person's company |
+| `leaves/{id}` | type, dates, part-day, days, status, company, who decided | admins: all; HR: own + assigned companies; staff: own company |
 
 ### Security rules highlights (`firestore.rules`)
 
 - Users only exist if HR added them: no employee record means no access, even with a valid sign-in.
 - Non-admins can read colleagues only **within their own company**; queries must be scoped to `companyId`, which the rules verify.
 - Employees can edit only their own work phone and location (`diff().affectedKeys().hasOnly(...)`).
-- A leave request can only be created for yourself, in your company, as `pending`. A manager can approve or reject **only** pending requests of direct reports, and change nothing else. The requester can only cancel.
+- A leave request can only be created for yourself, in your company, as `pending`. A manager can approve or reject **only** pending requests of direct reports, and change nothing else. The requester can only cancel. Whoever approves or rejects is recorded as the decider, so it cannot be forged.
+- HR is scoped by an `hrOf` list of companies: they manage employees and managers there, but cannot touch admins or other HR, grant roles above manager, move people to companies outside their list, approve their own requests, or create and delete companies.
+- Profile photos must be small JPEG/PNG/WebP data URLs, written only by the person or someone who administers them.
 - Company documents are schema-checked, with a size limit on the inline logo.
 
 ## Project structure

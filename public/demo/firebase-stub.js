@@ -36,6 +36,8 @@
   E('nika@kartli.example', { name: 'Nika Abashidze', title: 'Accountant', dept: 'Finance', companyId: 'kwind', managerId: 'irakli@kartli.example', startDate: y + '-03-01' });
   E('eka@mtkvari.example', { name: 'Eka Mchedlishvili', title: 'Managing Director', dept: 'Management', companyId: 'mlog', role: 'manager', startDate: (y - 3) + '-01-09', birthday: md(2) });
   E('levan@mtkvari.example', { name: 'Levan Kiknadze', title: 'Dispatcher', dept: 'Operations', companyId: 'mlog', managerId: 'eka@mtkvari.example', startDate: (y - 1) + '-06-01' });
+  // HR for two of the three companies (sees and runs only those)
+  E('salome@kartli.example', { name: 'Salome Tsereteli', title: 'HR Manager', dept: 'People', companyId: 'kwind', role: 'hr', hrOf: ['kwind', 'mlog'], managerId: 'irakli@kartli.example', startDate: (y - 2) + '-02-01', birthday: md(28) });
   var n = 0;
   function L(empId, type, from, to, status, part, note) {
     var e = data.employees[empId], days = 0, d = new Date(from), end = new Date(to);
@@ -49,7 +51,9 @@
   L('luka@aurora.example', 'sick', rel(0), rel(0)); L('luka@aurora.example', 'study', rel(15), rel(17), 'pending');
   L('sofia@aurora.example', 'unpaid', rel(9), rel(10), 'pending');
   L('tamar@kartli.example', 'annual', rel(0), rel(4)); L('nika@kartli.example', 'remote', rel(3), rel(3), 'pending');
-  L('levan@mtkvari.example', 'sick', rel(-2), rel(1));
+  L('levan@mtkvari.example', 'sick', rel(-2), rel(1)); L('levan@mtkvari.example', 'annual', rel(6), rel(8), 'pending', null, 'Wedding');
+  L('salome@kartli.example', 'annual', rel(20), rel(24));
+  data.personal['tamar@kartli.example'] = { birthDate: '1994-' + md(15), street: '12 Wind Farm Road', city: 'Gori', postcode: '1400', country: 'GE', homePhone: '', mobile: '+995 555 11 22 33', personalEmail: '', pid: '', tax: '', children: '0' };
   data.personal['nino@aurora.example'] = { birthDate: '1988-' + md(20), street: '1 Sample Street', city: 'Tbilisi', postcode: '0100', country: 'GE', homePhone: '', mobile: '+995 555 00 00 00', personalEmail: '', pid: '', tax: '', children: '2' };
 
   /* ---- tiny Firestore stand-in with live listeners ---- */
@@ -97,7 +101,8 @@
 
   /* ---- auth stand-in: already signed in as the chosen sample person ---- */
   var ROLES = [
-    { email: 'nino@aurora.example', label: 'Admin (HR)' },
+    { email: 'nino@aurora.example', label: 'Admin' },
+    { email: 'salome@kartli.example', label: 'HR (2 companies)' },
     { email: 'giorgi@aurora.example', label: 'Manager' },
     { email: 'mariam@aurora.example', label: 'Employee' },
     { email: 'tamar@kartli.example', label: 'Other company' }
