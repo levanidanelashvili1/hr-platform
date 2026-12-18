@@ -848,3 +848,17 @@ main{padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-
 .tip-row i{flex:none;width:10px;height:10px;border-radius:3px;margin-top:4px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .tip-row b{display:block;font-weight:700}
 .tip-row span{display:block;color:#C9D2DE;font-size:12px}
+
+/* Android: one-tap install card */
+.and-hint{padding-right:40px}
+.and-hint .grow{flex:1;min-width:0}
+.ios-hint.and-hint .btn.sm{position:static;flex:none;width:auto;height:36px;min-height:36px;border-radius:999px;padding:0 16px;color:#fff;background:var(--green);font-size:14px}
+.ios-hint.and-hint .btn.sm:hover{background:var(--green);filter:brightness(1.06)}
+.ios-hint.and-hint button.x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+
+/* time off: balances for this year / next year */
+.bal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.bal-y{display:inline-flex;gap:2px;padding:3px;border-radius:9px;background:var(--line-2);flex:none}
+.bal-y button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--muted);padding:6px 14px;border-radius:7px;cursor:pointer}
+.bal-y button.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.balist .meta .next{color:var(--navy);font-weight:600}

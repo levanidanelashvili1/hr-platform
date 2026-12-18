@@ -48,10 +48,11 @@
       'login.sent': 'We sent a sign-in link to {email}. Open it on this device to sign in.', 'login.again': 'Use a different email', 'login.confirm': 'Confirm your work email to finish signing in.', 'login.finish': 'Sign in',
       'login.err': 'Could not send the link ({msg}).', 'login.badLink': 'This sign-in link is invalid or has expired. Please request a new one.', 'login.loading': 'Loading…',
       'login.sentApp': "We sent a sign-in link to {email}. Don't open it: in Mail, press and hold the link, tap Copy Link and paste it below.",
-      'login.paste': 'Signing in to the app on your phone? In Mail, press and hold the link, tap Copy Link and paste it here.',
+      'login.paste': 'Signing in to the app on your phone? In your mail app, press and hold the link, copy it and paste it here.',
       'login.pasteLabel': 'Sign-in link', 'login.pasteBtn': 'Sign in with this link',
       'login.pasteBad': "That doesn't look like a sign-in link. Copy the whole link from the email.",
       'ios.title': 'Install {app} on your iPhone', 'ios.body': 'Tap {share} Share, then “Add to Home Screen”.', 'ios.close': 'Close',
+      'and.title': 'Install the {app} app', 'and.body': 'Opens full screen from your home screen.', 'and.install': 'Install', 'menu.install': 'Install the app',
       'noaccess.title': "You don't have access yet", 'noaccess.sub': '{email} is not in the {app} directory. Please ask HR to add you.',
       'm.emailReq': 'Work email is required.', 'm.emailExists': 'An employee with this email already exists.', 'm.saveFail': 'Could not save ({msg}). Your change was undone.',
       'sb.search': 'Search employees', 'sb.none': 'No employees found',
@@ -67,7 +68,7 @@
       'cel.bday': '<b>{name}</b> is celebrating a birthday {when} ({date})', 'cel.anniv': '<b>{name}</b> is celebrating {n} at {org} {when} ({date})',
       'when.today': 'today', 'when.tomorrow': 'tomorrow', 'when.in': 'in {n} days',
       'ooo.back': 'back after {n} days', 'ooo.back1': 'back tomorrow',
-      'bal.available': '{n} days available', 'bal.used': '{n} days used', 'bal.updated': 'updated at {date}', 'bal.pending': '{n} pending', 'bal.prorated': 'prorated', 'to.prorated': 'Prorated from start date {date} (full year: {n} days)',
+      'bal.available': '{n} days available', 'bal.nextYear': '{y}: {n} left', 'bal.used': '{n} days used', 'bal.updated': 'updated at {date}', 'bal.pending': '{n} pending', 'bal.prorated': 'prorated', 'to.prorated': 'Prorated from start date {date} (full year: {n} days)',
       'cal.search': 'Search', 'cal.allTeams': 'All teams', 'cal.period': 'Period', 'cal.p2': 'Next 2 weeks', 'cal.p4': 'Next 4 weeks', 'cal.pm': 'Month', 'cal.holiday': 'Public holiday', 'cal.pendingLegend': 'Pending approval', 'cal.nobody': 'No people to show.', 'cal.bday': 'Birthday', 'cal.anniv': 'Work anniversary',
       'h.ny': 'New Year', 'h.xmas': 'Orthodox Christmas', 'h.epiph': 'Epiphany', 'h.mother': "Mother's Day", 'h.women': "International Women's Day", 'h.unity': 'National Unity Day', 'h.victory': 'Victory Day', 'h.andrew': "St. Andrew's Day", 'h.family': 'Family Sanctity Day', 'h.indep': 'Independence Day', 'h.mary': 'Mariamoba', 'h.svetitskhoveli': 'Svetitskhovloba', 'h.george': 'Giorgoba', 'h.easter': 'Orthodox Easter',
       'prof.employee': 'Employee', 'prof.personal': 'Personal', 'prof.timeoff': 'Time off',
@@ -84,7 +85,7 @@
       'to.ago': '{n} days ago', 'to.agoToday': 'today', 'to.none': 'No time off requests', 'to.history': 'Time off history', 'to.awaiting': 'Awaiting your approval',
       'req.title': 'New time off request', 'req.required': 'indicates required information', 'req.policy': 'Time off policy', 'req.selectPolicy': 'Select a time off policy', 'req.single': 'Single day', 'req.multi': 'Multi date',
       'req.date': 'Date', 'req.start': 'Start date', 'req.end': 'End date', 'req.partDay': 'Part day', 'req.partOf': 'Part of the day', 'req.first': 'First half', 'req.second': 'Second half', 'req.hours': '4 hours', 'req.details': 'Details',
-      'req.submit': 'Submit', 'req.cancel': 'Cancel', 'req.daysAvail': '{n} days available', 'req.uses': 'This request uses {n} working days.',
+      'req.submit': 'Submit', 'req.cancel': 'Cancel', 'req.daysAvail': '{n} days available', 'req.daysAvailY': '{y}: {n} days available', 'req.uses': 'This request uses {n} working days.', 'req.split': 'Each year’s days come off that year’s allowance ({parts}).',
       'co.directory': 'Directory', 'co.org': 'Org Chart', 'co.title': 'Company directory', 'co.filters': 'Select filters', 'co.teams': 'Teams', 'co.allTeams': 'All teams', 'co.locations': 'Locations', 'co.allLocations': 'All locations',
       'co.working': 'Working status', 'co.everyone': 'Everyone', 'co.workingNow': 'Working', 'co.away': 'Away', 'co.count': '{n} employees', 'co.sortBy': 'Sort by: {x}', 'co.firstAZ': 'First name (A to Z)', 'co.firstZA': 'First name (Z to A)', 'co.lastAZ': 'Last name (A to Z)',
       'co.grid': 'Grid view', 'co.list': 'List view', 'co.add': 'Add employee', 'co.none': 'No employees match the filters.',
@@ -94,7 +95,7 @@
       'cos.colors': 'Brand colours', 'cos.primary': 'Main colour', 'cos.accent': 'Accent colour', 'cos.auto': 'Detected from the logo — adjust if needed.', 'cos.preview': 'Preview', 'cos.logoReq': 'Please upload the company logo.', 'cos.logoBad': 'Could not read this image file.', 'cos.logoBig': 'The logo file is too large. Please use a smaller image.', 'cos.back': 'Back', 'cos.saveCo': 'Save company', 'cos.noLogo': 'No logo',
       'b.request': 'Request time off', 'b.approve': 'Approve', 'b.reject': 'Reject', 'b.withdraw': 'Cancel request', 'b.close': 'Close', 'b.delete': 'Delete employee', 'b.today': 'Today',
       'm.policyReq': 'Please select a time off policy.', 'm.dateReq': 'Please select the date(s).', 'm.endBeforeStart': 'End date must be on or after the start date.', 'm.noWorkdays': 'The selected dates have no working days.',
-      'm.exceeds': 'This exceeds your balance ({left} days available). Submit anyway?', 'm.nameReq': 'Name is required.', 'm.delConfirm': 'Delete this employee and all of their records?',
+      'm.exceeds': 'This exceeds your balance ({left} days available). Submit anyway?', 'm.exceedsY': 'This exceeds your {y} balance ({left} days available). Submit anyway?', 'm.nameReq': 'Name is required.', 'm.delConfirm': 'Delete this employee and all of their records?',
       't.saved': 'Saved', 't.requested': 'Time off request submitted', 't.approved': 'Request approved', 't.rejected': 'Request rejected', 't.withdrawn': 'Request cancelled', 't.deleted': 'Employee deleted', 't.added': 'Employee added'
     },
     ka: {
@@ -104,10 +105,11 @@
       'login.sent': 'შესვლის ბმული გაიგზავნა მისამართზე {email}. გახსენით ის ამავე მოწყობილობაზე.', 'login.again': 'სხვა ელფოსტის გამოყენება', 'login.confirm': 'შესვლის დასასრულებლად დაადასტურეთ ელფოსტა.', 'login.finish': 'შესვლა',
       'login.err': 'ბმული ვერ გაიგზავნა ({msg}).', 'login.badLink': 'ბმული არასწორია ან ვადაგასულია. მოითხოვეთ ახალი.', 'login.loading': 'იტვირთება…',
       'login.sentApp': 'შესვლის ბმული გაიგზავნა მისამართზე {email}. ნუ გახსნით: Mail-ში ხანგრძლივად დააჭირეთ ბმულს, აირჩიეთ „Copy Link“ და ჩასვით ქვემოთ.',
-      'login.paste': 'ტელეფონზე აპში შედიხართ? Mail-ში ხანგრძლივად დააჭირეთ ბმულს, აირჩიეთ „Copy Link“ და ჩასვით აქ.',
+      'login.paste': 'ტელეფონზე აპში შედიხართ? ფოსტის აპში ხანგრძლივად დააჭირეთ ბმულს, დააკოპირეთ და ჩასვით აქ.',
       'login.pasteLabel': 'შესვლის ბმული', 'login.pasteBtn': 'ამ ბმულით შესვლა',
       'login.pasteBad': 'ეს შესვლის ბმულს არ ჰგავს. დააკოპირეთ მთლიანი ბმული წერილიდან.',
       'ios.title': 'დააყენეთ {app} iPhone-ზე', 'ios.body': 'დააჭირეთ {share} Share-ს, შემდეგ „Add to Home Screen“-ს.', 'ios.close': 'დახურვა',
+      'and.title': 'დააყენეთ {app} აპი', 'and.body': 'მთავარ ეკრანზე გამოჩნდება და სრულ ეკრანზე გაიხსნება.', 'and.install': 'დაყენება', 'menu.install': 'აპის დაყენება',
       'noaccess.title': 'წვდომა ჯერ არ გაქვთ', 'noaccess.sub': '{email} არ არის {app}-ის თანამშრომლების სიაში. სთხოვეთ HR-ს დაგამატოთ.',
       'm.emailReq': 'სამსახურის ელფოსტა სავალდებულოა.', 'm.emailExists': 'ამ ელფოსტით თანამშრომელი უკვე არსებობს.', 'm.saveFail': 'ვერ შეინახა ({msg}). ცვლილება გაუქმდა.',
       'sb.search': 'თანამშრომლის ძებნა', 'sb.none': 'ვერ მოიძებნა',
@@ -123,7 +125,7 @@
       'cel.bday': '<b>{name}</b> · დაბადების დღე {when} ({date})', 'cel.anniv': '<b>{name}</b> · {org}-ში {n} {when} ({date})',
       'when.today': 'დღეს', 'when.tomorrow': 'ხვალ', 'when.in': '{n} დღეში',
       'ooo.back': 'ბრუნდება {n} დღეში', 'ooo.back1': 'ბრუნდება ხვალ',
-      'bal.available': 'ხელმისაწვდომია {n} დღე', 'bal.used': 'გამოყენებულია {n} დღე', 'bal.updated': 'განახლდა {date}', 'bal.pending': '{n} მოლოდინში', 'bal.prorated': 'პროპორციული', 'to.prorated': 'პროპორციულად, დაწყების თარიღიდან {date} (სრული წელი: {n} დღე)',
+      'bal.available': 'ხელმისაწვდომია {n} დღე', 'bal.nextYear': '{y} წელს: {n} დარჩა', 'bal.used': 'გამოყენებულია {n} დღე', 'bal.updated': 'განახლდა {date}', 'bal.pending': '{n} მოლოდინში', 'bal.prorated': 'პროპორციული', 'to.prorated': 'პროპორციულად, დაწყების თარიღიდან {date} (სრული წელი: {n} დღე)',
       'cal.search': 'ძებნა', 'cal.allTeams': 'ყველა გუნდი', 'cal.period': 'პერიოდი', 'cal.p2': 'მომდევნო 2 კვირა', 'cal.p4': 'მომდევნო 4 კვირა', 'cal.pm': 'თვე', 'cal.holiday': 'უქმე დღე', 'cal.pendingLegend': 'ელოდება დამტკიცებას', 'cal.nobody': 'საჩვენებელი თანამშრომელი არ არის.', 'cal.bday': 'დაბადების დღე', 'cal.anniv': 'სამსახურის წლისთავი',
       'h.ny': 'ახალი წელი', 'h.xmas': 'შობა', 'h.epiph': 'ნათლისღება', 'h.mother': 'დედის დღე', 'h.women': 'ქალთა საერთაშორისო დღე', 'h.unity': 'ეროვნული ერთიანობის დღე', 'h.victory': 'ფაშიზმზე გამარჯვების დღე', 'h.andrew': 'ანდრია პირველწოდებულის დღე', 'h.family': 'ოჯახის სიწმინდის დღე', 'h.indep': 'დამოუკიდებლობის დღე', 'h.mary': 'მარიამობა', 'h.svetitskhoveli': 'სვეტიცხოვლობა', 'h.george': 'გიორგობა', 'h.easter': 'აღდგომა',
       'prof.employee': 'სამსახურებრივი', 'prof.personal': 'პირადი', 'prof.timeoff': 'შვებულება',
@@ -140,7 +142,7 @@
       'to.ago': '{n} დღის წინ', 'to.agoToday': 'დღეს', 'to.none': 'მოთხოვნები არ არის', 'to.history': 'შვებულების ისტორია', 'to.awaiting': 'ელოდება თქვენს დამტკიცებას',
       'req.title': 'შვებულების ახალი მოთხოვნა', 'req.required': 'სავალდებულო ველი', 'req.policy': 'შვებულების ტიპი', 'req.selectPolicy': 'აირჩიეთ შვებულების ტიპი', 'req.single': 'ერთი დღე', 'req.multi': 'რამდენიმე დღე',
       'req.date': 'თარიღი', 'req.start': 'დაწყების თარიღი', 'req.end': 'დასრულების თარიღი', 'req.partDay': 'დღის ნაწილი', 'req.partOf': 'დღის რომელი ნაწილი', 'req.first': 'პირველი ნახევარი', 'req.second': 'მეორე ნახევარი', 'req.hours': '4 საათი', 'req.details': 'კომენტარი',
-      'req.submit': 'გაგზავნა', 'req.cancel': 'გაუქმება', 'req.daysAvail': 'ხელმისაწვდომია {n} დღე', 'req.uses': 'მოთხოვნა მოიცავს {n} სამუშაო დღეს.',
+      'req.submit': 'გაგზავნა', 'req.cancel': 'გაუქმება', 'req.daysAvail': 'ხელმისაწვდომია {n} დღე', 'req.daysAvailY': '{y} წელს ხელმისაწვდომია {n} დღე', 'req.uses': 'მოთხოვნა მოიცავს {n} სამუშაო დღეს.', 'req.split': 'თითოეული წლის დღეები იმავე წლის ბალანსს აკლდება ({parts}).',
       'co.directory': 'თანამშრომლები', 'co.org': 'ორგსტრუქტურა', 'co.title': 'კომპანიის თანამშრომლები', 'co.filters': 'ფილტრები', 'co.teams': 'გუნდები', 'co.allTeams': 'ყველა გუნდი', 'co.locations': 'ლოკაციები', 'co.allLocations': 'ყველა ლოკაცია',
       'co.working': 'სამუშაო სტატუსი', 'co.everyone': 'ყველა', 'co.workingNow': 'სამსახურშია', 'co.away': 'არ არის', 'co.count': '{n} თანამშრომელი', 'co.sortBy': 'დალაგება: {x}', 'co.firstAZ': 'სახელი (A-Z)', 'co.firstZA': 'სახელი (Z-A)', 'co.lastAZ': 'გვარი (A-Z)',
       'co.grid': 'ბარათები', 'co.list': 'სია', 'co.add': 'თანამშრომლის დამატება', 'co.none': 'ფილტრებს არავინ შეესაბამება.',
@@ -150,7 +152,7 @@
       'cos.colors': 'ფირმული ფერები', 'cos.primary': 'მთავარი ფერი', 'cos.accent': 'დამატებითი ფერი', 'cos.auto': 'ლოგოდან ამოცნობილი — საჭიროების შემთხვევაში შეცვალეთ.', 'cos.preview': 'გადახედვა', 'cos.logoReq': 'ატვირთეთ კომპანიის ლოგო.', 'cos.logoBad': 'სურათის წაკითხვა ვერ მოხერხდა.', 'cos.logoBig': 'ლოგოს ფაილი ძალიან დიდია. გამოიყენეთ უფრო პატარა სურათი.', 'cos.back': 'უკან', 'cos.saveCo': 'კომპანიის შენახვა', 'cos.noLogo': 'ლოგო არ არის',
       'b.request': 'შვებულების მოთხოვნა', 'b.approve': 'დამტკიცება', 'b.reject': 'უარყოფა', 'b.withdraw': 'მოთხოვნის გაუქმება', 'b.close': 'დახურვა', 'b.delete': 'თანამშრომლის წაშლა', 'b.today': 'დღეს',
       'm.policyReq': 'აირჩიეთ შვებულების ტიპი.', 'm.dateReq': 'აირჩიეთ თარიღ(ებ)ი.', 'm.endBeforeStart': 'დასრულების თარიღი დაწყებამდე ვერ იქნება.', 'm.noWorkdays': 'არჩეულ თარიღებში სამუშაო დღე არ არის.',
-      'm.exceeds': 'ეს აღემატება თქვენს ბალანსს (ხელმისაწვდომია {left} დღე). მაინც გავაგზავნოთ?', 'm.nameReq': 'სახელი სავალდებულოა.', 'm.delConfirm': 'წავშალოთ თანამშრომელი და მისი ყველა ჩანაწერი?',
+      'm.exceeds': 'ეს აღემატება თქვენს ბალანსს (ხელმისაწვდომია {left} დღე). მაინც გავაგზავნოთ?', 'm.exceedsY': 'ეს აღემატება {y} წლის ბალანსს (ხელმისაწვდომია {left} დღე). მაინც გავაგზავნოთ?', 'm.nameReq': 'სახელი სავალდებულოა.', 'm.delConfirm': 'წავშალოთ თანამშრომელი და მისი ყველა ჩანაწერი?',
       't.saved': 'შენახულია', 't.requested': 'მოთხოვნა გაიგზავნა', 't.approved': 'მოთხოვნა დამტკიცდა', 't.rejected': 'მოთხოვნა უარყოფილია', 't.withdrawn': 'მოთხოვნა გაუქმდა', 't.deleted': 'თანამშრომელი წაიშალა', 't.added': 'თანამშრომელი დაემატა'
     }
   };
@@ -170,6 +172,7 @@
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/>',
     plane: '<path d="M10.5 13.5 3 11l1.5-1.5 7 1 4-4.5c1-1 2.6-1.4 3.4-.6s.4 2.4-.6 3.4l-4.5 4 1 7L13.5 21l-2.5-7.5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>', down: '<path d="m6 9 6 6 6-6"/>', up: '<path d="m6 15 6-6 6 6"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -194,7 +197,7 @@
     userId: null, view: 'dashboard', profileId: null, profileTab: 'employee', companyTab: 'directory',
     filtersOpen: false, co: { team: '', loc: '', status: '' }, coSort: 'firstAZ', coView: 'grid',
     calStart: weekStart(new Date()), calPeriod: 28, calDept: '', calQ: '',
-    to: { policy: '', year: '', status: '' }, balAll: false, balQ: '', dd: null, side: false, req: null
+    to: { policy: '', year: '', status: '' }, balAll: false, balQ: '', balY: 0, dd: null, side: false, req: null
   };
   try { session.side = localStorage.getItem(SIDE_KEY) === '1'; } catch (e) { /* ignore */ }
 
@@ -310,17 +313,25 @@
   function canApprove(l) { if (l.empId === session.userId) return false; if (isAdmin()) return true; var e = emp(l.empId); return isManager() && !!e && e.managerId === session.userId; }
   function pendingForMe() { return state.leaves.filter(function (l) { return l.status === 'pending' && inScope(emp(l.empId)) && canApprove(l); }); }
   function canSeeLeavesOf(id) { var e = emp(id); return id === session.userId || isAdmin() || (isManager() && e && e.managerId === session.userId); }
-  function balance(empId, type) {
-    var y = String(new Date().getFullYear()), used = 0, pend = 0, upd = '';
+  /* Allowances are per calendar year and unused days do not carry over. A leave's days count against the year
+     they fall in: booking January in December uses next year's allowance, and a leave across New Year is split. */
+  function yearPart(l, y) {
+    var a = y + '-01-01', z = y + '-12-31';
+    if (l.to < a || l.from > z) return 0;
+    if (l.from >= a && l.to <= z) return l.days;
+    return workdays(l.from > a ? l.from : a, l.to < z ? l.to : z);
+  }
+  function curYear() { return new Date().getFullYear(); }
+  function balance(empId, type, year) {
+    var y = year || curYear(), used = 0, pend = 0, upd = '';
     state.leaves.forEach(function (l) {
-      if (l.empId === empId && l.type === type && l.from.slice(0, 4) === y) {
-        if (l.status === 'approved') used += l.days;
-        if (l.status === 'pending') pend += l.days;
-        if (l.status === 'approved' || l.status === 'pending') { var u = l.updated || l.created || l.from; if (u > upd) upd = u; }
-      }
+      if (l.empId !== empId || l.type !== type || (l.status !== 'approved' && l.status !== 'pending')) return;
+      var d = yearPart(l, y); if (!d) return;
+      if (l.status === 'approved') used += d; else pend += d;
+      var u = l.updated || l.created || l.from; if (u > upd) upd = u;
     });
-    var base = ltOf(type).allow, allow = allowanceFor(emp(empId), base, +y);
-    return { allow: allow, base: base, prorated: allow != null && allow !== base, used: used, pending: pend, left: allow == null ? null : allow - used - pend, updated: upd };
+    var base = ltOf(type).allow, allow = allowanceFor(emp(empId), base, y);
+    return { year: y, allow: allow, base: base, prorated: allow != null && allow !== base, used: used, pending: pend, left: allow == null ? null : allow - used - pend, updated: upd };
   }
   /* Yearly allowance prorated by start date: in the year someone joins they get the share of the year
      still ahead (the start month counts if they start on or before the 15th), rounded to the nearest half day.
@@ -366,7 +377,7 @@
     h += '<div class="dd-menu"><a data-act="new-leave">' + icon('calendar') + t('tb.newTimeOff') + '</a></div></div>';
     h += '<div class="dd' + (session.dd === 'user' ? ' open' : '') + '"><button class="tb-btn" data-dd="user">' + avatar(u, 'xs') + '<span>' + esc(u.name) + '</span>' + icon('down') + '</button>';
     h += '<div class="dd-menu right"><div class="dd-label"><b class="dd-name">' + esc(u.name) + '</b>' + esc(u.email) + ' · ' + t('role.' + u.role) + '</div>' +
-      '<div class="dd-lang"><span>' + icon('globe') + (lang === 'ka' ? 'ენა' : 'Language') + '</span><div class="tb-lang"><button data-lang="ka" class="' + (lang === 'ka' ? 'on' : '') + '">ქარ</button><button data-lang="en" class="' + (lang === 'en' ? 'on' : '') + '">ENG</button></div></div><a data-go="profile">' + icon('user') + t('nav.profile') + '</a><div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
+      '<div class="dd-lang"><span>' + icon('globe') + (lang === 'ka' ? 'ენა' : 'Language') + '</span><div class="tb-lang"><button data-lang="ka" class="' + (lang === 'ka' ? 'on' : '') + '">ქარ</button><button data-lang="en" class="' + (lang === 'en' ? 'on' : '') + '">ENG</button></div></div>' + (installEvt ? '<a data-act="app-install">' + icon('download') + t('menu.install') + '</a>' : '') + '<a data-go="profile">' + icon('user') + t('nav.profile') + '</a><div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
     if (u.role === 'admin') {
       var cur = session.company, n = function (id) { return allActive().filter(function (e) { return !id || e.companyId === id; }).length; };
       h += '<div class="dd' + (session.dd === 'co' ? ' open' : '') + '"><button class="tb-btn tb-co-btn" data-dd="co">' + icon('building') + '<span>' + esc(cur ? companyName(cur) : t('cos.all')) + '</span>' + icon('down') + '</button>';
@@ -456,6 +467,8 @@
       if (b.updated) meta.push(t('bal.updated', { date: fmtNum(b.updated) }));
       meta.push(t('bal.used', { n: b.used }));
       if (b.pending) meta.push('<span class="pend">' + t('bal.pending', { n: b.pending }) + '</span>');
+      var nb = balance(empId, tp.id, curYear() + 1);
+      if (nb.allow != null && (nb.used || nb.pending)) meta.push('<span class="next">' + t('bal.nextYear', { y: nb.year, n: nb.left }) + '</span>');
       return '<div class="bi"><div class="n" style="color:' + tp.c + '">' + big + '</div><div class="nm">' + t('lt.' + tp.id) + '</div><div class="meta">' + meta.join(' · ') + '</div></div>';
     }).join('');
   }
@@ -654,14 +667,15 @@
     return h + '</form>';
   }
   function profTimeoff(e) {
-    var self = e.id === session.userId, y = new Date().getFullYear();
+    var self = e.id === session.userId, y = session.balY === curYear() + 1 ? session.balY : curYear();
     var h = '<div class="to-head"><h1>' + t('to.summary') + '</h1>' + (self ? '<button class="btn" data-act="new-leave">' + icon('plus') + t('b.request') + '</button>' : '') + '</div>';
-    h += '<h2 class="h2">' + t('to.balances') + '</h2><div class="muted sub">' + t('to.balancesSub') + '</div>';
+    h += '<div class="bal-head"><div><h2 class="h2">' + t('to.balances') + '</h2><div class="muted sub">' + t('to.balancesSub') + '</div></div><div class="seg bal-y">' +
+      [curYear(), curYear() + 1].map(function (x) { return '<button type="button" data-act="bal-year" data-y="' + x + '" class="' + (x === y ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div></div>';
     h += '<div class="uline-search" style="max-width:280px;margin:18px 0">' + icon('search') + '<input type="search" id="bal-q" placeholder="' + esc(t('to.searchPolicy')) + '" value="' + esc(session.balQ) + '"></div>';
     var list = LT.filter(function (x) { return !session.balQ || t('lt.' + x.id).toLowerCase().indexOf(session.balQ.toLowerCase()) >= 0; });
     var shown = session.balAll || session.balQ ? list : list.slice(0, 4);
     h += '<div class="bcards">' + shown.map(function (tp) {
-      var b = balance(e.id, tp.id), body;
+      var b = balance(e.id, tp.id, y), body;
       if (b.allow != null) body = '<div class="bc-l">' + t('to.available') + '</div><div class="bc-v">' + t('to.of', { n: b.left, m: b.allow }) + '</div><div class="pbar"><i style="width:' + (b.allow ? Math.max(0, Math.min(100, b.left / b.allow * 100)) : 0) + '%"></i></div>' +
         (b.prorated ? '<div class="bc-pro">' + t('to.prorated', { date: fmtNum(e.startDate), n: b.base }) + '</div>' : '');
       else body = '<div class="bc-l">' + t('to.usedL') + '</div><div class="bc-v">' + t('to.days', { n: b.used }) + '</div>';
@@ -770,11 +784,26 @@
 
   /* ================= request time off modal (Sage form) ================= */
   function newReq() { var d = todayIso(); session.req = { type: '', mode: 'single', date: d, start: d, end: d, part: false, half: 'first', note: '' }; }
+  /* the requested dates split by calendar year: [{ y, days }] */
+  function reqYears(r) {
+    var from = r.mode === 'single' ? r.date : r.start, to = r.mode === 'single' ? r.date : r.end;
+    if (!from || !to || to < from) return [{ y: curYear(), days: 0 }];
+    if (r.mode === 'single') return [{ y: +from.slice(0, 4), days: r.part ? 0.5 : 1 }];
+    var out = [];
+    for (var y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) out.push({ y: y, days: yearPart({ from: from, to: to, days: workdays(from, to) }, y) });
+    return out;
+  }
+  function availText(type, ys) {
+    return ys.map(function (p) {
+      var b = balance(session.userId, type, p.y);
+      return b.allow == null ? '' : p.y === curYear() && ys.length === 1 ? t('req.daysAvail', { n: b.left }) : t('req.daysAvailY', { y: p.y, n: b.left });
+    }).filter(Boolean).join(' · ');
+  }
   function reqForm() {
-    var r = session.req, b = r.type ? balance(session.userId, r.type) : null;
+    var r = session.req, b = r.type ? availText(r.type, reqYears(r)) : '';
     var h = '<div class="m-head"><h2>' + t('req.title') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-req" class="mform">';
     h += '<div class="req-note"><span class="star">*</span> ' + t('req.required') + '</div>';
-    h += fld(t('req.policy') + ' <span class="star">*</span>', '<select name="type" id="req-type">' + opt('', t('req.selectPolicy'), r.type) + LT.map(function (x) { return opt(x.id, t('lt.' + x.id), r.type); }).join('') + '</select>', b && b.allow != null ? t('req.daysAvail', { n: b.left }) : '');
+    h += fld(t('req.policy') + ' <span class="star">*</span>', '<select name="type" id="req-type">' + opt('', t('req.selectPolicy'), r.type) + LT.map(function (x) { return opt(x.id, t('lt.' + x.id), r.type); }).join('') + '</select>', b);
     h += '<div class="m-sep"></div><div class="segbig"><button type="button" data-mode="single" class="' + (r.mode === 'single' ? 'on' : '') + '">' + t('req.single') + '</button><button type="button" data-mode="multi" class="' + (r.mode === 'multi' ? 'on' : '') + '">' + t('req.multi') + '</button></div>';
     if (r.mode === 'single') {
       h += fld(t('req.date') + ' <span class="star">*</span>', '<input type="date" name="date" class="w-date" value="' + esc(r.date) + '">');
@@ -782,7 +811,10 @@
       if (r.part) h += '<div class="part"><div class="part-l">' + t('req.partOf') + '</div>' + ['first', 'second'].map(function (x) { return '<label class="rb"><input type="radio" name="half" value="' + x + '"' + (r.half === x ? ' checked' : '') + '><span><b>' + t('req.' + x) + '</b><small>' + t('req.hours') + '</small></span></label>'; }).join('') + '</div>';
     } else {
       h += '<div class="two narrow">' + fld(t('req.start') + ' <span class="star">*</span>', '<input type="date" name="start" class="w-date" value="' + esc(r.start) + '">') + fld(t('req.end') + ' <span class="star">*</span>', '<input type="date" name="end" class="w-date" value="' + esc(r.end) + '">') + '</div>';
-      if (r.start && r.end && r.end >= r.start) h += '<div class="fld-sub">' + t('req.uses', { n: workdays(r.start, r.end) }) + '</div>';
+      if (r.start && r.end && r.end >= r.start) {
+        var ys = reqYears(r);
+        h += '<div class="fld-sub">' + t('req.uses', { n: workdays(r.start, r.end) }) + (ys.length > 1 ? ' ' + t('req.split', { parts: ys.map(function (p) { return p.y + ': ' + p.days; }).join(', ') }) : '') + '</div>';
+      }
     }
     h += fld(t('req.details'), '<textarea name="note" rows="2">' + esc(r.note) + '</textarea>');
     return h + '<div class="m-sep"></div><div class="m-foot"><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('req.submit') + '</button></div></form>';
@@ -809,8 +841,8 @@
       from = r.start; to = r.end; days = workdays(from, to);
       if (!days) { alert(t('m.noWorkdays')); return; }
     }
-    var b = balance(session.userId, r.type);
-    if (b.left != null && days > b.left && !confirm(t('m.exceeds', { left: b.left }))) return;
+    var over = reqYears(r).filter(function (p) { var b = balance(session.userId, r.type, p.y); return b.left != null && p.days > b.left; })[0];
+    if (over) { var ob = balance(session.userId, r.type, over.y); if (!confirm(over.y === curYear() ? t('m.exceeds', { left: ob.left }) : t('m.exceedsY', { y: over.y, left: ob.left }))) return; }
     var now = todayIso();
     state.leaves.push({ id: newLeaveId(), empId: session.userId, companyId: me().companyId, type: r.type, from: from, to: to, part: part, days: days, note: r.note, status: 'pending', created: now, updated: now });
     save(); closeModal(); render(); toast(t('t.requested'));
@@ -987,6 +1019,7 @@
       case 'expand-search': session.side = false; try { localStorage.setItem(SIDE_KEY, '0'); } catch (e) { /* ignore */ } renderSide(); var s = $('emp-search'); if (s) s.focus(); break;
       case 'toggle-filters': session.filtersOpen = !session.filtersOpen; render(); break;
       case 'bal-more': session.balAll = !session.balAll; render(); break;
+      case 'bal-year': session.balY = +x.getAttribute('data-y'); render(); break;
       case 'pol-details': session.to.policy = id; render(); var rq = $('to-requests'); if (rq) rq.scrollIntoView({ behavior: 'smooth' }); break;
       case 'add-emp': openModal(addEmpForm()); break;
       case 'del-emp':
@@ -1091,27 +1124,48 @@
   function standalone() { return window.navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
   function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function touchDevice() { return standalone() || isIOS() || navigator.maxTouchPoints > 0; }
+  // Android Chrome (and other Chromium browsers) announce that the app can be installed; keep the event to install on a tap
+  var installEvt = null;
+  window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); installEvt = ev; installHint(); if (started) renderTopbar(); });
+  window.addEventListener('appinstalled', function () { installEvt = null; var h = $('ios-hint'); if (h) h.remove(); if (started) renderTopbar(); });
+  function installApp() {
+    if (!installEvt) return;
+    var ev = installEvt; installEvt = null;      // the browser allows prompt() only once per event
+    var h = $('ios-hint'); if (h) h.remove();
+    ev.prompt();
+    if (started) renderTopbar();
+  }
   function installHint() {
     var old = $('ios-hint'), icon180 = document.querySelector('link[rel="apple-touch-icon"]');
-    if (old && old.getAttribute('data-lang') === lang) return;
+    var android = !!installEvt && navigator.maxTouchPoints > 0 && !isIOS(), key = lang + (android ? '-a' : '-i');
+    if (old && old.getAttribute('data-lang') === key) return;
     if (old) old.remove();
-    // only where the page is installable (has a manifest + icon), on iPhone/iPad Safari, not yet installed, not dismissed
-    if (!icon180 || !document.querySelector('link[rel="manifest"]') || !isIOS() || standalone()) return;
+    // only where the page is installable (manifest + icon), not yet installed, not dismissed: iPhone/iPad Safari, or a phone whose browser offers to install
+    if (!icon180 || !document.querySelector('link[rel="manifest"]') || standalone() || !(android || isIOS())) return;
     try { if (localStorage.getItem(IOS_HINT_KEY)) return; } catch (e) { /* ignore */ }
+    if (android) {
+      var a = document.createElement('div'); a.id = 'ios-hint'; a.className = 'ios-hint and-hint'; a.setAttribute('data-lang', key); a.setAttribute('role', 'note');
+      a.innerHTML = '<img src="' + esc(icon180.href) + '" alt=""><div class="grow"><b>' + t('and.title') + '</b><span>' + t('and.body') + '</span></div>' +
+        '<button type="button" class="btn sm" data-act="app-install">' + t('and.install') + '</button>' +
+        '<button type="button" class="x" data-act="ios-hint-close" aria-label="' + esc(t('ios.close')) + '">×</button>';
+      document.body.appendChild(a);
+      return;
+    }
     var share = '<svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/></svg>';
-    var d = document.createElement('div'); d.id = 'ios-hint'; d.className = 'ios-hint'; d.setAttribute('data-lang', lang); d.setAttribute('role', 'note');
+    var d = document.createElement('div'); d.id = 'ios-hint'; d.className = 'ios-hint'; d.setAttribute('data-lang', key); d.setAttribute('role', 'note');
     d.innerHTML = '<img src="' + esc(icon180.href) + '" alt=""><div><b>' + t('ios.title') + '</b><span>' + t('ios.body', { share: share }) + '</span></div>' +
       '<button type="button" data-act="ios-hint-close" aria-label="' + esc(t('ios.close')) + '">×</button>';
     document.body.appendChild(d);
   }
   document.addEventListener('click', function (ev) {
+    if (ev.target.closest('[data-act="app-install"]')) { ev.stopPropagation(); session.dd = null; installApp(); return; }
     if (!ev.target.closest('[data-act="ios-hint-close"]')) return;
     try { localStorage.setItem(IOS_HINT_KEY, '1'); } catch (e) { /* ignore */ }
     var h = $('ios-hint'); if (h) h.remove();
   }, true);
   function pasteForm(v) {
     if (!touchDevice()) return '';
-    return '<form id="f-paste" class="auth-paste">' + (standalone() ? '' : '<p class="auth-sub">' + t('login.paste') + '</p>') + (v.msgKey ? '<div class="auth-err">' + esc(t(v.msgKey)) + '</div>' : '') +
+    return '<form id="f-paste" class="auth-paste">' + (standalone() && isIOS() ? '' : '<p class="auth-sub">' + t('login.paste') + '</p>') + (v.msgKey ? '<div class="auth-err">' + esc(t(v.msgKey)) + '</div>' : '') +
       '<label for="paste-link">' + t('login.pasteLabel') + '</label><input id="paste-link" name="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…" required>' +
       '<button class="btn outline" type="submit">' + t('login.pasteBtn') + '</button></form>';
   }
@@ -1139,7 +1193,7 @@
   function drawAuth() {
     var v = authView;
     if (v.kind === 'loading') return showScreen('<div class="auth-loading"><span class="spin"></span>' + t('login.loading') + '</div>');
-    if (v.kind === 'sent') return showScreen('<h1>' + t('login.title') + '</h1><div class="auth-ok">' + icon('check') + '<span>' + t(standalone() ? 'login.sentApp' : 'login.sent', { email: '<b>' + esc(v.email) + '</b>' }) + '</span></div>' + pasteForm(v) + '<a class="auth-link" data-act="auth-again">' + t('login.again') + '</a>');
+    if (v.kind === 'sent') return showScreen('<h1>' + t('login.title') + '</h1><div class="auth-ok">' + icon('check') + '<span>' + t(standalone() && isIOS() ? 'login.sentApp' : 'login.sent', { email: '<b>' + esc(v.email) + '</b>' }) + '</span></div>' + pasteForm(v) + '<a class="auth-link" data-act="auth-again">' + t('login.again') + '</a>');
     if (v.kind === 'noaccess') return showScreen('<h1>' + t('noaccess.title') + '</h1><p class="auth-sub">' + t('noaccess.sub', { email: '<b>' + esc(v.email) + '</b>' }) + '</p><button class="btn" data-act="signout">' + t('tb.signout') + '</button>');
     var confirm = v.kind === 'confirm';
     showScreen('<h1>' + t('login.title') + '</h1><p class="auth-sub">' + t(confirm ? 'login.confirm' : 'login.sub') + '</p>' + (v.msg ? '<div class="auth-err">' + esc(v.msg) + '</div>' : '') +
