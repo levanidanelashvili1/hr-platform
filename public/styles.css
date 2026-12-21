@@ -1041,3 +1041,69 @@ html[lang="ka"] *{text-transform:none!important}
   .bar-row{grid-template-columns:minmax(0,1fr) 34px}
   .tabs.pill-tabs a{padding:7px 12px;font-size:13px}
 }
+/* settings: Sage-style side menu of groups and pages */
+.set-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
+.set-nav{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;position:sticky;top:70px}
+.sn-g + .sn-g{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-2)}
+.sn-gt{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:6px 10px 4px}
+.set-nav a{display:block;padding:8px 10px;border-radius:8px;color:var(--ink);font-size:13.5px;text-decoration:none;cursor:pointer;line-height:1.3}
+.set-nav a:hover{background:var(--line-2)}
+.set-nav a.on{background:var(--navy);color:#fff;font-weight:600}
+.set-pick{display:none}
+.set-title{font-size:20px;margin:0 0 6px}
+.set-body > .muted.sub{margin-bottom:12px}
+.set-sec h3{font-size:15px;margin:0 0 4px;color:var(--ink)}
+.set-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.set-save{grid-column:1 / -1;display:flex;justify-content:flex-end;margin-top:10px}
+.rb-line{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px;flex-wrap:wrap}
+.num-in{width:84px;height:36px}
+.set-table td{vertical-align:middle}
+.set-table select{min-width:180px;height:36px}
+.hg-list{max-height:50vh;overflow:auto}
+@media (max-width:900px), (max-height:500px) and (hover:none){
+  .set-layout{grid-template-columns:1fr;gap:0}
+  .set-nav{display:none}
+  .set-pick{display:block;width:100%;height:46px;margin:0 0 14px;border-radius:12px;font-weight:600}
+  .set-grid2{grid-template-columns:1fr}
+}
+.set-inline-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.set-inline-row .cb{margin:0}
+.pat-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.pat-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--text)}
+.pat-grid .num-in{width:100%}
+.set-table.mass input,.set-table.mass select{min-width:150px;height:36px}
+@media (max-width:900px), (max-height:500px) and (hover:none){ .pat-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.role-mem{margin-top:2px}
+.role-note{font-size:12px;max-width:180px;text-align:right}
+.perm-table td:first-child{white-space:normal;min-width:260px}
+.perm-table td.pm-y{color:#16A34A;font-weight:700;text-align:center}
+.perm-table td.pm-n{color:var(--muted);text-align:center}
+.perm-table th{text-align:center}
+.perm-table th:first-child{text-align:left}
+/* announcements */
+.post{padding:12px 0;border-bottom:1px solid var(--line-2);cursor:pointer}
+.post:last-child{border-bottom:0}
+.post b{display:block;color:var(--ink);margin:2px 0}
+.post-body{font-size:13.5px;color:var(--text);line-height:1.45}
+.post-meta{font-size:12px;margin-top:4px}
+.post-topic{display:inline-block;font-size:11.5px;font-weight:700;color:var(--navy);background:var(--green-50);border-radius:999px;padding:2px 9px}
+.post-full{margin:12px 0;line-height:1.6;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+.wcard-act-btn{margin-left:auto}
+/* onboarding / offboarding tasks */
+.tk{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.tk:last-child{border-bottom:0}
+.tk .grow{min-width:0}
+.tk b{color:var(--ink);font-weight:600}
+.tk.done b{text-decoration:line-through;color:var(--muted)}
+.tk .muted{font-size:12.5px}
+.tk .late{color:var(--bad);font-weight:600}
+.tk-ck input{width:18px;height:18px;margin-top:2px;accent-color:var(--green)}
+.tk-list{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+.tk-assign{display:flex;flex-direction:column;gap:10px}
+.tk-assign select,.tk-assign input:not([type=checkbox]){height:36px}
+.f-adhoc input[name=title]{flex:1 1 220px;min-width:0}
+/* wide settings tables scroll inside their card instead of widening the page */
+.set-body{min-width:0}
+@media (max-width:900px), (max-height:500px) and (hover:none){ .set-layout{grid-template-columns:minmax(0,1fr)} }
+.set-table td .muted{display:block;font-size:12px;margin-top:1px}
+.set-table td:first-child{display:table-cell}

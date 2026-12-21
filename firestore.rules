@@ -5,6 +5,8 @@ rules_version = '2';
 //  employees/{email}  directory card (company, name, title, team, manager, role, work contacts, birthday MM-DD)
 //  personal/{email}   private details (address, IDs, phones, full date of birth) — the person, admins and their company's HR
 //  leaves/{id}        time-off requests — visible to staff of the same company (like the Sage calendar)
+//  posts/{id}         announcements — for everyone ('' company) or one company; admins and that company's HR post
+//  tasks/{id}         onboarding / offboarding tasks — the person, their manager, their company's HR and admins
 //  config/org         organisation settings: leave types, blackout dates, extra days off, working weekend days, sign-out — admins edit
 // Roles: employee, manager (approves direct reports), hr (administers the companies listed in hrOf), admin (all companies).
 // Admins work across all companies; HR across the companies in their hrOf; everyone else sees only their own company.
@@ -63,7 +65,13 @@ service cloud.firestore {
         && (d.get('allow', null) == null || d.allow is map)
         && (d.get('teamLead', null) == null || d.teamLead is bool)
         && (d.get('leftDate', null) == null || d.leftDate is string)
-        && (d.get('leftReason', null) == null || d.leftReason is string);
+        && (d.get('leftReason', null) == null || d.leftReason is string)
+        && (d.get('holGroup', null) == null || d.holGroup is string)
+        && (d.get('jobCat', null) == null || d.jobCat is string)
+        && (d.get('custom', null) == null || d.custom is map)
+        && (d.get('lang', null) == null || d.lang in ['ka', 'en'])
+        && (d.get('pattern', null) == null || d.pattern is string)
+        && (d.get('empNo', null) == null || d.empNo is string);
     }
     // profile photo: none, or a small JPEG/PNG/WebP image stored inline (the app shrinks it to ~15 KB)
     function validPhoto() {
@@ -139,10 +147,46 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isHrOf(resource.data.companyId) && resource.data.empId != myEmail());
     }
 
+    function validPost() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'body', 'topic', 'companyId', 'author', 'created'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.get('body', '') is string && d.get('body', '').size() <= 5000 && d.companyId is string;
+    }
+    function hrMayPost() {
+      return get(/databases/$(database)/documents/config/org).data.get('announce', {}).get('hrPost', true) != false;
+    }
+    match /posts/{id} {
+      allow read: if isAdmin() || (isEmployee() && (resource.data.companyId == '' || resource.data.companyId == myCompany())) || isHrOf(resource.data.companyId);
+      allow create: if validPost() && request.resource.data.author == myEmail()
+        && (isAdmin() || (request.resource.data.companyId != '' && isHrOf(request.resource.data.companyId) && hrMayPost()));
+      allow update: if validPost() && (isAdmin()
+        || (isHrOf(resource.data.companyId) && isHrOf(request.resource.data.companyId) && request.resource.data.companyId != '' && hrMayPost()));
+      allow delete: if isAdmin() || isHrOf(resource.data.companyId) || (isEmployee() && resource.data.author == myEmail());
+    }
+
+    function validTask() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['empId', 'companyId', 'kind', 'title', 'cat', 'who', 'due', 'done', 'doneBy', 'doneAt', 'created'])
+        && d.kind in ['on', 'off'] && d.who in ['hr', 'manager', 'employee'] && d.title is string && d.title.size() > 0 && d.title.size() <= 200;
+    }
+    match /tasks/{id} {
+      allow read: if isAdmin() || isHrOf(resource.data.companyId) || (isEmployee() && resource.data.empId == myEmail()) || isManagerOf(resource.data.empId);
+      allow create: if validTask() && (isAdmin() || isHrOf(request.resource.data.companyId));
+      allow delete: if isAdmin() || isHrOf(resource.data.companyId);
+      // HR/admins edit anything; the person responsible may only tick the task done (as themselves)
+      allow update: if validTask() && (isAdmin()
+        || (isHrOf(resource.data.companyId) && isHrOf(request.resource.data.companyId))
+        || (onlyChanges(['done', 'doneBy', 'doneAt']) && request.resource.data.get('doneBy', null) in [null, myEmail()]
+            && ((resource.data.who == 'employee' && isEmployee() && resource.data.empId == myEmail())
+                || (resource.data.who == 'manager' && isManagerOf(resource.data.empId)))));
+    }
+
     match /config/{id} {
       allow read: if isEmployee() || isSuper();
       allow create, update: if isAdmin() && id == 'org'
-        && request.resource.data.keys().hasOnly(['policies', 'blackout', 'extraHol', 'workdays', 'idleMin'])
+        && request.resource.data.keys().hasOnly(['policies', 'blackout', 'extraHol', 'workdays', 'idleMin', 'general', 'cal', 'holGroups',
+             'teams', 'positions', 'jobCats', 'locations', 'customFields', 'diversity', 'reasons', 'statuses', 'patterns', 'languages', 'perms', 'topics', 'onboard', 'offboard', 'empNo', 'docCats', 'announce'])
         && request.resource.data.get('policies', []) is list && request.resource.data.get('policies', []).size() <= 60
         && request.resource.data.get('blackout', []) is list && request.resource.data.get('blackout', []).size() <= 200
         && request.resource.data.get('extraHol', []) is list && request.resource.data.get('extraHol', []).size() <= 200
