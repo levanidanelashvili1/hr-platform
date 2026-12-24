@@ -7,6 +7,9 @@ rules_version = '2';
 //  leaves/{id}        time-off requests — visible to staff of the same company (like the Sage calendar)
 //  posts/{id}         announcements — for everyone ('' company) or one company; admins and that company's HR post
 //  tasks/{id}         onboarding / offboarding tasks — the person, their manager, their company's HR and admins
+//  records/{id}       profile records: emergency contacts, assets, training, notes, compensation (restricted = belongs to an admin/HR)
+//  delegations/{email} someone covering a manager's approvals while the manager is away
+//  logins/{id}        sign-in log (admins read)
 //  config/org         organisation settings: leave types, blackout dates, extra days off, working weekend days, sign-out — admins edit
 // Roles: employee, manager (approves direct reports), hr (administers the companies listed in hrOf), admin (all companies).
 // Admins work across all companies; HR across the companies in their hrOf; everyone else sees only their own company.
@@ -71,13 +74,53 @@ service cloud.firestore {
         && (d.get('custom', null) == null || d.custom is map)
         && (d.get('lang', null) == null || d.lang in ['ka', 'en'])
         && (d.get('pattern', null) == null || d.pattern is string)
-        && (d.get('empNo', null) == null || d.empNo is string);
+        && (d.get('empNo', null) == null || d.empNo is string)
+        && (d.get('hideBday', null) == null || d.hideBday is bool)
+        && (d.get('apprFlags', null) == null || d.apprFlags is map)
+        && (d.get('patternHist', null) == null || (d.patternHist is list && d.patternHist.size() <= 50))
+        && (d.get('share', null) == null || d.share is map)
+        && (d.get('caps', null) == null || d.caps is list)
+        && (d.get('roles', null) == null || d.roles is list);
     }
     // profile photo: none, or a small JPEG/PNG/WebP image stored inline (the app shrinks it to ~15 KB)
     function validPhoto() {
       return request.resource.data.get('photo', null) == null
         || (request.resource.data.photo is string && request.resource.data.photo.size() < 150000
             && request.resource.data.photo.matches('data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+'));
+    }
+    function cfgPath() { return /databases/$(database)/documents/config/org; }
+    function cfg(k, d) { return exists(cfgPath()) ? get(cfgPath()).data.get(k, d) : d; }
+    function empPerm(k, d) { return cfg('perms', {}).get('emp', {}).get(k, d); }
+    // custom-role permissions, stored on the person's record by admins; they apply within the person's own company
+    function myCaps() { return get(empPath(myEmail())).data.get('caps', []); }
+    function capAny(c) { return isEmployee() && myCaps() is list && c in myCaps(); }
+    function hasCap(c, cid) { return capAny(c) && cid == myCompany(); }
+    function changed(k) { return request.resource.data.diff(resource.data).affectedKeys().hasAny([k]); }
+    function apprFlag(email, k) { return get(empPath(email)).data.get('apprFlags', {}).get(k, true) != false; }
+    // who may approve/reject a pending request: the policy's own approvers, the "approve all" role in the company, or (unless
+    // the policy names its approvers instead) the manager, an individual approver, the team manager, or whoever covers for the manager
+    function canDecide(l) {
+      let meD = get(empPath(myEmail())).data;
+      let eD = get(empPath(l.empId)).data;
+      let c = exists(cfgPath()) ? get(cfgPath()).data : {};
+      let flags = eD.get('apprFlags', {});
+      let caps = meD.get('caps', []);
+      let mgr = eD.get('managerId', null);
+      return l.empId != myEmail() && meD.status == 'active' && (
+        myEmail() in c.get('polApprovers', {}).get(l.type, [])
+        || (caps is list && 'approve' in caps && l.companyId == meD.companyId)
+        || (!(l.type in c.get('polOverride', [])) && (
+             (mgr == myEmail() && flags.get('manager', true) != false)
+             || (eD.get('approvers', null) is list && myEmail() in eD.approvers)
+             || (meD.get('teamLead', false) == true && flags.get('team', true) != false && eD.companyId == meD.companyId
+                 && eD.get('dept', '') != '' && eD.get('dept', '') == meD.get('dept', ''))
+             || (mgr is string && mgr != '' && coversFor(mgr)))));
+    }
+    function coversFor(m) {
+      let dp = /databases/$(database)/documents/delegations/$(m);
+      return exists(dp) && get(dp).data.who == myEmail()
+        && request.time.toMillis() >= get(dp).data.fromMs && request.time.toMillis() <= get(dp).data.untilMs
+        && get(/databases/$(database)/documents/leaves/$(get(dp).data.leaveId)).data.status == 'approved';
     }
     function onlyChanges(keys) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
@@ -109,19 +152,28 @@ service cloud.firestore {
         || (signedIn() && email == myEmail())
         || (isEmployee() && resource.data.companyId == myCompany())
         || isHrOf(resource.data.companyId);
-      allow create: if validPhoto() && validExtras() && (isAdmin() || hrManages(email, request.resource.data));
+      allow create: if validPhoto() && validExtras() && (isAdmin()
+        || (hrManages(email, request.resource.data) && request.resource.data.get('caps', null) == null && request.resource.data.get('roles', null) == null));
       allow delete: if isAdmin() || hrManages(email, resource.data);
       // Admins edit everything; HR edits staff of their companies (and may move them only between those companies);
-      // people may edit only their own work phone, location and profile photo.
+      // HR never hands out custom-role permissions. People may edit only their own work phone and location, and,
+      // where the settings allow it, their photo, date of birth, employment status and whether their birthday shows.
       allow update: if validPhoto() && validExtras()
         && (isAdmin()
-            || (hrManages(email, resource.data) && hrManages(email, request.resource.data))
-            || (isEmployee() && email == myEmail() && onlyChanges(['workPhone', 'location', 'photo'])));
+            || (hrManages(email, resource.data) && hrManages(email, request.resource.data) && !changed('caps') && !changed('roles'))
+            || (isEmployee() && email == myEmail() && onlyChanges(['workPhone', 'location', 'photo', 'hideBday', 'birthday', 'empType'])
+                && (!changed('photo') || empPerm('selfPhoto', true) != false)
+                && (!changed('birthday') || empPerm('selfDob', false) == true)
+                && (!changed('empType') || empPerm('selfStatus', false) == true)
+                && (!changed('hideBday') || empPerm('selfBdayHide', false) == true)));
     }
 
     match /personal/{email} {
       // HR rights follow the person's employee record (as it is after this write, so a new hire can be added with details)
-      allow read, delete: if isAdmin() || (isEmployee() && email == myEmail())
+      allow read: if isAdmin() || (isEmployee() && email == myEmail())
+        || (exists(empPath(email)) && hrManages(email, get(empPath(email)).data))
+        || (exists(empPath(email)) && email != myEmail() && hasCap('personal', get(empPath(email)).data.companyId) && isStaff(get(empPath(email)).data));
+      allow delete: if isAdmin() || (isEmployee() && email == myEmail())
         || (exists(empPath(email)) && hrManages(email, get(empPath(email)).data));
       allow create, update: if isAdmin() || (isEmployee() && email == myEmail())
         || (existsAfter(empPath(email)) && hrManages(email, getAfter(empPath(email)).data));
@@ -129,21 +181,24 @@ service cloud.firestore {
 
     match /leaves/{id} {
       allow read: if isAdmin() || (isEmployee() && resource.data.companyId == myCompany()) || isHrOf(resource.data.companyId);
-      // Anyone can request time off for themselves, in their own company; it always starts as pending.
+      // Anyone can request time off for themselves, in their own company: pending, or approved for auto-approved policies.
+      // HR may book time off for staff of their companies (already approved).
       allow create: if isAdmin()
-        || (isEmployee() && request.resource.data.empId == myEmail() && request.resource.data.status == 'pending'
-            && request.resource.data.companyId == myCompany());
+        || (isEmployee() && request.resource.data.empId == myEmail() && request.resource.data.companyId == myCompany()
+            && (request.resource.data.status == 'pending'
+                || (request.resource.data.status == 'approved' && request.resource.data.type in cfg('autoApprove', []))))
+        || (isHrOf(request.resource.data.companyId) && request.resource.data.empId != myEmail()
+            && exists(empPath(request.resource.data.empId)) && get(empPath(request.resource.data.empId)).data.companyId == request.resource.data.companyId);
       allow update: if decidedByMe() && (isAdmin()
+        // HR handles requests in their companies (not their own), e.g. approve/reject, or follow a person moved between them
+        || (isHrOf(resource.data.companyId) && isHrOf(request.resource.data.companyId)
+            && resource.data.empId != myEmail() && request.resource.data.empId == resource.data.empId)
         // the requester can cancel their own request
         || (isEmployee() && resource.data.empId == myEmail() && request.resource.data.status == 'cancelled'
             && onlyChanges(['status', 'updated']))
-        // a manager, an individual approver or the team manager can approve/reject pending requests of that person
-        || ((isManagerOf(resource.data.empId) || isApproverOf(resource.data.empId) || isTeamLeadOf(resource.data.empId)) && resource.data.status == 'pending'
-            && request.resource.data.status in ['approved', 'rejected']
-            && onlyChanges(['status', 'updated', 'decidedBy']))
-        // HR handles requests in their companies (not their own), e.g. approve/reject, or follow a person moved between them
-        || (isHrOf(resource.data.companyId) && isHrOf(request.resource.data.companyId)
-            && resource.data.empId != myEmail() && request.resource.data.empId == resource.data.empId));
+        // a pending request of someone else: see canDecide
+        || (signedIn() && resource.data.status == 'pending' && request.resource.data.status in ['approved', 'rejected']
+            && onlyChanges(['status', 'updated', 'decidedBy']) && canDecide(resource.data)));
       allow delete: if isAdmin() || (isHrOf(resource.data.companyId) && resource.data.empId != myEmail());
     }
 
@@ -159,34 +214,90 @@ service cloud.firestore {
     match /posts/{id} {
       allow read: if isAdmin() || (isEmployee() && (resource.data.companyId == '' || resource.data.companyId == myCompany())) || isHrOf(resource.data.companyId);
       allow create: if validPost() && request.resource.data.author == myEmail()
-        && (isAdmin() || (request.resource.data.companyId != '' && isHrOf(request.resource.data.companyId) && hrMayPost()));
+        && (isAdmin() || (request.resource.data.companyId != '' && isHrOf(request.resource.data.companyId) && hrMayPost())
+            || (request.resource.data.companyId != '' && hasCap('announce', request.resource.data.companyId)));
       allow update: if validPost() && (isAdmin()
-        || (isHrOf(resource.data.companyId) && isHrOf(request.resource.data.companyId) && request.resource.data.companyId != '' && hrMayPost()));
-      allow delete: if isAdmin() || isHrOf(resource.data.companyId) || (isEmployee() && resource.data.author == myEmail());
+        || (isHrOf(resource.data.companyId) && isHrOf(request.resource.data.companyId) && request.resource.data.companyId != '' && hrMayPost())
+        || (resource.data.companyId != '' && hasCap('announce', resource.data.companyId) && request.resource.data.companyId == resource.data.companyId));
+      allow delete: if isAdmin() || isHrOf(resource.data.companyId) || (isEmployee() && resource.data.author == myEmail())
+        || (resource.data.companyId != '' && hasCap('announce', resource.data.companyId));
     }
 
     function validTask() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['empId', 'companyId', 'kind', 'title', 'cat', 'who', 'due', 'done', 'doneBy', 'doneAt', 'created'])
-        && d.kind in ['on', 'off'] && d.who in ['hr', 'manager', 'employee'] && d.title is string && d.title.size() > 0 && d.title.size() <= 200;
+      return d.keys().hasOnly(['empId', 'companyId', 'kind', 'title', 'cat', 'who', 'due', 'done', 'doneBy', 'doneAt', 'created', 'by', 'recipe'])
+        && d.kind in ['on', 'off', 'gen'] && d.who in ['hr', 'manager', 'employee'] && d.title is string && d.title.size() > 0 && d.title.size() <= 200;
     }
     match /tasks/{id} {
-      allow read: if isAdmin() || isHrOf(resource.data.companyId) || (isEmployee() && resource.data.empId == myEmail()) || isManagerOf(resource.data.empId);
-      allow create: if validTask() && (isAdmin() || isHrOf(request.resource.data.companyId));
-      allow delete: if isAdmin() || isHrOf(resource.data.companyId);
+      allow read: if isAdmin() || isHrOf(resource.data.companyId) || (isEmployee() && resource.data.empId == myEmail()) || isManagerOf(resource.data.empId)
+        || (isEmployee() && resource.data.get('by', '') == myEmail());
+      // onboarding/offboarding tasks come from HR/admins; a general task can be given by any colleague (as themselves)
+      allow create: if validTask() && (isAdmin() || isHrOf(request.resource.data.companyId)
+        || (request.resource.data.kind == 'gen' && isEmployee() && request.resource.data.by == myEmail()
+            && request.resource.data.companyId == myCompany() && exists(empPath(request.resource.data.empId))
+            && get(empPath(request.resource.data.empId)).data.companyId == request.resource.data.companyId));
+      allow delete: if isAdmin() || isHrOf(resource.data.companyId) || (resource.data.kind == 'gen' && isEmployee() && resource.data.get('by', '') == myEmail());
       // HR/admins edit anything; the person responsible may only tick the task done (as themselves)
       allow update: if validTask() && (isAdmin()
         || (isHrOf(resource.data.companyId) && isHrOf(request.resource.data.companyId))
+        || (resource.data.kind == 'gen' && isEmployee() && resource.data.get('by', '') == myEmail() && request.resource.data.by == myEmail()
+            && request.resource.data.kind == 'gen' && request.resource.data.empId == resource.data.empId)
         || (onlyChanges(['done', 'doneBy', 'doneAt']) && request.resource.data.get('doneBy', null) in [null, myEmail()]
             && ((resource.data.who == 'employee' && isEmployee() && resource.data.empId == myEmail())
                 || (resource.data.who == 'manager' && isManagerOf(resource.data.empId)))));
     }
 
+    function validRec() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['empId', 'companyId', 'kind', 'data', 'created', 'by', 'restricted'])
+        && d.kind in ['emergency', 'asset', 'training', 'note', 'comp'] && d.data is map && d.empId is string && d.companyId is string && d.restricted is bool;
+    }
+    function canWriteRec(d) {
+      return isAdmin()
+        || (exists(empPath(d.empId)) && hrManages(d.empId, get(empPath(d.empId)).data) && d.restricted == false)
+        || (d.kind == 'emergency' && isEmployee() && d.empId == myEmail())
+        || (d.kind == 'asset' && hasCap('assets', d.companyId))
+        || (d.kind == 'training' && hasCap('trainings', d.companyId));
+    }
+    match /records/{id} {
+      allow read: if isAdmin() || (isHrOf(resource.data.companyId) && resource.data.restricted == false)
+        || (isEmployee() && resource.data.empId == myEmail() && resource.data.kind in ['emergency', 'asset', 'training', 'comp'])
+        || (resource.data.kind in ['asset', 'training'] && isManagerOf(resource.data.empId))
+        || (resource.data.kind == 'asset' && hasCap('assets', resource.data.companyId))
+        || (resource.data.kind == 'training' && hasCap('trainings', resource.data.companyId));
+      allow create: if validRec() && exists(empPath(request.resource.data.empId))
+        && get(empPath(request.resource.data.empId)).data.companyId == request.resource.data.companyId
+        && request.resource.data.restricted == !isStaff(get(empPath(request.resource.data.empId)).data)
+        && canWriteRec(request.resource.data);
+      allow update: if validRec() && canWriteRec(resource.data) && canWriteRec(request.resource.data)
+        && request.resource.data.empId == resource.data.empId && request.resource.data.kind == resource.data.kind;
+      allow delete: if canWriteRec(resource.data);
+    }
+
+    match /delegations/{email} {
+      allow read: if isAdmin() || (signedIn() && email == myEmail()) || (signedIn() && resource.data.who == myEmail());
+      allow create, update: if isEmployee() && email == myEmail()
+        && request.resource.data.keys().hasOnly(['who', 'leaveId', 'start', 'end', 'fromMs', 'untilMs'])
+        && request.resource.data.who is string && request.resource.data.who != myEmail()
+        && request.resource.data.fromMs is int && request.resource.data.untilMs is int
+        && getAfter(/databases/$(database)/documents/leaves/$(request.resource.data.leaveId)).data.empId == myEmail();
+      allow delete: if isAdmin() || (isEmployee() && email == myEmail());
+    }
+
+    match /logins/{id} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['email', 'at', 'ua']) && request.resource.data.email == myEmail()
+        && request.resource.data.at is string && request.resource.data.ua is string && request.resource.data.ua.size() <= 200;
+    }
+
     match /config/{id} {
       allow read: if isEmployee() || isSuper();
-      allow create, update: if isAdmin() && id == 'org'
+      // admins; the settings role too, except roles and permissions
+      allow create, update: if (isAdmin() || (capAny('settings') && resource != null && !changed('roles') && !changed('perms'))) && id == 'org'
         && request.resource.data.keys().hasOnly(['policies', 'blackout', 'extraHol', 'workdays', 'idleMin', 'general', 'cal', 'holGroups',
-             'teams', 'positions', 'jobCats', 'locations', 'customFields', 'diversity', 'reasons', 'statuses', 'patterns', 'languages', 'perms', 'topics', 'onboard', 'offboard', 'empNo', 'docCats', 'announce'])
+             'teams', 'positions', 'jobCats', 'locations', 'customFields', 'diversity', 'reasons', 'statuses', 'patterns', 'languages', 'perms', 'topics', 'onboard', 'offboard', 'empNo', 'docCats', 'announce',
+             'autoApprove', 'polApprovers', 'polOverride', 'roles', 'recipes', 'rtw'])
+        && request.resource.data.get('autoApprove', []) is list && request.resource.data.get('polOverride', []) is list && request.resource.data.get('polApprovers', {}) is map
         && request.resource.data.get('policies', []) is list && request.resource.data.get('policies', []).size() <= 60
         && request.resource.data.get('blackout', []) is list && request.resource.data.get('blackout', []).size() <= 200
         && request.resource.data.get('extraHol', []) is list && request.resource.data.get('extraHol', []).size() <= 200

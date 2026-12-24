@@ -65,6 +65,16 @@
   L('tamar@kartli.example', 'annual', rel(0), rel(4)); L('nika@kartli.example', 'remote', rel(3), rel(3), 'pending');
   L('levan@mtkvari.example', 'sick', rel(-2), rel(1)); L('levan@mtkvari.example', 'annual', rel(6), rel(8), 'pending', null, 'Wedding');
   L('salome@kartli.example', 'annual', rel(20), rel(24));
+  // sample profile records, a task and an announcement, so the newer modules are not empty
+  function R(id, empId, kind, d) { var e = data.employees[empId]; data.records[id] = { empId: empId, companyId: e.companyId, kind: kind, data: d, created: rel(-30), by: 'nino@aurora.example', restricted: false }; }
+  data.records = {};
+  R('ra1', 'mariam@aurora.example', 'asset', { category: 'Laptop', description: 'Dell Latitude 5440', serial: 'DL-5440-118', loaned: rel(-90) });
+  R('ra2', 'mariam@aurora.example', 'asset', { category: 'Phone', description: 'iPhone 15', serial: 'IP15-0093', loaned: rel(-60) });
+  R('re1', 'mariam@aurora.example', 'emergency', { name: 'Lela Lomidze', relation: 'Mother', phone: '+995 599 12 34 56' });
+  R('rt1', 'luka@aurora.example', 'training', { name: 'CFA Level I', date: rel(-200), expires: rel(500), result: 'Passed' });
+  R('rt2', 'giorgi@aurora.example', 'training', { name: 'First aid', date: rel(-700), expires: rel(-5), result: 'Certificate' });
+  data.tasks = { tg1: { empId: 'mariam@aurora.example', companyId: 'aurora', kind: 'gen', title: 'Send the Q4 portfolio summary', cat: '', who: 'employee', due: rel(3), done: false, doneBy: null, doneAt: null, created: rel(-1), by: 'giorgi@aurora.example', recipe: null } };
+  data.posts = { p1: { title: 'Office closed on 30 December', body: 'The office will be closed for year-end cleaning. Remote work is fine that day.', topic: 'news', companyId: '', author: 'nino@aurora.example', created: rel(-2) } };
   data.personal['tamar@kartli.example'] = { birthDate: '1994-' + md(15), street: '12 Wind Farm Road', city: 'Gori', postcode: '1400', country: 'GE', homePhone: '', mobile: '+995 555 11 22 33', personalEmail: '', pid: '', tax: '', children: '0' };
   data.personal['nino@aurora.example'] = { birthDate: '1988-' + md(20), street: '1 Sample Street', city: 'Tbilisi', postcode: '0100', country: 'GE', homePhone: '', mobile: '+995 555 00 00 00', personalEmail: '', pid: '', tax: '', children: '2' };
 
