@@ -2353,7 +2353,11 @@
     tsgeneral: setTsGeneral, tsgroups: setTsGroups, tsovertime: setTsOvertime, tscats: setTsCats, tszones: setTsZones, tsprojects: setTsProjects,
     ontasks: function () { return flowTasksPage('onboard'); }, oncats: function () { return flowCatsPage('onboard'); }, onflows: function () { return flowsPage('onboard'); }, onautos: setOnAutos,
     offtasks: function () { return flowTasksPage('offboard'); }, offcats: function () { return flowCatsPage('offboard'); }, offflows: function () { return flowsPage('offboard'); } };
-  function setTree() { return isAdmin() ? SET_TREE : SET_TREE.map(function (g) { return { g: g.g, pages: g.pages.filter(function (pg) { return PEOPLE_PAGES.indexOf(pg) < 0; }) }; }).filter(function (g) { return g.pages.length; }); }
+  // the Shift Scheduling and Timesheets settings show once the module is switched on for at least one company
+  function setTree() {
+    var on = SET_TREE.filter(function (g) { return (g.g !== 'scheduling' || subAny('shifts')) && (g.g !== 'timesheets' || subAny('timesheets')); });
+    return isAdmin() ? on : on.map(function (g) { return { g: g.g, pages: g.pages.filter(function (pg) { return PEOPLE_PAGES.indexOf(pg) < 0; }) }; }).filter(function (g) { return g.pages.length; });
+  }
   function vSettings() {
     var tree = setTree(), allowed = [].concat.apply([], tree.map(function (g) { return g.pages; }));
     var cur = SET_PAGES[session.setPage] && allowed.indexOf(session.setPage) >= 0 ? session.setPage : 'general';
