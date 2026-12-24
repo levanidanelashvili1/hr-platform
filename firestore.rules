@@ -243,7 +243,9 @@ service cloud.firestore {
       allow read: if isAdmin() || isHrOf(resource.data.companyId) || (isEmployee() && resource.data.empId == myEmail()) || isManagerOf(resource.data.empId)
         || (isEmployee() && resource.data.get('by', '') == myEmail());
       // onboarding/offboarding tasks come from HR/admins; a general task can be given by any colleague (as themselves)
-      allow create: if validTask() && (isAdmin() || isHrOf(request.resource.data.companyId)
+      // onboarding/offboarding tasks only in companies where that module is switched on
+      allow create: if validTask() && (request.resource.data.kind == 'gen' || modOn(request.resource.data.kind == 'on' ? 'onboard' : 'offboard', request.resource.data.companyId))
+        && (isAdmin() || isHrOf(request.resource.data.companyId)
         || (request.resource.data.kind == 'gen' && isEmployee() && request.resource.data.by == myEmail()
             && request.resource.data.companyId == myCompany() && exists(empPath(request.resource.data.empId))
             && get(empPath(request.resource.data.empId)).data.companyId == request.resource.data.companyId));
@@ -342,6 +344,7 @@ service cloud.firestore {
     match /avail/{id} {
       allow read: if sees(resource.data.companyId);
       allow create, update: if isEmployee() && request.resource.data.empId == myEmail() && request.resource.data.companyId == myCompany()
+        && modOn('shifts', request.resource.data.companyId)
         && request.resource.data.keys().hasOnly(['empId', 'companyId', 'date', 'start', 'end', 'kind', 'note'])
         && request.resource.data.kind in ['able', 'oncall', 'unavailable'] && (resource == null || resource.data.empId == myEmail());
       allow delete: if isAdmin() || (isEmployee() && resource.data.empId == myEmail());
@@ -364,6 +367,7 @@ service cloud.firestore {
       allow read: if (isEmployee() && resource.data.empId == myEmail()) || approvesTime(resource.data.empId, resource.data.companyId);
       allow create, update: if request.resource.data.keys().hasOnly(['empId', 'companyId', 'date', 'start', 'end', 'brk', 'clocks', 'note', 'by'])
         && id == request.resource.data.empId + '_' + request.resource.data.date
+        && modOn('timesheets', request.resource.data.companyId)
         && (resource == null || resource.data.empId == request.resource.data.empId)
         && (ownTime(request.resource.data) || approvesOther(request.resource.data));
       allow delete: if isAdmin() || approvesOther(resource.data);
@@ -373,6 +377,7 @@ service cloud.firestore {
       // the person submits (not once approved, and cannot approve it themselves); approvers approve or decline as themselves
       allow create, update: if request.resource.data.keys().hasOnly(['empId', 'companyId', 'from', 'to', 'status', 'worked', 'contract', 'ot', 'cats', 'toil', 'toilPolicy', 'comment', 'submitted', 'decidedBy', 'decided'])
         && id == request.resource.data.empId + '_' + request.resource.data.from
+        && modOn('timesheets', request.resource.data.companyId)
         && request.resource.data.status in ['submitted', 'approved', 'declined']
         && (resource == null || resource.data.empId == request.resource.data.empId)
         && ((ownTime(request.resource.data) && request.resource.data.status == 'submitted' && request.resource.data.get('decidedBy', null) == null

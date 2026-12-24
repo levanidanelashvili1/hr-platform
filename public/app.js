@@ -57,12 +57,18 @@
   var CAPS = ['announce', 'assets', 'trainings', 'reports', 'approve', 'personal', 'settings', 'scheduling', 'timesheets'];
   // subscription: Shift Scheduling and Timesheets are switched on per company
   function subOn(mod, cid) { return ((orgCfg.subs || {})[mod] || []).indexOf(cid) >= 0; }
+  // onboarding ('on') / offboarding ('off') tasks only exist where that module is switched on
+  function flowOn(kind, cid) { return subOn(kind === 'on' ? 'onboard' : 'offboard', cid); }
   function subAny(mod) { return ((orgCfg.subs || {})[mod] || []).length > 0; }
   var DEFAULT_ROLES = [{ id: 'r_announce', name: '', caps: ['announce'], std: 'announce' }, { id: 'r_assets', name: '', caps: ['assets'], std: 'assets' }, { id: 'r_trainings', name: '', caps: ['trainings'], std: 'trainings' }, { id: 'r_settings', name: '', caps: ['settings'], std: 'settings' }];
   function roleList() { return Array.isArray(orgCfg.roles) ? orgCfg.roles : DEFAULT_ROLES; }
   function roleName(r) { return r.name || t('crole.' + r.std); }
   function capsFor(roleIds) { var out = []; roleList().forEach(function (r) { if ((roleIds || []).indexOf(r.id) >= 0) (r.caps || []).forEach(function (c) { if (out.indexOf(c) < 0) out.push(c); }); }); return out.sort(); }
   function canSettings() { return isAdmin() || hasCap('settings'); }
+  // Settings are for computers: hidden on phones (iPhone, Android) and wherever the phone layout is shown
+  var PHONE_MQ = window.matchMedia ? window.matchMedia('(max-width:900px), (max-height:500px) and (hover:none)') : null;
+  function onPhone() { return (PHONE_MQ && PHONE_MQ.matches) || /iPhone|iPod|Android.+Mobile|Windows Phone/i.test(navigator.userAgent || ''); }
+  function showSettings() { return canSettings() && !onPhone(); }
   var PEOPLE_PAGES = ['subscription', 'schgroups', 'schareas', 'tsgroups', 'tszones', 'tsprojects', 'allowances', 'approvers', 'teams', 'orgchart', 'languages', 'massedit', 'holgroups', 'proles', 'pmatrix', 'padmins', 'pemployees', 'pglobal'];
   var DEFAULT_TOPICS = ['news', 'events', 'joiners', 'action', 'breaking'];
   function topicList() { return Array.isArray(orgCfg.topics) ? orgCfg.topics : DEFAULT_TOPICS.map(function (k) { return { id: k, name: '' }; }); }
@@ -84,7 +90,7 @@
     ['teams', 'positions', 'jobCats', 'locations', 'customFields', 'diversity', 'reasons', 'statuses', 'patterns'].forEach(function (k) { orgCfg[k] = Array.isArray(d[k]) ? d[k] : []; });
     orgCfg.topics = Array.isArray(d.topics) ? d.topics : null;
     orgCfg.roles = Array.isArray(d.roles) ? d.roles : null; orgCfg.recipes = Array.isArray(d.recipes) ? d.recipes : [];
-    orgCfg.subs = Object.assign({ shifts: [], timesheets: [] }, d.subs || {});
+    orgCfg.subs = Object.assign({ shifts: [], timesheets: [], onboard: [], offboard: [] }, d.subs || {});
     orgCfg.sched = Object.assign({ avail: true, vis: 'own', midnight: 'prev', ruleBook: {}, ruleAdd: {}, groups: [], areas: [], templates: [] }, d.sched || {});
     orgCfg.ts = Object.assign({ period: 'monthly', monthStart: 1, prefill: 'pattern', holZero: true, showContract: true, showDiff: true, showOt: true, future: false, autoAway: false, reduce: true, editDays: true,
       startEnd: true, exactBreaks: false, maxBreak: 0, alertDiff: false, alertMore: false, alertOver: 0, comments: true, empExport: false, clockIn: false, empEditClock: false, dayHours: 8, minOtDay: 0,
@@ -301,7 +307,9 @@
       'nav.schedule': 'Schedule', 'nav.timesheets': 'Timesheets', 'sg.subscription': 'Subscription', 'sg.scheduling': 'Shift Scheduling', 'sg.timesheets': 'Timesheets',
       'sp.subscription': 'Modules', 'sp.schgeneral': 'General', 'sp.schgroups': 'Schedule groups', 'sp.schareas': 'Areas', 'sp.schtemplates': 'Shift templates',
       'sp.tsgeneral': 'General', 'sp.tsgroups': 'Timesheet groups', 'sp.tsovertime': 'Overtime policies', 'sp.tscats': 'Overtime categories', 'sp.tszones': 'Work zones', 'sp.tsprojects': 'Projects',
-      'mod2.shifts': 'Shift Scheduling', 'mod2.timesheets': 'Timesheets', 'sub.sub': 'Switch modules on for each company. The menus and settings appear only where a module is on.', 'sub.on': 'On',
+      'mod2.shifts': 'Shift Scheduling', 'mod2.timesheets': 'Timesheets', 'mod2.onboard': 'Onboarding', 'mod2.offboard': 'Offboarding',
+      'sub.onD': 'Onboarding task templates, categories and workflows, automatic workflows for new employees by team, an Onboarding tab on profiles and onboarding reports.',
+      'sub.offD': 'Offboarding task templates, categories and workflows, an Offboarding tab on profiles and offboarding reports.', 'sub.sub': 'Switch modules on for each company. The menus and settings appear only where a module is on.', 'sub.on': 'On',
       'sub.shiftsD': 'Plan shifts and rotas (weekends included), open shifts employees can pick up, availability, rules with time off.', 'sub.tsD': 'Record hours (clock in/out or by hand), submit and approve timesheets, overtime and TOIL, project hours.',
       'cap.scheduling': 'Scheduling admin', 'cap.timesheets': 'Timesheets admin', 'capd.scheduling': 'Create and publish shifts for every schedule group in their company.', 'capd.timesheets': 'See and approve all timesheets in their company.',
       'sch.admins': 'Scheduling administrators', 'sch.adminsSub': 'Give someone the “Scheduling admin” permission with a custom role (Permissions › Roles). Admins and HR can always schedule.',
@@ -575,7 +583,9 @@
       'nav.schedule': 'განრიგი', 'nav.timesheets': 'სამუშაო დრო', 'sg.subscription': 'გამოწერა', 'sg.scheduling': 'ცვლები', 'sg.timesheets': 'სამუშაო დრო',
       'sp.subscription': 'მოდულები', 'sp.schgeneral': 'ზოგადი', 'sp.schgroups': 'განრიგის ჯგუფები', 'sp.schareas': 'ზონები', 'sp.schtemplates': 'ცვლის შაბლონები',
       'sp.tsgeneral': 'ზოგადი', 'sp.tsgroups': 'აღრიცხვის ჯგუფები', 'sp.tsovertime': 'ზეგანაკვეთურის წესები', 'sp.tscats': 'ზეგანაკვეთურის კატეგორიები', 'sp.tszones': 'სამუშაო ზონები', 'sp.tsprojects': 'პროექტები',
-      'mod2.shifts': 'ცვლების დაგეგმვა', 'mod2.timesheets': 'სამუშაო დროის აღრიცხვა', 'sub.sub': 'ჩართე მოდულები კომპანიების მიხედვით. მენიუ და პარამეტრები მხოლოდ იქ ჩანს, სადაც მოდული ჩართულია.', 'sub.on': 'ჩართული',
+      'mod2.shifts': 'ცვლების დაგეგმვა', 'mod2.timesheets': 'სამუშაო დროის აღრიცხვა', 'mod2.onboard': 'ონბორდინგი', 'mod2.offboard': 'ოფბორდინგი',
+      'sub.onD': 'ონბორდინგის დავალებების შაბლონები, კატეგორიები და სცენარები, ახალი თანამშრომლებისთვის ავტომატური სცენარი გუნდის მიხედვით, „ონბორდინგის“ ჩანართი პროფილში და რეპორტები.',
+      'sub.offD': 'ოფბორდინგის დავალებების შაბლონები, კატეგორიები და სცენარები, „ოფბორდინგის“ ჩანართი პროფილში და რეპორტები.', 'sub.sub': 'ჩართე მოდულები კომპანიების მიხედვით. მენიუ და პარამეტრები მხოლოდ იქ ჩანს, სადაც მოდული ჩართულია.', 'sub.on': 'ჩართული',
       'sub.shiftsD': 'ცვლებისა და განრიგის დაგეგმვა (შაბათ-კვირის ჩათვლით), ღია ცვლები, ხელმისაწვდომობა, წესები შვებულებასთან.', 'sub.tsD': 'ნამუშევარი საათების აღრიცხვა (მოსვლა/წასვლა ან ხელით), გაგზავნა და დამტკიცება, ზეგანაკვეთური და TOIL, პროექტის საათები.',
       'cap.scheduling': 'განრიგის ადმინისტრატორი', 'cap.timesheets': 'აღრიცხვის ადმინისტრატორი', 'capd.scheduling': 'ცვლების შექმნა და გამოქვეყნება თავისი კომპანიის ყველა ჯგუფში.', 'capd.timesheets': 'თავისი კომპანიის ყველა აღრიცხვის ნახვა და დამტკიცება.',
       'sch.admins': 'განრიგის ადმინისტრატორები', 'sch.adminsSub': 'უფლება „განრიგის ადმინისტრატორი“ დამატებითი როლით ენიჭება (უფლებები › როლები). ადმინისტრატორს და HR-ს ყოველთვის შეუძლიათ.',
@@ -1043,7 +1053,7 @@
     { id: 'dashboard', icon: 'dashboard' }, { id: 'calendar', icon: 'calendar' }, { id: 'profile', icon: 'user' },
     { id: 'company', icon: 'users' }, { id: 'timeoff', icon: 'plane' },
     { id: 'schedule', icon: 'clock', only: function () { return canSeeSchedule(); } }, { id: 'timesheets', icon: 'timer', only: function () { return canSeeTs(); } },
-    { id: 'reports', icon: 'chart', only: function () { return canReports(); } }, { id: 'settings', icon: 'gear', only: function () { return canSettings(); } }
+    { id: 'reports', icon: 'chart', only: function () { return canReports(); } }, { id: 'settings', icon: 'gear', only: function () { return showSettings(); } }
   ];
   function navItems() { return NAV.filter(function (n) { return !n.only || n.only(); }); }
   function allLabel() { return isAdmin() ? t('cos.all') : t('cos.allMine'); }
@@ -1059,7 +1069,7 @@
     h += '<div class="dd-menu right"><div class="dd-label"><b class="dd-name">' + esc(u.name) + '</b>' + esc(u.email) + ' · ' + t('role.' + u.role) + '</div>' +
       (installEvt ? '<a data-act="app-install">' + icon('download') + t('menu.install') + '</a>' : '') + '<a data-go="profile">' + icon('user') + t('nav.profile') + '</a>' +
       (canSeeSchedule() ? '<a data-go="schedule" class="dd-phone">' + icon('clock') + t('nav.schedule') + '</a>' : '') + (canSeeTs() ? '<a data-go="timesheets" class="dd-phone">' + icon('timer') + t('nav.timesheets') + '</a>' : '') +
-      (canReports() ? '<a data-go="reports" class="dd-phone">' + icon('chart') + t('nav.reports') + '</a>' : '') + (canSettings() ? '<a data-go="settings" class="dd-phone">' + icon('gear') + t('nav.settings') + '</a>' : '') +
+      (canReports() ? '<a data-go="reports" class="dd-phone">' + icon('chart') + t('nav.reports') + '</a>' : '') + (showSettings() ? '<a data-go="settings" class="dd-phone">' + icon('gear') + t('nav.settings') + '</a>' : '') +
       '<div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
     if (hasSwitcher()) {
       var cur = curCompany(), mine = myCompanies(), n = function (id) { return allActive().filter(function (e) { return !id || e.companyId === id; }).length; };
@@ -1115,7 +1125,7 @@
     if (session.view === 'profile' && !emp(session.profileId)) session.profileId = session.userId;
     document.documentElement.lang = lang;
     renderTopbar(); renderSide(); renderTabbar();
-    if ((session.view === 'reports' && !canReports()) || (session.view === 'settings' && !canSettings())) session.view = 'dashboard';
+    if ((session.view === 'reports' && !canReports()) || (session.view === 'settings' && !showSettings())) session.view = 'dashboard';
     if ((session.view === 'schedule' && !canSeeSchedule()) || (session.view === 'timesheets' && !canSeeTs())) session.view = 'dashboard';
     var fn = { dashboard: vDashboard, calendar: vCalendar, profile: vProfile, company: vCompany, timeoff: vTimeoff, reports: vReports, settings: vSettings, schedule: vSchedule, timesheets: vTimesheets }[session.view] || vDashboard;
     var cobar = hasSwitcher() ? '<button type="button" class="m-cobar" data-dd="co">' + icon('building') + '<span>' + esc(curCompany() ? companyName(curCompany()) : allLabel()) + '</span>' + icon('down') + '</button>' : '';
@@ -1199,6 +1209,7 @@
     return state.tasks.filter(function (k) {
       if (k.done) return false; var e = emp(k.empId); if (!e || !inScope(e)) return false;
       if (k.kind === 'gen') return k.empId === session.userId;
+      if (!flowOn(k.kind, e.companyId)) return false;
       return (k.who === 'employee' && k.empId === session.userId) || (k.who === 'manager' && e.managerId === session.userId) || (k.who === 'hr' && e.id !== session.userId && canManage(e));
     }).sort(function (a, b) { return (a.due || '') < (b.due || '') ? -1 : 1; });
   }
@@ -1395,6 +1406,8 @@
   });
   window.addEventListener('scroll', hideTip, true);
   window.addEventListener('resize', hideTip);
+  // switching into the phone layout (rotation, narrow window) leaves Settings, which phones don't show
+  if (PHONE_MQ && PHONE_MQ.addEventListener) PHONE_MQ.addEventListener('change', function () { if (started) render(); });
 
   /* Sage-style table: per-team header rows, date numbers in every cell, leave days as coloured pills */
   function calTable(rg, people, mini) {
@@ -1459,7 +1472,7 @@
       if (x[0] === 'reports') return self || canManage(e) || approvesFor(e);
       if (x[0] === 'timeoff') return self || canManage(e) || approvesFor(e) || hasCap('approve', e.companyId);
       if (x[0] === 'tasks') return (modOn('tasks') || canManage(e)) && (self || canAssign(e) || state.tasks.some(function (k) { return k.kind === 'gen' && k.empId === e.id && k.by === session.userId; }));
-      if (x[0] === 'onboarding' || x[0] === 'offboarding') { var kd = x[0] === 'onboarding' ? 'on' : 'off'; return canManage(e) || (modOn(x[0]) && state.tasks.some(function (k) { return k.empId === e.id && k.kind === kd; })); }
+      if (x[0] === 'onboarding' || x[0] === 'offboarding') { var kd = x[0] === 'onboarding' ? 'on' : 'off'; if (!flowOn(kd, e.companyId)) return false; return canManage(e) || (modOn(x[0]) && state.tasks.some(function (k) { return k.empId === e.id && k.kind === kd; })); }
       return true; });
     if (!tabs.some(function (x) { return x[0] === session.profileTab; })) session.profileTab = 'employee';
     var h = '<div class="prof"><aside class="psub"><div class="psub-h">' + avatar(e, 'sm') + '<b>' + esc(e.name) + '</b></div>';
@@ -2202,11 +2215,11 @@
       rows = LV.filter(function (l) { return l.status === 'pending'; }).sort(function (a, b) { return a.from < b.from ? -1 : 1; }).map(function (l) { return [emName(l.empId), companyName(l.companyId), ltName(l.type), numRange(l), l.days, fmtNum(l.created)]; });
     } else if (kind === 'onoverview') {
       cols = [t('f.name'), t('rep.kindCol'), t('rep.tasksN'), t('rep.doneN'), t('rep.overdue')]; rows = [];
-      emps.concat(scopedAll().filter(function (e) { return e.status === 'left'; })).forEach(function (e) { ['on', 'off'].forEach(function (kd) { var ks = state.tasks.filter(function (k) { return k.empId === e.id && k.kind === kd; }); if (ks.length) rows.push([e.name, t('ob.kind.' + kd), ks.length, ks.filter(function (k) { return k.done; }).length, ks.filter(function (k) { return !k.done && k.due && k.due < today; }).length]); }); });
+      emps.concat(scopedAll().filter(function (e) { return e.status === 'left'; })).forEach(function (e) { ['on', 'off'].forEach(function (kd) { if (!flowOn(kd, e.companyId)) return; var ks = state.tasks.filter(function (k) { return k.empId === e.id && k.kind === kd; }); if (ks.length) rows.push([e.name, t('ob.kind.' + kd), ks.length, ks.filter(function (k) { return k.done; }).length, ks.filter(function (k) { return !k.done && k.due && k.due < today; }).length]); }); });
     } else if (kind === 'ontasks' || kind === 'offtasks') {
       var kd2 = kind === 'ontasks' ? 'on' : 'off';
       cols = [t('f.name'), t('ob.task'), t('obx.category'), t('obx.who'), t('rep.due'), t('to.status')];
-      rows = state.tasks.filter(function (k) { return k.kind === kd2 && inScope(emp(k.empId)); }).sort(function (a, b) { return (a.due || '') < (b.due || '') ? -1 : 1; }).map(function (k) { return [emName(k.empId), k.title, k.cat || '', t('ob.who.' + k.who), fmtNum(k.due), k.done ? t('rep.done') : (k.due && k.due < today ? t('rep.overdueS') : t('rep.open'))]; });
+      rows = state.tasks.filter(function (k) { return k.kind === kd2 && inScope(emp(k.empId)) && flowOn(kd2, (emp(k.empId) || {}).companyId); }).sort(function (a, b) { return (a.due || '') < (b.due || '') ? -1 : 1; }).map(function (k) { return [emName(k.empId), k.title, k.cat || '', t('ob.who.' + k.who), fmtNum(k.due), k.done ? t('rep.done') : (k.due && k.due < today ? t('rep.overdueS') : t('rep.open'))]; });
     } else if (kind === 'assets') {
       cols = [t('f.name'), t('rc.f.category'), t('rc.f.description'), t('rc.f.serial'), t('rc.f.loaned'), t('rc.f.returned')];
       rows = REC.filter(function (r) { return r.kind === 'asset'; }).sort(function (a, b) { return emName(a.empId).localeCompare(emName(b.empId)); }).map(function (r) { var d = r.data || {}; return [emName(r.empId), d.category || '', d.description || '', d.serial || '', fmtNum(d.loaned), fmtNum(d.returned)]; });
@@ -2276,7 +2289,8 @@
   }
   function vReports() {
     var kind = REPORTS.indexOf(session.rep) >= 0 ? session.rep : 'overview';
-    var tree = REP_TREE.filter(function (g) { return g.g !== 'work' || subAny('timesheets') || subAny('shifts'); });
+    var tree = REP_TREE.filter(function (g) { return (g.g !== 'work' || subAny('timesheets') || subAny('shifts')) && (g.g !== 'onboarding' || subAny('onboard') || subAny('offboard')); })
+      .map(function (g) { return g.g !== 'onboarding' ? g : { g: g.g, items: g.items.filter(function (k) { return (k !== 'ontasks' || subAny('onboard')) && (k !== 'offtasks' || subAny('offboard')); }) }; });
     var nav = tree.map(function (g) { return '<div class="sn-g"><div class="sn-gt">' + t('rg.' + g.g) + '</div>' + g.items.map(function (k) { return '<a data-rep="' + k + '" class="' + (k === kind ? 'on' : '') + '">' + t('rep.' + k) + '</a>'; }).join('') + '</div>'; }).join('');
     var pick = '<select id="rep-page" class="set-pick">' + tree.map(function (g) { return '<optgroup label="' + esc(t('rg.' + g.g)) + '">' + g.items.map(function (k) { return opt(k, t('rep.' + k), kind); }).join('') + '</optgroup>'; }).join('') + '</select>';
     var body = '';
@@ -2355,7 +2369,8 @@
     offtasks: function () { return flowTasksPage('offboard'); }, offcats: function () { return flowCatsPage('offboard'); }, offflows: function () { return flowsPage('offboard'); } };
   // the Shift Scheduling and Timesheets settings show once the module is switched on for at least one company
   function setTree() {
-    var on = SET_TREE.filter(function (g) { return (g.g !== 'scheduling' || subAny('shifts')) && (g.g !== 'timesheets' || subAny('timesheets')); });
+    var on = SET_TREE.filter(function (g) { return (g.g !== 'scheduling' || subAny('shifts')) && (g.g !== 'timesheets' || subAny('timesheets'))
+      && (g.g !== 'onboarding' || subAny('onboard')) && (g.g !== 'offboarding' || subAny('offboard')); });
     return isAdmin() ? on : on.map(function (g) { return { g: g.g, pages: g.pages.filter(function (pg) { return PEOPLE_PAGES.indexOf(pg) < 0; }) }; }).filter(function (g) { return g.pages.length; });
   }
   function vSettings() {
@@ -2569,12 +2584,14 @@
       '</tbody></table></div><div class="set-save"><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
   }
   /* ---- Settings > Subscription, Shift Scheduling, Timesheets ---- */
+  var SUB_MODS = [['shifts', 'sub.shiftsD'], ['timesheets', 'sub.tsD'], ['onboard', 'sub.onD'], ['offboard', 'sub.offD']];
   function setSubscription() {
-    return '<div class="muted sub">' + t('sub.sub') + '</div><form id="f-subs"><div class="wcard flush rep-wrap"><table class="list rep-table set-table"><thead><tr><th>' + t('cos.company') + '</th><th>' + t('mod2.shifts') + '</th><th>' + t('mod2.timesheets') + '</th></tr></thead><tbody>' +
-      state.companies.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b></td>' + ['shifts', 'timesheets'].map(function (m) { return '<td><label class="cb sw-cb"><input type="checkbox" name="' + m + '|' + esc(c.id) + '"' + (subOn(m, c.id) ? ' checked' : '') + '> ' + t('sub.on') + '</label></td>'; }).join('') + '</tr>'; }).join('') +
-      '</tbody></table></div><div class="sub-cards"><div class="kpi"><div class="kpi-l"><b>' + t('mod2.shifts') + '</b></div><div class="kpi-s">' + t('sub.shiftsD') + '</div></div><div class="kpi"><div class="kpi-l"><b>' + t('mod2.timesheets') + '</b></div><div class="kpi-s">' + t('sub.tsD') + '</div></div></div>' +
+    return '<div class="muted sub">' + t('sub.sub') + '</div><form id="f-subs"><div class="wcard flush rep-wrap"><table class="list rep-table set-table"><thead><tr><th>' + t('cos.company') + '</th>' + SUB_MODS.map(function (m) { return '<th>' + t('mod2.' + m[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      state.companies.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b></td>' + SUB_MODS.map(function (m) { return '<td><label class="cb sw-cb"><input type="checkbox" name="' + m[0] + '|' + esc(c.id) + '"' + (subOn(m[0], c.id) ? ' checked' : '') + '> ' + t('sub.on') + '</label></td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table></div><div class="sub-cards">' + SUB_MODS.map(function (m) { return '<div class="kpi"><div class="kpi-l"><b>' + t('mod2.' + m[0]) + '</b></div><div class="kpi-s">' + t(m[1]) + '</div></div>'; }).join('') + '</div>' +
       '<div class="set-save"><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
   }
+
   function polRuleSel(name, cur, opts) { return '<select name="' + name + '">' + opts.map(function (o) { return opt(o, t('sch.rule.' + o), cur || opts[0]); }).join('') + '</select>'; }
   function setSchGeneral() {
     var c = orgCfg.sched;
@@ -2700,7 +2717,7 @@
   function setPermGlobal() {
     var g = (orgCfg.perms || permsFrom(null)).global;
     return '<div class="muted sub">' + t('px.globalSub') + '</div><form id="f-pglobal">' +
-      '<section class="set-sec"><h3>' + t('px.modules') + '</h3><div class="muted sub">' + t('px.modulesSub') + '</div><div class="cks">' + MODULES.map(function (k) { return permCheck('mod_' + k, g.modules[k], t('mod.' + k)); }).join('') + '</div></section>' +
+      '<section class="set-sec"><h3>' + t('px.modules') + '</h3><div class="muted sub">' + t('px.modulesSub') + '</div><div class="cks">' + MODULES.filter(function (k) { return (k !== 'onboarding' || subAny('onboard')) && (k !== 'offboarding' || subAny('offboard')); }).map(function (k) { return permCheck('mod_' + k, g.modules[k], t('mod.' + k)); }).join('') + '</div></section>' +
       '<section class="set-sec"><h3>' + t('px.tabs') + '</h3>' + permCheck('personalTab', g.personalTab, t('prof.personal')) + permCheck('emergencyTab', g.emergencyTab, t('prof.emergency')) + '</section>' +
       '<section class="set-sec"><h3>' + t('px.fields') + '</h3><div class="cks">' + PERSONAL_SHOWABLE.map(function (k) { return permCheck('fld_' + k, g.fields[k], t('f.' + k)); }).join('') + '</div></section>' +
       '<section class="set-sec"><h3>' + t('px.widgets') + '</h3>' + permCheck('widgetBalance', g.widgetBalance, t('dash.balance')) + permCheck('widgetAnniv', g.widgetAnniv, t('dash.anniv')) +
@@ -3621,7 +3638,7 @@
     }
     if (f.id === 'f-auto' && canSettings()) { orgCfg.onboard.autos = orgCfg.onboard.autos.filter(function (a) { return a.team !== (d.team || ''); }).concat([{ team: d.team || '', flow: d.flow }]); saveOrg(); render(); return; }
     if (f.classList.contains('f-assign')) {
-      var ae = emp(f.getAttribute('data-id')); if (!ae || !canManage(ae)) return;
+      var ae = emp(f.getAttribute('data-id')); if (!ae || !canManage(ae) || !flowOn(f.getAttribute('data-kind'), ae.companyId)) return;
       state.tasks = state.tasks.concat(flowTasks(f.getAttribute('data-kind'), d.flow, ae)); save(); render(); toast(t('t.saved')); return;
     }
     if (f.classList.contains('f-gentask')) {
@@ -3630,7 +3647,7 @@
       save(); render(); return;
     }
     if (f.classList.contains('f-adhoc')) {
-      var he = emp(f.getAttribute('data-id')), htl = (d.title || '').trim().slice(0, 200); if (!he || !canManage(he) || !htl) return;
+      var he = emp(f.getAttribute('data-id')), htl = (d.title || '').trim().slice(0, 200); if (!he || !canManage(he) || !htl || (f.getAttribute('data-kind') !== 'gen' && f.getAttribute('data-kind') && !flowOn(f.getAttribute('data-kind'), he.companyId))) return;
       state.tasks.push({ id: newId('tasks'), empId: he.id, companyId: he.companyId, kind: f.getAttribute('data-kind'), title: htl, cat: '', who: d.who || 'hr', due: d.due || null, done: false, doneBy: null, doneAt: null, created: todayIso(), by: session.userId, recipe: null });
       save(); render(); return;
     }
@@ -3721,7 +3738,7 @@
       state.shifts = state.shifts.filter(function (sh) { return !(sh.groupId === gq && sh.date >= Pq.from && sh.date <= Pq.to && (who3.indexOf(sh.empId || '__open') >= 0)); }); closeModal(); save(); render(); return;
     }
     if (f.id === 'f-subs' && isAdmin()) {
-      var sb = { shifts: [], timesheets: [] }; [].forEach.call(f.querySelectorAll('input[type=checkbox]:checked'), function (z) { var k = z.name.split('|'); sb[k[0]].push(k[1]); });
+      var sb = { shifts: [], timesheets: [], onboard: [], offboard: [] }; [].forEach.call(f.querySelectorAll('input[type=checkbox]:checked'), function (z) { var k = z.name.split('|'); if (sb[k[0]]) sb[k[0]].push(k[1]); });
       orgCfg.subs = sb; saveOrg(); render(); return;
     }
     if (f.id === 'f-schgen' && canSettings()) {
@@ -3787,7 +3804,7 @@
     if (f.id === 'f-pglobal' && isAdmin()) {
       var pg0 = permsFrom(orgCfg.perms); pg0.global.personalTab = !!f.personalTab.checked; pg0.global.widgetBalance = !!f.widgetBalance.checked; pg0.global.widgetAnniv = !!f.widgetAnniv.checked;
       pg0.global.annivJobs = !!f.annivJobs.checked; pg0.global.annivBdays = !!f.annivBdays.checked; pg0.global.emergencyTab = !!f.emergencyTab.checked;
-      MODULES.forEach(function (k) { pg0.global.modules[k] = !!f['mod_' + k].checked; });
+      MODULES.forEach(function (k) { if (f['mod_' + k]) pg0.global.modules[k] = !!f['mod_' + k].checked; });
       PERSONAL_SHOWABLE.forEach(function (k) { pg0.global.fields[k] = !!f['fld_' + k].checked; }); orgCfg.perms = pg0; saveOrg(); render(); return;
     }
     if (f.id === 'f-pemp' && isAdmin()) {
@@ -3928,7 +3945,7 @@
       if (orgCfg.empNo && orgCfg.empNo.auto) { var nums = state.employees.map(function (z) { return parseInt(z.empNo, 10) || 0; }); ne.empNo = String(Math.max(+orgCfg.empNo.start || 1, Math.max.apply(null, nums.concat([0])) + 1)); }
       state.employees.push(ne);
       var auto = (orgCfg.onboard.autos || []).filter(function (a) { return a.team === ne.dept; })[0] || (orgCfg.onboard.autos || []).filter(function (a) { return !a.team; })[0];
-      if (auto) state.tasks = state.tasks.concat(flowTasks('on', auto.flow, ne));
+      if (auto && flowOn('on', ne.companyId)) state.tasks = state.tasks.concat(flowTasks('on', auto.flow, ne));
       setTimeout(function () { runRecipes('employee', ne, 'added'); }, 0);
       if (d.birthDate) { state.personal[em] = { birthDate: d.birthDate, country: 'GE' }; personalReady[em] = true; }
       save(); closeModal(); go('profile', { id: ne.id }); toast(t('t.added'));

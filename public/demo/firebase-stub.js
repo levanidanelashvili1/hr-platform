@@ -82,7 +82,7 @@
   data.employees['irakli@kartli.example'].sgManage = ['sg1']; data.employees['irakli@kartli.example'].tgManage = ['tg1']; data.employees['irakli@kartli.example'].pmanage = ['pj1'];
   data.employees['tamar@kartli.example'].zone = '';
   var org = data.config.org;
-  org.subs = { shifts: ['kwind'], timesheets: ['kwind'] };
+  org.subs = { shifts: ['kwind'], timesheets: ['kwind'], onboard: ['aurora', 'kwind', 'mlog'], offboard: ['aurora', 'kwind', 'mlog'] };
   org.sched = { avail: true, vis: 'own', midnight: 'prev', ruleBook: {}, ruleAdd: {},
     groups: [{ id: 'sg1', name: 'Gori wind farm', companyId: 'kwind', open: true, limits: { maxShift: 12, minRest: 11, breakAfter: 6, breakMin: 30, maxWeek: 48, night: true, nightFrom: '22:00', nightTo: '06:00' } }],
     areas: [{ id: 'ar1', name: 'Turbines', color: '#0B5A57' }, { id: 'ar2', name: 'Control room', color: '#7C3AED' }],
