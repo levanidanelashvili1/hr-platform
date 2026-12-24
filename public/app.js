@@ -1753,7 +1753,9 @@
       return false;
     });
   }
-  function canSeeSchedule() { return visibleGroups().length > 0 || (isAdmin() && subAny('shifts')); }
+  // is the module on for the company being viewed (or, in the "all companies" view, for any of mine)?
+  function modHere(mod) { var c = curCompany(); return c ? subOn(mod, c) : myCompanies().some(function (id) { return subOn(mod, id); }); }
+  function canSeeSchedule() { return modHere('shifts') && (isAdmin() || visibleGroups().length > 0); }
   function groupMembers(gid) { return allActive().filter(function (e) { return (e.sgroups || []).indexOf(gid) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); }
   function schPeriod() {
     var sc = session.sch = session.sch || {}, per = sc.period || 'week';
@@ -1922,7 +1924,7 @@
     var list = allActive().filter(function (e) { return inScope(e) && subOn('timesheets', e.companyId) && e.tgroup && (e.id === u.id || tsApprover(e)); });
     return list.sort(function (a, b) { return a.id === u.id ? -1 : b.id === u.id ? 1 : a.name.localeCompare(b.name); });
   }
-  function canSeeTs() { var u = me(); if (!u) return false; return (subOn('timesheets', u.companyId) && !!u.tgroup) || tsPeople().length > 0 || (u.pmanage || []).length > 0 || (isAdmin() && subAny('timesheets')); }
+  function canSeeTs() { var u = me(); if (!u || !modHere('timesheets')) return false; return isAdmin() || (inScope(u) && !!u.tgroup) || tsPeople().length > 0 || (u.pmanage || []).length > 0; }
   function tEntry(empId, day) { return state.time.filter(function (x) { return x.id === empId + '_' + day; })[0]; }
   function sheetOf(empId, from) { return state.tsheets.filter(function (x) { return x.id === empId + '_' + from; })[0]; }
   function expectedMins(e, day) {
@@ -2289,8 +2291,9 @@
   }
   function vReports() {
     var kind = REPORTS.indexOf(session.rep) >= 0 ? session.rep : 'overview';
-    var tree = REP_TREE.filter(function (g) { return (g.g !== 'work' || subAny('timesheets') || subAny('shifts')) && (g.g !== 'onboarding' || subAny('onboard') || subAny('offboard')); })
-      .map(function (g) { return g.g !== 'onboarding' ? g : { g: g.g, items: g.items.filter(function (k) { return (k !== 'ontasks' || subAny('onboard')) && (k !== 'offtasks' || subAny('offboard')); }) }; });
+    var need = { onoverview: ['onboard', 'offboard'], ontasks: ['onboard'], offtasks: ['offboard'], tshours: ['timesheets'], overtime: ['timesheets'], projects: ['timesheets'], shifthours: ['shifts'] };   // reports of a module show only where it is on
+    var tree = REP_TREE.map(function (g) { return { g: g.g, items: g.items.filter(function (k) { return !need[k] || need[k].some(modHere); }) }; }).filter(function (g) { return g.items.length; });
+    if (need[kind] && !need[kind].some(modHere)) kind = 'overview';
     var nav = tree.map(function (g) { return '<div class="sn-g"><div class="sn-gt">' + t('rg.' + g.g) + '</div>' + g.items.map(function (k) { return '<a data-rep="' + k + '" class="' + (k === kind ? 'on' : '') + '">' + t('rep.' + k) + '</a>'; }).join('') + '</div>'; }).join('');
     var pick = '<select id="rep-page" class="set-pick">' + tree.map(function (g) { return '<optgroup label="' + esc(t('rg.' + g.g)) + '">' + g.items.map(function (k) { return opt(k, t('rep.' + k), kind); }).join('') + '</optgroup>'; }).join('') + '</select>';
     var body = '';
