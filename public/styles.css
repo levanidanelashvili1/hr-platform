@@ -1281,3 +1281,38 @@ body:has(.demo-bar) #modal{padding-bottom:76px}
 /* report counters: fewer per row before a label gets wider than its card */
 @media (min-width:901px){ .kpis:not(.kpis-2){grid-template-columns:repeat(auto-fit,minmax(190px,1fr))} }
 .kpi{min-width:0;overflow-wrap:break-word}
+
+/* ===== v43: settings search, setup steps, timesheet day cards on phones ===== */
+.set-q{width:100%;margin-bottom:10px;padding:9px 12px;font-size:13.5px}
+.set-nav [hidden]{display:none!important}
+.su-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:14px;margin-top:12px}
+.su-card{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:#fff}
+.su-card ol{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.su-card li.ok{color:var(--muted)}
+.su-card li span{display:inline-flex;align-items:center;gap:5px}
+.su-card li svg.i{width:14px;height:14px;color:#16A34A}
+.ts-table tr.ts-now td:first-child b{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:640px){
+  .ts-table,.ts-table tbody{display:block;width:100%}
+  .ts-table thead{display:none}
+  .ts-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .ts-table tr.ts-off{background:#F8FAFC}
+  .ts-table tr.ts-alert{box-shadow:inset 3px 0 0 #F59E0B}
+  .ts-table tr.ts-alert td:first-child{box-shadow:none}
+  .ts-table tr td{display:block;padding:0;border:0;background:none;min-width:0;white-space:normal}
+  .ts-table td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:500;color:var(--muted);margin-bottom:3px;line-height:1.25}
+  .ts-table td:first-child,.ts-table td.ts-notec{grid-column:1/-1}
+  .ts-table td.ts-sum{order:2}
+  .ts-table td.ts-notec{order:3}
+  .ts-table tr.ts-empty td.ts-sum,.ts-table tr.ts-empty td.ts-notec{display:none}
+  .ts-table input[type=time],.ts-table input.num-in,.ts-table input[name^="n|"]{width:100%;min-width:0;padding-left:8px;padding-right:4px}
+}
+.set-table .sw-cb{margin:0;justify-content:flex-start}
+.set-table td{vertical-align:middle}
+#f-subs + .set-sec{margin-top:22px}
+@media (max-width:640px){
+  .ts-table td:first-child{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 8px}
+  .ts-table td:first-child .ts-tag{margin-top:0}
+  .ts-table input[type=time]::-webkit-calendar-picker-indicator{display:none}   /* tapping the field opens the picker */
+  .ts-table tr{grid-template-columns:1.08fr 1.08fr 1fr}
+}

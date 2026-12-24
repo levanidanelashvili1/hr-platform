@@ -304,7 +304,7 @@
       'rcp.c.cancelled': 'is cancelled', 'rcp.c.added': 'is added', 'rcp.c.left': 'leaves', 'rcp.action': 'Do this action…', 'rcp.a.task': 'Create a task', 'rcp.a.email': 'Send email', 'rcp.target': 'For', 'rcp.t.specific': 'A specific person',
       'rcp.t.employee': 'The employee', 'rcp.t.manager': 'Their direct manager', 'rcp.targetId': 'Specific person', 'rcp.title': 'Task text', 'rcp.vars': 'Variables:', 'rcp.due': 'Due in … days', 'rcp.scope': 'This recipe applies to',
       'rcp.needsBlaze': 'needs Blaze', 'rcp.needTarget': 'Choose the person.', 'rcp.condMismatch': 'This condition does not fit the event type.',
-      'nav.schedule': 'Schedule', 'nav.timesheets': 'Timesheets', 'sg.subscription': 'Subscription', 'sg.scheduling': 'Shift Scheduling', 'sg.timesheets': 'Timesheets',
+      'nav.schedule': 'Schedule', 'nav.timesheets': 'Timesheets', 'nav.timesheetsS': 'Timesheets', 'sg.subscription': 'Subscription', 'sg.scheduling': 'Shift Scheduling', 'sg.timesheets': 'Timesheets',
       'sp.subscription': 'Modules', 'sp.schgeneral': 'General', 'sp.schgroups': 'Schedule groups', 'sp.schareas': 'Areas', 'sp.schtemplates': 'Shift templates',
       'sp.tsgeneral': 'General', 'sp.tsgroups': 'Timesheet groups', 'sp.tsovertime': 'Overtime policies', 'sp.tscats': 'Overtime categories', 'sp.tszones': 'Work zones', 'sp.tsprojects': 'Projects',
       'mod2.shifts': 'Shift Scheduling', 'mod2.timesheets': 'Timesheets', 'mod2.onboard': 'Onboarding', 'mod2.offboard': 'Offboarding',
@@ -364,7 +364,10 @@
       'ts.submit': 'Submit', 'ts.approveWithout': 'Approve without submission', 'ts.submitted': 'Timesheet submitted', 'ts.submitT': 'Submit timesheet', 'ts.toilQ': 'Hours to move to “{name}” (rest is paid)', 'ts.toilHint': 'Up to {n} h.',
       'ts.toilAll': 'All overtime goes to “{name}”.', 'ts.declineT': 'Decline timesheet', 'ts.declineSub': 'The person can correct and resubmit it. If it was already sent to accounting, tell them.', 'ts.notifyEmp': 'Notify the employee',
       'ts.approvedT': 'Timesheet approved', 'ts.declinedTask': 'Your timesheet from {from} was declined', 'ts.maxBreakW': 'Breaks capped at {n} min.', 'ts.noReduce': 'Hours below the working pattern are not allowed.', 'ts.periods': 'Periods',
-      'clk.title': 'Time clock', 'clk.in': 'Clock in', 'clk.out': 'Clock out', 'clk.since': 'Clocked in since {t}', 'clk.today': 'Today: {h}', 'clk.notYet': 'Not clocked in today', 'clk.inDone': 'Clocked in at {t}', 'clk.outDone': 'Clocked out at {t}',
+      'clk.title': 'Time clock', 'clk.locked': 'This period is already approved. Ask your manager to reopen it.', 'mod.loading': 'Loading…',
+      'set.search': 'Search settings', 'set.searchNone': 'Nothing found', 'su.title': 'What is left to set up', 'su.sub': 'A module works once these steps are done. Click a step to open its page.', 'su.left': '{n} left', 'su.open': 'See the setup steps',
+      'su.sGroup': 'Create a schedule group', 'su.sMan': 'Choose its manager', 'su.sMem': 'Add its members', 'su.sTpl': 'Add a shift template', 'su.tGroup': 'Create a timesheet group', 'su.tMan': 'Choose its manager', 'su.tMem': 'Add its members', 'su.tOt': 'Give each group an overtime policy',
+      'su.fTasks': 'Add tasks', 'su.fFlow': 'Put the tasks into a workflow', 'clk.in': 'Clock in', 'clk.out': 'Clock out', 'clk.since': 'Clocked in since {t}', 'clk.today': 'Today: {h}', 'clk.notYet': 'Not clocked in today', 'clk.inDone': 'Clocked in at {t}', 'clk.outDone': 'Clocked out at {t}',
       'rg.work': 'Shifts & timesheets', 'rep.tshours': 'Timesheet hours', 'rep.overtime': 'Overtime', 'rep.projects': 'Project hours', 'rep.shifthours': 'Shift hours',
       'sg.general': 'General', 'sg.timeoff': 'Time off', 'sg.calendar': 'Calendar', 'sg.security': 'Security',
       'sp.general': 'General', 'sp.policies': 'Policies', 'sp.allowances': 'Individual allowances', 'sp.approvers': 'Time off approvers', 'sp.calgen': 'Calendar settings', 'sp.holgroups': 'Public holiday groups',
@@ -580,7 +583,7 @@
       'rcp.c.cancelled': 'გაუქმდა', 'rcp.c.added': 'დაემატა', 'rcp.c.left': 'წავიდა', 'rcp.action': 'მოქმედება…', 'rcp.a.task': 'დავალების შექმნა', 'rcp.a.email': 'ელფოსტის გაგზავნა', 'rcp.target': 'ვისთვის', 'rcp.t.specific': 'კონკრეტული პირი',
       'rcp.t.employee': 'თავად თანამშრომელი', 'rcp.t.manager': 'მისი ხელმძღვანელი', 'rcp.targetId': 'კონკრეტული პირი', 'rcp.title': 'დავალების ტექსტი', 'rcp.vars': 'ცვლადები:', 'rcp.due': 'ვადა … დღეში', 'rcp.scope': 'რეცეპტი ეხება',
       'rcp.needsBlaze': 'Blaze სჭირდება', 'rcp.needTarget': 'აირჩიე პირი.', 'rcp.condMismatch': 'ეს პირობა მოვლენის ტიპს არ ერგება.',
-      'nav.schedule': 'განრიგი', 'nav.timesheets': 'სამუშაო დრო', 'sg.subscription': 'გამოწერა', 'sg.scheduling': 'ცვლები', 'sg.timesheets': 'სამუშაო დრო',
+      'nav.schedule': 'განრიგი', 'nav.timesheets': 'სამუშაო დრო', 'nav.timesheetsS': 'აღრიცხვა', 'sg.subscription': 'გამოწერა', 'sg.scheduling': 'ცვლები', 'sg.timesheets': 'სამუშაო დრო',
       'sp.subscription': 'მოდულები', 'sp.schgeneral': 'ზოგადი', 'sp.schgroups': 'განრიგის ჯგუფები', 'sp.schareas': 'ზონები', 'sp.schtemplates': 'ცვლის შაბლონები',
       'sp.tsgeneral': 'ზოგადი', 'sp.tsgroups': 'აღრიცხვის ჯგუფები', 'sp.tsovertime': 'ზეგანაკვეთურის წესები', 'sp.tscats': 'ზეგანაკვეთურის კატეგორიები', 'sp.tszones': 'სამუშაო ზონები', 'sp.tsprojects': 'პროექტები',
       'mod2.shifts': 'ცვლების დაგეგმვა', 'mod2.timesheets': 'სამუშაო დროის აღრიცხვა', 'mod2.onboard': 'ონბორდინგი', 'mod2.offboard': 'ოფბორდინგი',
@@ -640,7 +643,10 @@
       'ts.submit': 'გაგზავნა', 'ts.approveWithout': 'დამტკიცება გაგზავნის გარეშე', 'ts.submitted': 'აღრიცხვა გაიგზავნა', 'ts.submitT': 'აღრიცხვის გაგზავნა', 'ts.toilQ': 'რამდენი საათი გადავიდეს „{name}“-ში (დანარჩენი ანაზღაურდება)', 'ts.toilHint': 'მაქსიმუმ {n} სთ.',
       'ts.toilAll': 'მთელი ზეგანაკვეთური „{name}“-ში გადადის.', 'ts.declineT': 'აღრიცხვის უარყოფა', 'ts.declineSub': 'თანამშრომელი გაასწორებს და თავიდან გაგზავნის. თუ უკვე ბუღალტერიაში გაიგზავნა, აცნობე.', 'ts.notifyEmp': 'თანამშრომლის ინფორმირება',
       'ts.approvedT': 'აღრიცხვა დამტკიცდა', 'ts.declinedTask': 'შენი აღრიცხვა ({from}-დან) უარყოფილია', 'ts.maxBreakW': 'შესვენება შეიზღუდა {n} წთ-მდე.', 'ts.noReduce': 'გრაფიკზე ნაკლები საათის შეყვანა არ შეიძლება.', 'ts.periods': 'პერიოდები',
-      'clk.title': 'სამუშაო დრო', 'clk.in': 'მოვედი', 'clk.out': 'წავედი', 'clk.since': 'აღნიშნულია {t}-დან', 'clk.today': 'დღეს: {h}', 'clk.notYet': 'დღეს ჯერ არ აღგინიშნავს', 'clk.inDone': 'მოსვლა აღინიშნა {t}', 'clk.outDone': 'წასვლა აღინიშნა {t}',
+      'clk.title': 'სამუშაო დრო', 'clk.locked': 'ეს პერიოდი უკვე დამტკიცებულია. სთხოვე მენეჯერს, თავიდან გახსნას.', 'mod.loading': 'იტვირთება…',
+      'set.search': 'ძიება პარამეტრებში', 'set.searchNone': 'ვერაფერი მოიძებნა', 'su.title': 'რა დარჩა მოსაწყობი', 'su.sub': 'მოდული ამ ნაბიჯების შემდეგ ამუშავდება. დააჭირე ნაბიჯს და მისი გვერდი გაიხსნება.', 'su.left': 'დარჩა {n}', 'su.open': 'მოწყობის ნაბიჯები',
+      'su.sGroup': 'შექმენი განრიგის ჯგუფი', 'su.sMan': 'აირჩიე ჯგუფის მენეჯერი', 'su.sMem': 'დაამატე წევრები', 'su.sTpl': 'დაამატე ცვლის შაბლონი', 'su.tGroup': 'შექმენი აღრიცხვის ჯგუფი', 'su.tMan': 'აირჩიე ჯგუფის მენეჯერი', 'su.tMem': 'დაამატე წევრები', 'su.tOt': 'მიანიჭე თითო ჯგუფს ზეგანაკვეთურის წესი',
+      'su.fTasks': 'დაამატე დავალებები', 'su.fFlow': 'გააერთიანე დავალებები სცენარში', 'clk.in': 'მოვედი', 'clk.out': 'წავედი', 'clk.since': 'აღნიშნულია {t}-დან', 'clk.today': 'დღეს: {h}', 'clk.notYet': 'დღეს ჯერ არ აღგინიშნავს', 'clk.inDone': 'მოსვლა აღინიშნა {t}', 'clk.outDone': 'წასვლა აღინიშნა {t}',
       'rg.work': 'ცვლები და აღრიცხვა', 'rep.tshours': 'ნამუშევარი საათები', 'rep.overtime': 'ზეგანაკვეთური', 'rep.projects': 'პროექტის საათები', 'rep.shifthours': 'ცვლების საათები',
       'sg.general': 'ზოგადი', 'sg.timeoff': 'შვებულება', 'sg.calendar': 'კალენდარი', 'sg.security': 'უსაფრთხოება',
       'sp.general': 'ზოგადი', 'sp.policies': 'შვებულების ტიპები', 'sp.allowances': 'ინდივიდუალური ლიმიტები', 'sp.approvers': 'დამმტკიცებლები', 'sp.calgen': 'კალენდრის პარამეტრები', 'sp.holgroups': 'უქმეების ჯგუფები',
@@ -870,6 +876,16 @@
     var tks = {}; state.tasks.forEach(function (x) { tks[x.id] = x; }); sync('tasks', tks, TASK_FIELDS);
     var rcs = {}; state.records.forEach(function (x) { rcs[x.id] = x; }); sync('records', rcs, REC_FIELDS);
     var dls = {}; state.delegations.forEach(function (x) { if (x.id === session.userId) dls[x.id] = x; }); sync('delegations', dls, DELEG_FIELDS);
+    // approving (or declining) a timesheet locks (or frees) its days for the employee; checked by the security rules
+    var lk = {}; state.tsheets.forEach(function (x) {
+      var was = synced.tsheets[x.id], wasA = !!was && was.indexOf('["status","approved"]') >= 0;
+      if (wasA !== (x.status === 'approved')) datesIn(x.from, x.to).forEach(function (d) { lk[x.empId + '_' + d.slice(0, 7)] = x; });
+    });
+    Object.keys(lk).forEach(function (id) {
+      var x = lk[id], mo = id.slice(-7), days = [];
+      state.tsheets.forEach(function (z) { if (z.empId === x.empId && z.status === 'approved') datesIn(z.from, z.to).forEach(function (d) { if (d.slice(0, 7) === mo && days.indexOf(d) < 0) days.push(d); }); });
+      batch.set(db.collection('tlocks').doc(id), { empId: x.empId, companyId: x.companyId, days: days.sort() }); n++;
+    });
     Object.keys(MOD_COLS).forEach(function (col) { var mp = {}; state[col].forEach(function (x) { mp[x.id] = x; }); sync(col, mp, MOD_COLS[col]); });
     if (n) batch.commit().catch(function (err) { toast(t('m.saveFail', { msg: err.code || err.message })); resubscribe(); });
   }
@@ -1002,6 +1018,7 @@
   }
   function balance(empId, type, year, depth) {
     var e = emp(empId), x = polX(type), y = year || periodYear(e, type, todayIso()), pr = periodOf(e, type, y), used = 0, pend = 0, upd = '', today = todayIso();
+    if (x.basis === 'shifts') modReady(pr.a);   // days are counted by the shifts of the whole leave year
     var who = [empId]; if (x.shared && e && e.share && e.share[type]) who.push(e.share[type]);
     var monthly = x.accrual === 'month' && x.monthExpire && today >= pr.a && today <= pr.z, mo = today.slice(0, 7);
     state.leaves.forEach(function (l) {
@@ -1068,7 +1085,8 @@
     h += '<div class="dd' + (session.dd === 'user' ? ' open' : '') + '"><button class="tb-btn" data-dd="user">' + avatar(u, 'xs') + '<span>' + esc(u.name) + '</span>' + icon('down') + '</button>';
     h += '<div class="dd-menu right"><div class="dd-label"><b class="dd-name">' + esc(u.name) + '</b>' + esc(u.email) + ' · ' + t('role.' + u.role) + '</div>' +
       (installEvt ? '<a data-act="app-install">' + icon('download') + t('menu.install') + '</a>' : '') + '<a data-go="profile">' + icon('user') + t('nav.profile') + '</a>' +
-      (canSeeSchedule() ? '<a data-go="schedule" class="dd-phone">' + icon('clock') + t('nav.schedule') + '</a>' : '') + (canSeeTs() ? '<a data-go="timesheets" class="dd-phone">' + icon('timer') + t('nav.timesheets') + '</a>' : '') +
+      ['calendar', 'company', 'schedule', 'timesheets'].filter(function (v) { return tabIds().indexOf(v) < 0 && (v !== 'schedule' || canSeeSchedule()) && (v !== 'timesheets' || canSeeTs()); })
+        .map(function (v) { return '<a data-go="' + v + '" class="dd-phone">' + icon(NAV.filter(function (n) { return n.id === v; })[0].icon) + t('nav.' + v) + '</a>'; }).join('') +
       (canReports() ? '<a data-go="reports" class="dd-phone">' + icon('chart') + t('nav.reports') + '</a>' : '') + (showSettings() ? '<a data-go="settings" class="dd-phone">' + icon('gear') + t('nav.settings') + '</a>' : '') +
       '<div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
     if (hasSwitcher()) {
@@ -1096,15 +1114,22 @@
     $('side').innerHTML = h;
   }
   /* phones and tablets in portrait: bottom tab bar (shown by CSS up to 900px wide, or a phone turned sideways; the side bar is hidden there) */
-  var TABS = ['dashboard', 'calendar', 'timeoff', 'company', 'profile'];
+  // people who work with a rota or timesheets get those in the bar; what makes room for them moves to the profile menu
+  function tabIds() {
+    var u = me(), has = function (k) { return (u[k] || []).length > 0; };
+    var s0 = canSeeSchedule() && (has('sgroups') || has('sgManage')), w0 = canSeeTs() && (!!u.tgroup || has('tgManage') || has('pmanage'));
+    if (s0 && w0) return ['dashboard', 'schedule', 'timesheets', 'timeoff', 'profile'];
+    if (s0 || w0) return ['dashboard', 'calendar', s0 ? 'schedule' : 'timesheets', 'timeoff', 'profile'];
+    return ['dashboard', 'calendar', 'timeoff', 'company', 'profile'];
+  }
   function renderTabbar() {
     var bar = $('tabbar');
     if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; document.body.appendChild(bar); }
     var cnt = pendingForMe().length;
-    bar.innerHTML = TABS.map(function (id) {
+    bar.innerHTML = tabIds().map(function (id) {
       var n = NAV.filter(function (x) { return x.id === id; })[0];
       var active = session.view === id && (id !== 'profile' || session.profileId === session.userId);
-      return '<a data-go="' + id + '" class="' + (active ? 'active' : '') + '"><span class="tab-ic">' + icon(n.icon) + (id === 'timeoff' && cnt ? '<span class="tab-badge">' + cnt + '</span>' : '') + '</span><span class="tab-l">' + t(id === 'profile' ? 'nav.profileS' : 'nav.' + id) + '</span></a>';
+      return '<a data-go="' + id + '" class="' + (active ? 'active' : '') + '"><span class="tab-ic">' + icon(n.icon) + (id === 'timeoff' && cnt ? '<span class="tab-badge">' + cnt + '</span>' : '') + '</span><span class="tab-l">' + t(id === 'profile' ? 'nav.profileS' : id === 'timesheets' ? 'nav.timesheetsS' : 'nav.' + id) + '</span></a>';
     }).join('');
   }
   function themeCompany() { var c = company(curCompany()); return c && c.primary ? c : null; }
@@ -1797,7 +1822,7 @@
   }
   function vSchedule() {
     var gs = visibleGroups(), sc = session.sch = session.sch || {};
-    if (!gs.length) return '<div class="co-head"><h1>' + t('nav.schedule') + '</h1></div><div class="wcard"><div class="empty">' + t(isAdmin() ? 'sch.noGroupsAdmin' : 'sch.noGroups') + '</div></div>';
+    if (!gs.length) return '<div class="co-head"><h1>' + t('nav.schedule') + '</h1></div><div class="wcard"><div class="empty">' + t(isAdmin() ? 'sch.noGroupsAdmin' : 'sch.noGroups') + (showSettings() && isAdmin() ? '<br><br><button type="button" class="btn" data-act="open-set" data-page="subscription">' + t('su.open') + '</button>' : '') + '</div></div>';
     if (!sc.group || !gs.some(function (g) { return g.id === sc.group; })) sc.group = gs[0].id;
     var g = schGroup(sc.group), man = schedMan(g.id), u = me(), P = schPeriod(), days = datesIn(P.from, P.to), today = todayIso();
     var drafts = state.shifts.filter(function (sh) { return !sh.published && mySchedGroups().some(function (x) { return x.id === sh.groupId; }); }).length;
@@ -1808,6 +1833,7 @@
       '<select id="sch-period" class="sel">' + [['week', 'sch.week'], ['2w', 'sch.2w'], ['month', 'sch.month']].map(function (x) { return opt(x[0], t(x[1]), P.per); }).join('') + '</select>' +
       '<select id="sch-area" class="sel">' + opt('', t('sch.allAreas'), sc.area || '') + (orgCfg.sched.areas || []).map(function (a) { return opt(a.id, a.name, sc.area || ''); }).join('') + '</select>' +
       '<div class="sc-pnav"><button class="btn icon outline" data-act="sch-prev">' + icon('left') + '</button><span class="sc-range">' + fmtNum(P.from) + ' – ' + fmtNum(P.to) + '</span><button class="btn icon outline" data-act="sch-next">' + icon('right') + '</button><a class="ul" data-act="sch-today">' + t('b.today') + '</a></div></div>';
+    if (!modReady(addDays(P.from.slice(0, 7) + '-01', -14))) return h + loadingHtml();
     var rows = groupMembers(g.id), showAll = man;
     h += '<div class="sc-wrap"><table class="sc sch"><tr class="sc-group"><th class="sc-name">' + esc(g.name) + '</th>' + days.map(function (d) { var hol = holidayName(d); return '<th class="' + (isWeekend(parse(d).getDay()) ? 'wk' : '') + (hol ? ' hol' : '') + (d === today ? ' today' : '') + '"' + (hol ? ' title="' + esc(hol) + '"' : '') + '>' + fmtDate(parse(d), 'wd') + '<br>' + d.slice(8) + '</th>'; }).join('') + '</tr>';
     if (g.open) h += '<tr class="sch-open"><th class="sc-name">' + t('sch.openShifts') + '</th>' + days.map(function (d) {
@@ -1978,6 +2004,7 @@
     var e = people.filter(function (x) { return x.id === st.emp; })[0] || people[0]; st.emp = e.id;
     var cur = tsPeriodOf(todayIso()), P = tsPeriodOf(st.day || todayIso()), approver = tsApprover(e), self = e.id === u.id;
     if (!orgCfg.ts.future && self && !approver && P.from > cur.from) P = cur;
+    if (!modReady(P.from)) return loadingHtml();   // never offer empty days for hours that exist but are not loaded yet
     var R = calcSheet(e, P.from, P.to), sheet = sheetOf(e.id, P.from), status = sheet ? sheet.status : 'open', edit = tsEditable(e, P.from), c = orgCfg.ts;
     if (self && c.autoAway && !sheet && R.rows.every(function (r) { return r.leave || !r.exp; }) && R.rows.some(function (r) { return r.leave; }) && P.to < todayIso()) setTimeout(function () { submitSheet(e, P, R, 0, true); }, 0);
     var h = '<div class="ts-layout">';
@@ -1990,12 +2017,12 @@
       var x = r.entry || {}, v = r.entry || r.pre || {}, clocked = Array.isArray(x.clocks) && x.clocks.length, canClockEdit = isAdmin() || approver || c.empEditClock;
       var alert = (c.alertDiff && r.worked !== r.exp && (r.worked || r.exp)) || (c.alertMore && r.worked > r.exp) || (+c.alertOver && r.worked > +c.alertOver * 60);
       var dis = !edit || (clocked && !canClockEdit) || (!c.editDays && self && !approver) ? ' disabled' : '';
-      return '<tr class="' + (r.exp ? '' : 'ts-off') + (r.pre && !r.entry ? ' ts-pre' : '') + (alert ? ' ts-alert' : '') + '"><td><b>' + fmtDate(parse(r.day), 'wd') + ' ' + fmtDM(r.day) + '</b>' + (r.leave ? '<div class="ts-tag" style="--c:' + leaveLook(r.leave).c + '">' + esc(leaveLook(r.leave).name) + '</div>' : '') + (r.hol ? '<div class="ts-tag hol">' + esc(r.hol.name) + '</div>' : '') + (clocked ? '<div class="ts-tag clk">' + icon('timer') + ' ' + x.clocks.map(function (k) { return esc(k.in) + '–' + esc(k.out || '…'); }).join(', ') + '</div>' : '') + '</td>' +
-        (c.showContract !== false ? '<td>' + (r.exp ? hhmm(r.exp) : '—') + '</td>' : '') +
-        '<td><input type="time" name="s|' + r.day + '" value="' + esc(v.start || '') + '"' + dis + '></td><td><input type="time" name="e|' + r.day + '" value="' + esc(v.end || '') + '"' + dis + '></td>' +
-        '<td><input type="number" class="num-in" min="0" max="' + (+c.maxBreak || 600) + '" name="b|' + r.day + '" value="' + (v.brk || v.brk === 0 ? v.brk : '') + '"' + dis + ' placeholder="0"></td><td><b>' + (r.worked ? hhmm(r.worked) : '—') + '</b></td>' +
-        (c.showDiff !== false ? '<td class="' + (r.worked - r.exp > 0 ? 'pos' : r.worked - r.exp < 0 ? 'neg' : '') + '">' + (r.worked || r.exp ? hhmm(r.worked - r.exp) : '') + '</td>' : '') +
-        (c.comments ? '<td><input name="n|' + r.day + '" maxlength="200" value="' + esc(x.note || '') + '"' + (edit ? '' : ' disabled') + '></td>' : '') + '</tr>';
+      return '<tr class="' + (r.exp ? '' : 'ts-off') + (r.exp || r.worked ? '' : ' ts-empty') + (r.day === todayIso() ? ' ts-now' : '') + (r.pre && !r.entry ? ' ts-pre' : '') + (alert ? ' ts-alert' : '') + '"><td><b>' + fmtDate(parse(r.day), 'wd') + ' ' + fmtDM(r.day) + '</b>' + (r.leave ? '<div class="ts-tag" style="--c:' + leaveLook(r.leave).c + '">' + esc(leaveLook(r.leave).name) + '</div>' : '') + (r.hol ? '<div class="ts-tag hol">' + esc(r.hol.name) + '</div>' : '') + (clocked ? '<div class="ts-tag clk">' + icon('timer') + ' ' + x.clocks.map(function (k) { return esc(k.in) + '–' + esc(k.out || '…'); }).join(', ') + '</div>' : '') + '</td>' +
+        (c.showContract !== false ? '<td class="ts-sum" data-l="' + esc(t('ts.contract')) + '">' + (r.exp ? hhmm(r.exp) : '—') + '</td>' : '') +
+        '<td data-l="' + esc(t('sch.start')) + '"><input type="time" name="s|' + r.day + '" value="' + esc(v.start || '') + '"' + dis + '></td><td data-l="' + esc(t('sch.end')) + '"><input type="time" name="e|' + r.day + '" value="' + esc(v.end || '') + '"' + dis + '></td>' +
+        '<td data-l="' + esc(t('ts.brk')) + '"><input type="number" class="num-in" min="0" max="' + (+c.maxBreak || 600) + '" name="b|' + r.day + '" value="' + (v.brk || v.brk === 0 ? v.brk : '') + '"' + dis + ' placeholder="0"></td><td class="ts-sum" data-l="' + esc(t('ts.worked')) + '"><b>' + (r.worked ? hhmm(r.worked) : '—') + '</b></td>' +
+        (c.showDiff !== false ? '<td data-l="' + esc(t('ts.diff')) + '" class="ts-sum ' + (r.worked - r.exp > 0 ? 'pos' : r.worked - r.exp < 0 ? 'neg' : '') + '">' + (r.worked || r.exp ? hhmm(r.worked - r.exp) : '') + '</td>' : '') +
+        (c.comments ? '<td class="ts-notec" data-l="' + esc(t('set.note')) + '"><input name="n|' + r.day + '" maxlength="200" value="' + esc(x.note || '') + '"' + (edit ? '' : ' disabled') + '></td>' : '') + '</tr>';
     }).join('') + '</tbody></table></div>';
     var showOt = c.showOt !== false && (!R.hidden || approver);
     h += '<div class="ts-totals"><div><span>' + t('ts.totalWorked') + '</span><b>' + hhmm(R.worked) + '</b></div>' + (c.showContract !== false ? '<div><span>' + t('ts.contract') + '</span><b>' + hhmm(R.contract) + '</b></div>' : '') + (c.showDiff !== false ? '<div><span>' + t('ts.diff') + '</span><b>' + hhmm(R.diff) + '</b></div>' : '') +
@@ -2043,6 +2070,8 @@
   function distM(a, b, c, d) { var R0 = 6371000, r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2), h = x * x + Math.cos(a * r) * Math.cos(c * r) * y * y; return 2 * R0 * Math.asin(Math.sqrt(h)); }
   function doClock(pos) {
     var u = me(), day = todayIso(), id = u.id + '_' + day, x = tEntry(u.id, day), t0 = nowHM();
+    if (tsStatus(u, tsPeriodOf(day).from) === 'approved') { alert(t('clk.locked')); return; }
+    if (!modReady(day)) { alert(t('mod.loading')); return; }
     if (!x) { x = { id: id, empId: u.id, companyId: u.companyId, date: day, start: '', end: '', brk: 0, clocks: [], note: '', by: u.id }; state.time.push(x); }
     x.clocks = Array.isArray(x.clocks) ? x.clocks.slice() : [];
     var last = x.clocks[x.clocks.length - 1];
@@ -2053,6 +2082,7 @@
   /* ---- project timesheets ---- */
   function myProjects() { var u = me(); return (orgCfg.ts.projects || []).filter(function (pj) { return pj.active !== false && subOn('timesheets', pj.companyId) && ((pj.members || []).indexOf(u.id) >= 0 || (u.pmanage || []).indexOf(pj.id) >= 0 || isAdmin()); }); }
   function projectsView() {
+    if (!modReady(tsPeriodOf((session.ts || {}).day || todayIso()).from)) return loadingHtml();
     var u = me(), P = tsPeriodOf((session.ts || {}).day || todayIso()), mine = state.ptime.filter(function (x) { return x.empId === u.id && x.date >= P.from && x.date <= P.to; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     var pjs = myProjects().filter(function (pj) { return (pj.members || []).indexOf(u.id) >= 0; }), managed = (orgCfg.ts.projects || []).filter(function (pj) { return (u.pmanage || []).indexOf(pj.id) >= 0 || isAdmin(); });
     var h = '<div class="ts-head"><div class="sc-pnav"><button class="btn icon outline" data-act="ts-prev">' + icon('left') + '</button><span class="sc-range">' + fmtNum(P.from) + ' – ' + fmtNum(P.to) + '</span><button class="btn icon outline" data-act="ts-next">' + icon('right') + '</button></div></div>';
@@ -2109,7 +2139,7 @@
   }
   function customColName(c) { if (c.indexOf('cf:') === 0) { var cf = (orgCfg.customFields || []).filter(function (z) { return z.id === c.slice(3); })[0]; return cf ? cf.name : c; } return t('rcol.' + c); }
   function reportData(kind) {
-    var today = todayIso(), y = curYear(), emps = activeEmps().slice().sort(function (a, b) { return a.name.localeCompare(b.name); }), lim = activeLT(), cols = [], rows = [], extra = '';
+    var today = todayIso(), y = curYear(), emps = activeEmps().slice().sort(function (a, b) { return a.name.localeCompare(b.name); }), lim = activeLT(), cols = [], rows = [], extra = '', wait = false;
     var LV = state.leaves.filter(function (l) { return inScope(emp(l.empId)); }), REC = state.records.filter(function (r) { return inScope(emp(r.empId)); });
     if (kind === 'headcount') {
       var by = session.repBy || 'team', fn = { team: function (e) { return label(e.dept || '—'); }, location: function (e) { return label(e.location || '—'); }, status: function (e) { return statusName(e.empType || 'full'); },
@@ -2229,7 +2259,7 @@
       cols = [t('f.name'), t('rc.f.name'), t('rc.f.date'), t('rc.f.expires'), t('rc.f.cost'), t('to.status')];
       rows = REC.filter(function (r) { return r.kind === 'training'; }).sort(function (a, b) { return ((a.data || {}).expires || '9') < ((b.data || {}).expires || '9') ? -1 : 1; }).map(function (r) { var d = r.data || {}; return [emName(r.empId), d.name || '', fmtNum(d.date), fmtNum(d.expires), d.cost == null ? '' : d.cost, d.expires ? (d.expires < today ? t('rc.expired') : d.expires <= addDays(today, 30) ? t('rep.expiring') : t('rep.valid')) : '']; });
     } else if (kind === 'tshours') {
-      var Pr = tsPeriodOf(session.repDay || todayIso());
+      var Pr = tsPeriodOf(session.repDay || todayIso()); wait = !modReady(Pr.from);
       cols = [t('f.name'), t('cos.company'), t('ts.totalWorked'), t('ts.contract'), t('ts.diff'), t('ts.overtime'), t('to.status')];
       rows = emps.filter(function (e) { return e.tgroup && subOn('timesheets', e.companyId); }).map(function (e) { var R = calcSheet(e, Pr.from, Pr.to); return [e.name, companyName(e.companyId), minsToH(R.worked), minsToH(R.contract), minsToH(R.diff), minsToH(R.ot), t('ts.st.' + tsStatus(e, Pr.from))]; });
       extra = '<div class="rep-filters"><div class="sc-pnav"><button class="btn icon outline" data-act="rep-tsprev">' + icon('left') + '</button><span class="sc-range">' + fmtNum(Pr.from) + ' – ' + fmtNum(Pr.to) + '</span><button class="btn icon outline" data-act="rep-tsnext">' + icon('right') + '</button></div></div>';
@@ -2242,13 +2272,13 @@
       rows = Object.keys(byE).map(function (eid) { var b0 = byE[eid]; return [emName(eid), b0.n, minsToH(b0.ot)].concat(used.map(function (c) { return minsToH(b0.cats[c] || 0); }), [Math.round(b0.toil * 100) / 100]); }).sort(function (a, b) { return b[2] - a[2]; });
       extra = rangePicker(a3, z3) + '<div class="muted sub">' + t('ot.repSub') + '</div>';
     } else if (kind === 'projects') {
-      var f4 = session.led || {}, a4 = f4.from || (y + '-01-01'), z4 = f4.to || (y + '-12-31'), agg = {};
+      var f4 = session.led || {}, a4 = f4.from || (y + '-01-01'), z4 = f4.to || (y + '-12-31'), agg = {}; wait = !modReady(a4);
       state.ptime.filter(function (x) { return (x.status === 'approved' || x.status === 'submitted') && inScope(emp(x.empId)) && x.date >= a4 && x.date <= z4; }).forEach(function (x) { var k = x.project + '|' + (x.pkg || '') + '|' + x.empId; var g0 = agg[k] = agg[k] || { h: 0, ap: 0 }; g0.h += +x.hours; if (x.status === 'approved') g0.ap += +x.hours; });
       cols = [t('pj.project'), t('pj.pkg'), t('f.name'), t('pj.hours'), t('pj.approvedH')];
       rows = Object.keys(agg).map(function (k) { var q = k.split('|'); return [(project(q[0]) || {}).name || q[0], q[1], emName(q[2]), Math.round(agg[k].h * 100) / 100, Math.round(agg[k].ap * 100) / 100]; }).sort(function (a, b) { return (a[0] + a[1]).localeCompare(b[0] + b[1]); });
       extra = rangePicker(a4, z4);
     } else if (kind === 'shifthours') {
-      var f5 = session.led || {}, a5 = f5.from || iso(new Date(y, today.slice(5, 7) - 1, 1)), z5 = f5.to || iso(new Date(y, +today.slice(5, 7), 0)), agg5 = {};
+      var f5 = session.led || {}, a5 = f5.from || iso(new Date(y, today.slice(5, 7) - 1, 1)), z5 = f5.to || iso(new Date(y, +today.slice(5, 7), 0)), agg5 = {}; wait = !modReady(a5);
       state.shifts.filter(function (x) { return x.published && x.date >= a5 && x.date <= z5; }).forEach(function (x) {
         var takers = x.empId ? [x.empId] : (x.takers || []); takers.forEach(function (eid) { if (!inScope(emp(eid))) return; var g1 = agg5[eid] = agg5[eid] || { n: 0, m: 0, night: 0, wk: 0 }, mins = shiftMins(x); g1.n++; g1.m += mins; g1.night += nightMins(x); if (isWeekend(parse(x.date).getDay())) g1.wk += mins; }); });
       cols = [t('f.name'), t('sch.scheduledShifts'), t('sch.scheduledHours'), t('sch.nightHours'), t('sch.weekendHours')];
@@ -2259,7 +2289,7 @@
       rows = (state.logins || []).filter(function (x) { var e = emp(x.email); return !e || inScope(e); }).map(function (x) { return [emName(x.email), x.email, (x.at || '').replace('T', ' ').slice(0, 16), x.ua || '']; });
       if (!isAdmin()) extra = '<div class="muted sub">' + t('rep.accessAdmins') + '</div>';
     }
-    return { cols: cols, rows: rows, extra: extra };
+    return { cols: cols, rows: wait ? [] : rows, extra: extra, wait: wait };
   }
   function yearPicker(v) { return '<div class="rep-filters"><select id="rep-year" class="sel">' + [curYear() - 2, curYear() - 1, curYear(), curYear() + 1].map(function (x) { return opt(x, x, v); }).join('') + '</select></div>'; }
   function rangePicker(from, to) { return '<div class="rep-filters">' + fld(t('set.from'), '<input type="date" id="led-from" class="w-date" value="' + esc(from) + '">') + fld(t('set.to'), '<input type="date" id="led-to" class="w-date" value="' + esc(to) + '">') + '</div>'; }
@@ -2305,7 +2335,8 @@
         barsHtml(t('rep.byTeam'), countBy(activeEmps(), function (e) { return (curCompany() ? '' : companyName(e.companyId) + ' · ') + label(e.dept || '—'); }));
     } else {
       var r = reportData(kind);
-      body = r.extra + '<div class="muted rep-count">' + t('rep.rows', { n: r.rows.length }) + '</div>' + (r.rows.length ? '<div class="wcard flush rep-wrap"><table class="list rep-table"><thead><tr>' + r.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      if (r.wait) body = r.extra + loadingHtml();
+      else body = r.extra + '<div class="muted rep-count">' + t('rep.rows', { n: r.rows.length }) + '</div>' + (r.rows.length ? '<div class="wcard flush rep-wrap"><table class="list rep-table"><thead><tr>' + r.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
         r.rows.map(function (row) { return '<tr>' + row.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' : '<div class="wcard"><div class="empty">' + t('rep.empty') + '</div></div>');
     }
     return '<div class="co-head"><h1>' + t('nav.reports') + '</h1>' + (kind !== 'overview' ? '<button class="btn outline" data-act="rep-export">' + icon('download') + t('rep.export') + '</button>' : '') + '</div>' +
@@ -2385,8 +2416,51 @@
     }).join('');
     var pick = '<select id="set-page" class="set-pick">' + tree.map(function (grp) {
       return '<optgroup label="' + esc(t('sg.' + grp.g)) + '">' + grp.pages.map(function (pg) { return opt(pg, t('sp.' + pg), cur); }).join('') + '</optgroup>'; }).join('') + '</select>';
-    return '<div class="co-head"><h1>' + t('nav.settings') + '</h1></div><div class="set-layout"><nav class="set-nav">' + nav + '</nav><section class="set-body">' + pick +
+    return '<div class="co-head"><h1>' + t('nav.settings') + '</h1></div><div class="set-layout"><nav class="set-nav"><input type="search" id="set-q" class="set-q" autocomplete="off" placeholder="' + esc(t('set.search')) + '" aria-label="' + esc(t('set.search')) + '">' + nav + '<div class="empty set-none" hidden>' + t('set.searchNone') + '</div></nav><section class="set-body">' + pick +
       '<h2 class="set-title">' + t('sp.' + cur) + '</h2>' + SET_PAGES[cur]() + '</section></div>';
+  }
+  // finds pages by name (Georgian or English), by group, and from three letters also by the headings and field names on them
+  var setWords = null;
+  function setFind(q) {
+    q = q.trim().toLowerCase(); var nav = document.querySelector('.set-nav'); if (!nav) return;
+    if (setWords && setWords._lang !== lang) setWords = null;
+    if (q.length >= 3 && !setWords) {
+      setWords = { _lang: lang }; Object.keys(SET_PAGES).forEach(function (pg) {
+        if (pg === 'massedit') return;
+        try { var d = document.createElement('template'); d.innerHTML = SET_PAGES[pg](); setWords[pg] = [].map.call(d.content.querySelectorAll('h3, th, .fld > label, .set-sec > .sub, .sub'), function (x) { return x.textContent; }).join(' ').toLowerCase(); } catch (e) { setWords[pg] = ''; }
+      });
+    }
+    var any = false;
+    [].forEach.call(nav.querySelectorAll('.sn-g'), function (g) {
+      var gHit = !!q && g.querySelector('.sn-gt').textContent.toLowerCase().indexOf(q) >= 0, seen = false;
+      [].forEach.call(g.querySelectorAll('a'), function (a) {
+        var pg = a.getAttribute('data-setpage'), names = [I18N.en['sp.' + pg], I18N.ka['sp.' + pg]].join(' ').toLowerCase();
+        var hit = !q || gHit || names.indexOf(q) >= 0 || (q.length >= 3 && ((setWords || {})[pg] || '').indexOf(q) >= 0);
+        a.hidden = !hit; if (hit) { seen = true; any = true; }
+      });
+      g.hidden = !seen;
+    });
+    nav.querySelector('.set-none').hidden = any;
+  }
+  // what is left to do before a module can be used; [text, done, settings page]
+  function setupSteps(mod, cid) {
+    var inC = function (l) { return (l || []).filter(function (x) { return x.companyId === cid; }); }, ppl = allActive();
+    var hasG = function (f, gs) { return ppl.some(function (e) { var v = e[f]; return gs.some(function (g) { return Array.isArray(v) ? v.indexOf(g.id) >= 0 : v === g.id; }); }); };
+    if (mod === 'shifts') { var a = inC(orgCfg.sched.groups); return [['su.sGroup', a.length > 0, 'schgroups'], ['su.sMan', hasG('sgManage', a), 'schgroups'], ['su.sMem', hasG('sgroups', a), 'schgroups'], ['su.sTpl', (orgCfg.sched.templates || []).length > 0, 'schtemplates']]; }
+    if (mod === 'timesheets') { var b = inC(orgCfg.ts.groups); return [['su.tGroup', b.length > 0, 'tsgroups'], ['su.tMan', hasG('tgManage', b), 'tsgroups'], ['su.tMem', hasG('tgroup', b), 'tsgroups'], ['su.tOt', b.length > 0 && b.every(function (g) { return !!otPolicyForGroup(g.id); }), 'tsovertime']]; }
+    var c = mod === 'onboard' ? orgCfg.onboard : orgCfg.offboard, pre = mod === 'onboard' ? 'on' : 'off';
+    return [['su.fTasks', (c.tasks || []).length > 0, pre + 'tasks'], ['su.fFlow', (c.flows || []).length > 0, pre + 'flows']];
+  }
+  function setupCards() {
+    var out = []; SUB_MODS.forEach(function (m) {
+      var on = state.companies.filter(function (co) { return subOn(m[0], co.id); });
+      // onboarding and offboarding tasks are shared by all companies: one card for all of them
+      if (on.length && (m[0] === 'onboard' || m[0] === 'offboard')) on = [{ id: on[0].id, name: on.map(function (co) { return co.name; }).join(', ') }];
+      on.forEach(function (co) { var st = setupSteps(m[0], co.id), left = st.filter(function (x) { return !x[1]; }).length; if (!left) return;
+      out.push('<div class="su-card"><b>' + t('mod2.' + m[0]) + ' · ' + esc(co.name) + '</b><div class="muted">' + t('su.left', { n: left }) + '</div><ol>' + st.map(function (x) {
+        return '<li class="' + (x[1] ? 'ok' : '') + '">' + (x[1] ? '<span>' + icon('check') + t(x[0]) + '</span>' : '<a class="ul" data-setpage="' + x[2] + '">' + t(x[0]) + '</a>') + '</li>'; }).join('') + '</ol></div>');
+    }); });
+    return out.length ? '<section class="set-sec"><h3>' + t('su.title') + '</h3><div class="muted sub">' + t('su.sub') + '</div><div class="su-cards">' + out.join('') + '</div></section>' : '';
   }
   function setGeneral() {
     var g = orgCfg.general || {};
@@ -2592,9 +2666,8 @@
     return '<div class="muted sub">' + t('sub.sub') + '</div><form id="f-subs"><div class="wcard flush rep-wrap"><table class="list rep-table set-table"><thead><tr><th>' + t('cos.company') + '</th>' + SUB_MODS.map(function (m) { return '<th>' + t('mod2.' + m[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       state.companies.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b></td>' + SUB_MODS.map(function (m) { return '<td><label class="cb sw-cb"><input type="checkbox" name="' + m[0] + '|' + esc(c.id) + '"' + (subOn(m[0], c.id) ? ' checked' : '') + '> ' + t('sub.on') + '</label></td>'; }).join('') + '</tr>'; }).join('') +
       '</tbody></table></div><div class="sub-cards">' + SUB_MODS.map(function (m) { return '<div class="kpi"><div class="kpi-l"><b>' + t('mod2.' + m[0]) + '</b></div><div class="kpi-s">' + t(m[1]) + '</div></div>'; }).join('') + '</div>' +
-      '<div class="set-save"><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
+      '<div class="set-save"><button class="btn" type="submit">' + t('f.save') + '</button></div></form>' + setupCards();
   }
-
   function polRuleSel(name, cur, opts) { return '<select name="' + name + '">' + opts.map(function (o) { return opt(o, t('sch.rule.' + o), cur || opts[0]); }).join('') + '</select>'; }
   function setSchGeneral() {
     var c = orgCfg.sched;
@@ -3039,6 +3112,7 @@
       if (+x.evAfter && to > addDays(r.event, +x.evAfter)) { alert(t('m.evAfter', { n: +x.evAfter })); return; }
     }
     if (x.rep && x.repReq && !r.rep) { alert(t('m.repReq')); return; }
+    if (subOn('shifts', e.companyId) && !modReady(from)) { alert(t('mod.loading')); return; }
     var shRule = (orgCfg.sched.ruleBook || {})[r.type] || 'allow', onShifts = subOn('shifts', e.companyId) ? state.shifts.filter(function (sh) { return sh.empId === e.id && sh.published && sh.date >= from && sh.date <= to; }) : [];
     if (onShifts.length && shRule === 'deny' && !forOther) { alert(t('sch.e.bookDeny', { n: onShifts.length })); return; }
     var over = reqYears(r).filter(function (q) { var bb = balance(e.id, r.type, q.y); return bb.left != null && q.days > bb.left; })[0];
@@ -3335,6 +3409,7 @@
       case 'sch-prev': case 'sch-next': { var P2 = schPeriod(), dir = act === 'sch-prev' ? -1 : 1; session.sch.start = P2.per === 'month' ? iso(new Date(+P2.from.slice(0, 4), +P2.from.slice(5, 7) - 1 + dir, 1)) : addDays(P2.from, dir * (P2.per === '2w' ? 14 : 7)); render(); break; }
       case 'sch-today': session.sch.start = iso(weekStart(new Date())); render(); break;
       case 'ts-prev': case 'ts-next': { session.ts = session.ts || {}; var Pt = tsPeriodOf(session.ts.day || todayIso()); session.ts.day = act === 'ts-prev' ? addDays(Pt.from, -1) : addDays(Pt.to, 1); render(); break; }
+      case 'open-set': if (showSettings()) { session.setPage = x.getAttribute('data-page'); go('settings'); } break;
       case 'ts-today': session.ts.day = todayIso(); render(); break;
       case 'rep-tsprev': case 'rep-tsnext': { var Pq2 = tsPeriodOf(session.repDay || todayIso()); session.repDay = act === 'rep-tsprev' ? addDays(Pq2.from, -1) : addDays(Pq2.to, 1); render(); break; }
       case 'ts-submit': { var cx = tsCtx(); if (cx.e.id !== session.userId) break; openModal(submitForm(cx.e, cx.P, cx.R)); break; }
@@ -3515,6 +3590,7 @@
   document.addEventListener('input', function (ev) {
     var id = ev.target.id;
     if (id === 'emp-search') { updateSearch(ev.target.value); return; }
+    if (id === 'set-q') { setFind(ev.target.value); return; }
     if (id === 'cal-q' || id === 'bal-q') {
       if (id === 'cal-q') session.calQ = ev.target.value; else session.balQ = ev.target.value;
       var pos = ev.target.selectionStart;
@@ -4082,7 +4158,7 @@
     unsubs.forEach(function (u) { u(); }); unsubs = [];
     Object.keys(pSubs).forEach(function (id) { pSubs[id](); }); pSubs = {}; personalReady = {};
     ready = {}; started = false; state = { employees: [], leaves: [], personal: {}, companies: [], posts: [], tasks: [], records: [], delegations: [], logins: [], shifts: [], avail: [], time: [], tsheets: [], ptime: [] }; applyOrg(null); synced = { employees: {}, personal: {}, leaves: {}, companies: {}, posts: {}, tasks: {}, records: {}, delegations: {}, shifts: {}, avail: {}, time: {}, tsheets: {}, ptime: {} };
-    Object.keys(mSubs).forEach(function (k) { mSubs[k](); }); mSubs = {}; mParts = {};
+    Object.keys(mSubs).forEach(function (k) { mSubs[k].forEach(function (u) { u(); }); }); mSubs = {}; mParts = {}; modBase = []; modRanges = [];
     Object.keys(rSubs).forEach(function (k) { rSubs[k](); }); rSubs = {}; recParts = {};
     Object.keys(tSubs).forEach(function (k) { tSubs[k](); }); tSubs = {}; taskParts = {};
   }
@@ -4157,7 +4233,47 @@
     synced[col] = {}; all.forEach(function (d) { synced[col][d.id] = canon(pick(d.data(), MOD_COLS[col])); });
     if (started) dataChanged();
   }
-  function modQ(col, key, q) { return q.onSnapshot(function (snap) { setModPart(col, key, snap.docs); }, function () { setModPart(col, key, []); }); }
+  // Shifts, availability, hours and project hours pile up day by day, so only the last months are loaded at sign-in; older
+  // months load when a screen asks for them (modReady). Timesheet periods are few and feed leave balances: always loaded.
+  var MOD_DATED = { shifts: 1, avail: 1, time: 1, ptime: 1 }, modBase = [], modRanges = [];
+  function monthBack(day, n) { var d = parse(day); return iso(new Date(d.getFullYear(), d.getMonth() - n, 1)); }
+  function modQ(col, key, q) {
+    if (!MOD_DATED[col]) return q.onSnapshot(function (snap) { setModPart(col, key, snap.docs); }, function () { setModPart(col, key, []); });
+    var base = { col: col, key: key, q: q, uns: [], full: false }; modBase.push(base);
+    modRanges.forEach(function (r) { modLoad(base, r); });
+    // hours waiting for a project manager stay in view however old they are
+    if (col === 'ptime') base.uns.push(q.where('status', '==', 'submitted').onSnapshot(function (snap) { setModPart(col, key + '@wait', snap.docs); }, function () {}));
+    return function () {
+      base.uns.forEach(function (u) { u(); }); base.uns = []; modBase = modBase.filter(function (x) { return x !== base; });
+      if (mParts[col]) Object.keys(mParts[col]).forEach(function (k) { if (k.indexOf(key + '@') === 0) delete mParts[col][k]; });
+    };
+  }
+  function modLoad(base, r) {
+    if (base.full) return;
+    var k = base.key + '@' + r.from, waiting = true, q = base.q.where('date', '>=', r.from); if (r.to) q = q.where('date', '<', r.to);
+    function done() { if (waiting) { waiting = false; r.wait--; } }
+    r.wait++;
+    base.uns.push(q.onSnapshot(function (snap) {
+      if (waiting && !snap.docs.length && snap.metadata && snap.metadata.fromCache) return;   // offline: not known to be empty
+      done(); setModPart(base.col, k, snap.docs);
+    }, function (err) {
+      if (err && err.code === 'failed-precondition') {   // the index is still being built: load without the date limit meanwhile
+        if (base.full) { done(); return; }
+        base.full = true;
+        base.uns.push(base.q.onSnapshot(function (snap) { done(); setModPart(base.col, base.key + '@full', snap.docs); }, function () { done(); setModPart(base.col, base.key + '@full', []); }));
+        return;
+      }
+      done(); setModPart(base.col, k, []);
+    }));
+  }
+  // is everything from this day on loaded? If not, starts loading it; the screen redraws when it arrives
+  function modReady(day) {
+    if (!modRanges.length) return true;
+    var last = modRanges[modRanges.length - 1];
+    if (day < last.from) { var r = { from: monthBack(day, 1), to: last.from, wait: 0 }; modRanges.push(r); modBase.slice().forEach(function (b) { modLoad(b, r); }); }
+    return modRanges.every(function (x) { return x.wait <= 0 || (x.to && x.to <= day); });
+  }
+  function loadingHtml() { return '<div class="wcard"><div class="empty">' + t('mod.loading') + '</div></div>'; }
   // people whose time records I see as a timesheet group manager; projects I manage
   function syncTimeSubs(myId, admin, hr) {
     if (admin) return;
@@ -4184,6 +4300,7 @@
     Object.keys(want).forEach(function (id) { ['asset', 'training'].forEach(function (kd) { var k = id + '|' + kd; if (!rSubs[k]) rSubs[k] = recQ('r:' + k, db.collection('records').where('empId', '==', id).where('kind', '==', kd)); }); });
   }
   function subscribeAll(myId, admin, cids, hr) {
+    modBase = []; modRanges = [{ from: monthBack(todayIso(), 2), to: null, wait: 0 }];
     function per(col) { return admin ? [db.collection(col)] : cids.map(function (c) { return db.collection(col).where('companyId', '==', c); }); }
     listenAll(per('employees'), function (docs) {
       state.employees = docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
@@ -4223,7 +4340,7 @@
     };
     unsubs.push(db.collection('delegations').doc(myId).onSnapshot(function (d) { dSet('own', d.exists ? [d] : []); }, function () { dSet('own', []); }));
     unsubs.push(db.collection('delegations').where('who', '==', myId).onSnapshot(function (snap) { dSet('mine', snap.docs); }, function () { dSet('mine', []); }));
-    if (admin) unsubs.push(db.collection('logins').onSnapshot(function (snap) { state.logins = snap.docs.map(function (d) { return d.data(); }).sort(function (a, b) { return (b.at || '') < (a.at || '') ? -1 : 1; }).slice(0, 2000); if (started) dataChanged(); }, function () { state.logins = []; }));
+    if (admin) unsubs.push(db.collection('logins').where('at', '>=', addDays(todayIso(), -90)).onSnapshot(function (snap) { state.logins = snap.docs.map(function (d) { return d.data(); }).sort(function (a, b) { return (b.at || '') < (a.at || '') ? -1 : 1; }).slice(0, 2000); if (started) dataChanged(); }, function () { state.logins = []; }));
     try { if (!sessionStorage.getItem('hrp-login-logged')) { sessionStorage.setItem('hrp-login-logged', '1'); var lb = db.batch(); lb.set(db.collection('logins').doc(), { email: myId, at: new Date().toISOString().slice(0, 19), ua: (navigator.userAgent || '').replace(/\s+/g, ' ').slice(0, 160) }); lb.commit().catch(function () {}); } } catch (e3) { /* ignore */ }
     if (admin) unsubs.push(recQ('all', db.collection('records')));
     else {

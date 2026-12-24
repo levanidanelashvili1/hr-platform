@@ -120,7 +120,7 @@
   /* ---- tiny Firestore stand-in with live listeners ---- */
   var listeners = [];
   function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
-  function matches(doc, filters) { return filters.every(function (f) { return doc[f[0]] === f[2]; }); }
+  function matches(doc, filters) { return filters.every(function (f) { var v = doc[f[0]]; return f[1] === '>=' ? v >= f[2] : f[1] === '<' ? v < f[2] : v === f[2]; }); }
   function fire(l) {
     setTimeout(function () {
       if (l.dead) return;
