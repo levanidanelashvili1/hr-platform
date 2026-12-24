@@ -1154,7 +1154,36 @@
     if ((session.view === 'schedule' && !canSeeSchedule()) || (session.view === 'timesheets' && !canSeeTs())) session.view = 'dashboard';
     var fn = { dashboard: vDashboard, calendar: vCalendar, profile: vProfile, company: vCompany, timeoff: vTimeoff, reports: vReports, settings: vSettings, schedule: vSchedule, timesheets: vTimesheets }[session.view] || vDashboard;
     var cobar = hasSwitcher() ? '<button type="button" class="m-cobar" data-dd="co">' + icon('building') + '<span>' + esc(curCompany() ? companyName(curCompany()) : allLabel()) + '</span>' + icon('down') + '</button>' : '';
-    $('main').innerHTML = '<div class="page">' + cobar + fn() + '</div>';
+    var html = '<div class="page">' + cobar + fn() + '</div>', was = scrollNow();
+    $('main').innerHTML = html; scrollBack(was);
+  }
+  // the page is redrawn on every change: lists that scroll on their own stay where they were (while the same thing is shown)
+  var SCROLLERS = ['.set-nav', '.sc-wrap', '.ts-people', '.psub', '.org-wrap', '.rep-wrap'];
+  function scrollKey(sel) {
+    var k = session.view; if (sel === '.set-nav' || sel === '.ts-people') return k;
+    if (sel === '.psub') return k + '|' + session.profileId;
+    return [k, session.setPage, session.rep, session.profileId, session.profileTab, (session.sch || {}).group, (session.ts || {}).tab, curCompany()].join('|');
+  }
+  function scrollNow() {
+    var out = []; SCROLLERS.forEach(function (sel) { [].forEach.call($('main').querySelectorAll(sel), function (el, i) { if (el.scrollTop || el.scrollLeft) out.push([sel, i, el.scrollTop, el.scrollLeft, el.getAttribute('data-sk')]); }); });
+    return out;
+  }
+  function scrollBack(was) {
+    SCROLLERS.forEach(function (sel) { [].forEach.call($('main').querySelectorAll(sel), function (el) { el.setAttribute('data-sk', scrollKey(sel)); }); });
+    was.forEach(function (w) { var el = $('main').querySelectorAll(w[0])[w[1]]; if (el && el.getAttribute('data-sk') === w[4]) { el.scrollTop = w[2]; el.scrollLeft = w[3]; } });
+  }
+  // (a search result moves when the full list comes back, so there the position is not kept)
+  function navY(a) { var n = a.closest('.set-nav'), q = n && n.querySelector('#set-q'); return n && !(q && q.value) ? a.getBoundingClientRect().top : null; }
+  // another settings page or report was chosen: its beginning comes into view, while the side menu stays where it is
+  function pageChosen(y0) {   // y0: where the clicked menu item was on screen
+    var nav = document.querySelector('.set-nav'), box = document.querySelector('.set-layout'); if (!nav || !box) return;
+    if (!nav.offsetParent) { window.scrollTo(0, 0); return; }   // phone layout: no side menu
+    var y = box.getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(nav).top) || 0);
+    if (window.pageYOffset > y) window.scrollTo(0, Math.max(0, y));
+    var a = nav.querySelector('a.on'); if (!a) return;
+    if (y0 != null) nav.scrollTop += a.getBoundingClientRect().top - y0;
+    var r = a.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    if (r.top < n.top || r.bottom > n.bottom) nav.scrollTop += r.top - n.top - n.height / 2;   // reached from elsewhere (search, a setup step)
   }
   function go(view, extra) {
     session.view = view; session.dd = null;
@@ -3343,10 +3372,10 @@
     if ((x = el.closest('[data-co]'))) { setCompany(x.getAttribute('data-co')); session.dd = null; render(); return; }
     if ((x = el.closest('[data-go]'))) { go(x.getAttribute('data-go'), x.getAttribute('data-tab') ? { tab: x.getAttribute('data-tab') } : null); return; }
     if ((x = el.closest('[data-ptab]'))) { session.profileTab = x.getAttribute('data-ptab'); render(); return; }
-    if ((x = el.closest('[data-rep]'))) { session.rep = x.getAttribute('data-rep'); render(); return; }
+    if ((x = el.closest('[data-rep]'))) { session.rep = x.getAttribute('data-rep'); var ry = navY(x); render(); pageChosen(ry); return; }
     if ((x = el.closest('[data-tstab]'))) { session.ts = session.ts || {}; session.ts.tab = x.getAttribute('data-tstab'); render(); return; }
     if ((x = el.closest('[data-tsemp]'))) { session.ts.emp = x.getAttribute('data-tsemp'); render(); return; }
-    if ((x = el.closest('[data-setpage]'))) { session.setPage = x.getAttribute('data-setpage'); render(); window.scrollTo(0, 0); return; }
+    if ((x = el.closest('[data-setpage]'))) { session.setPage = x.getAttribute('data-setpage'); var sy = navY(x); render(); pageChosen(sy); return; }
     if ((x = el.closest('[data-cotab]'))) { session.companyTab = x.getAttribute('data-cotab'); render(); return; }
     if ((x = el.closest('#f-req [data-mode]'))) { readReq(); session.req.mode = x.getAttribute('data-mode'); openModal(reqForm()); return; }
     if (el.id === 'modal') { closeModal(); return; }
@@ -3409,7 +3438,7 @@
       case 'sch-prev': case 'sch-next': { var P2 = schPeriod(), dir = act === 'sch-prev' ? -1 : 1; session.sch.start = P2.per === 'month' ? iso(new Date(+P2.from.slice(0, 4), +P2.from.slice(5, 7) - 1 + dir, 1)) : addDays(P2.from, dir * (P2.per === '2w' ? 14 : 7)); render(); break; }
       case 'sch-today': session.sch.start = iso(weekStart(new Date())); render(); break;
       case 'ts-prev': case 'ts-next': { session.ts = session.ts || {}; var Pt = tsPeriodOf(session.ts.day || todayIso()); session.ts.day = act === 'ts-prev' ? addDays(Pt.from, -1) : addDays(Pt.to, 1); render(); break; }
-      case 'open-set': if (showSettings()) { session.setPage = x.getAttribute('data-page'); go('settings'); } break;
+      case 'open-set': if (showSettings()) { session.setPage = x.getAttribute('data-page'); go('settings'); pageChosen(); } break;
       case 'ts-today': session.ts.day = todayIso(); render(); break;
       case 'rep-tsprev': case 'rep-tsnext': { var Pq2 = tsPeriodOf(session.repDay || todayIso()); session.repDay = act === 'rep-tsprev' ? addDays(Pq2.from, -1) : addDays(Pq2.to, 1); render(); break; }
       case 'ts-submit': { var cx = tsCtx(); if (cx.e.id !== session.userId) break; openModal(submitForm(cx.e, cx.P, cx.R)); break; }

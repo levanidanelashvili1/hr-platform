@@ -1236,7 +1236,7 @@ body:has(.demo-bar) #modal{padding-bottom:76px}
 .set-row b{line-height:1.35}
 .set-row .muted{margin-top:4px}
 /* long settings menu scrolls on its own instead of hiding its last items */
-.set-nav{max-height:calc(100vh - 86px - env(safe-area-inset-top,0px));overflow-y:auto}
+.set-nav{max-height:calc(100vh - 144px - env(safe-area-inset-top,0px));overflow-y:auto}   /* whole menu on screen even under the page title */
 /* checkbox lists */
 .cks{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px 18px}
 .cks .cb{min-width:0;overflow-wrap:anywhere;line-height:1.35}
