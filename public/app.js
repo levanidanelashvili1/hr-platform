@@ -54,13 +54,16 @@
   }
   function perm(path) { var pr = orgCfg.perms || permsFrom(null), k = path.split('.'); return k.length === 2 ? pr[k[0]][k[1]] : pr.global.fields[k[2]]; }
   function flowCfg(x, auto) { x = x || {}; var o = { tasks: Array.isArray(x.tasks) ? x.tasks : [], cats: Array.isArray(x.cats) ? x.cats : [], flows: Array.isArray(x.flows) ? x.flows : [] }; if (auto) o.autos = Array.isArray(x.autos) ? x.autos : []; return o; }
-  var CAPS = ['announce', 'assets', 'trainings', 'reports', 'approve', 'personal', 'settings'];
+  var CAPS = ['announce', 'assets', 'trainings', 'reports', 'approve', 'personal', 'settings', 'scheduling', 'timesheets'];
+  // subscription: Shift Scheduling and Timesheets are switched on per company
+  function subOn(mod, cid) { return ((orgCfg.subs || {})[mod] || []).indexOf(cid) >= 0; }
+  function subAny(mod) { return ((orgCfg.subs || {})[mod] || []).length > 0; }
   var DEFAULT_ROLES = [{ id: 'r_announce', name: '', caps: ['announce'], std: 'announce' }, { id: 'r_assets', name: '', caps: ['assets'], std: 'assets' }, { id: 'r_trainings', name: '', caps: ['trainings'], std: 'trainings' }, { id: 'r_settings', name: '', caps: ['settings'], std: 'settings' }];
   function roleList() { return Array.isArray(orgCfg.roles) ? orgCfg.roles : DEFAULT_ROLES; }
   function roleName(r) { return r.name || t('crole.' + r.std); }
   function capsFor(roleIds) { var out = []; roleList().forEach(function (r) { if ((roleIds || []).indexOf(r.id) >= 0) (r.caps || []).forEach(function (c) { if (out.indexOf(c) < 0) out.push(c); }); }); return out.sort(); }
   function canSettings() { return isAdmin() || hasCap('settings'); }
-  var PEOPLE_PAGES = ['allowances', 'approvers', 'teams', 'orgchart', 'languages', 'massedit', 'holgroups', 'proles', 'pmatrix', 'padmins', 'pemployees', 'pglobal'];
+  var PEOPLE_PAGES = ['subscription', 'schgroups', 'schareas', 'tsgroups', 'tszones', 'tsprojects', 'allowances', 'approvers', 'teams', 'orgchart', 'languages', 'massedit', 'holgroups', 'proles', 'pmatrix', 'padmins', 'pemployees', 'pglobal'];
   var DEFAULT_TOPICS = ['news', 'events', 'joiners', 'action', 'breaking'];
   function topicList() { return Array.isArray(orgCfg.topics) ? orgCfg.topics : DEFAULT_TOPICS.map(function (k) { return { id: k, name: '' }; }); }
   function topicName(id) { var x = topicList().filter(function (z) { return z.id === id; })[0]; return x ? (x.name || t('tp.' + x.id)) : ''; }
@@ -81,6 +84,11 @@
     ['teams', 'positions', 'jobCats', 'locations', 'customFields', 'diversity', 'reasons', 'statuses', 'patterns'].forEach(function (k) { orgCfg[k] = Array.isArray(d[k]) ? d[k] : []; });
     orgCfg.topics = Array.isArray(d.topics) ? d.topics : null;
     orgCfg.roles = Array.isArray(d.roles) ? d.roles : null; orgCfg.recipes = Array.isArray(d.recipes) ? d.recipes : [];
+    orgCfg.subs = Object.assign({ shifts: [], timesheets: [] }, d.subs || {});
+    orgCfg.sched = Object.assign({ avail: true, vis: 'own', midnight: 'prev', ruleBook: {}, ruleAdd: {}, groups: [], areas: [], templates: [] }, d.sched || {});
+    orgCfg.ts = Object.assign({ period: 'monthly', monthStart: 1, prefill: 'pattern', holZero: true, showContract: true, showDiff: true, showOt: true, future: false, autoAway: false, reduce: true, editDays: true,
+      startEnd: true, exactBreaks: false, maxBreak: 0, alertDiff: false, alertMore: false, alertOver: 0, comments: true, empExport: false, clockIn: false, empEditClock: false, dayHours: 8, minOtDay: 0,
+      groups: [], otPolicies: [], otCats: [], zones: [], projects: [] }, d.ts || {});
     orgCfg.announce = Object.assign({ enabled: true, hrPost: true }, d.announce || {});
     orgCfg.onboard = flowCfg(d.onboard, true); orgCfg.offboard = flowCfg(d.offboard, false);
     if (!Array.isArray(orgCfg.cal.weekend)) orgCfg.cal.weekend = [0, 6];
@@ -99,7 +107,7 @@
       general: orgCfg.general, cal: orgCfg.cal, holGroups: orgCfg.holGroups, empNo: orgCfg.empNo, perms: orgCfg.perms, rtw: !!orgCfg.rtw,
       teams: orgCfg.teams || [], positions: orgCfg.positions || [], jobCats: orgCfg.jobCats || [], locations: orgCfg.locations || [], customFields: orgCfg.customFields || [],
       diversity: orgCfg.diversity || [], reasons: orgCfg.reasons || [], statuses: orgCfg.statuses || [], patterns: orgCfg.patterns || [],
-      topics: topicList(), roles: roleList(), recipes: orgCfg.recipes || [], announce: orgCfg.announce || { enabled: true, hrPost: true }, onboard: orgCfg.onboard || flowCfg(null, true), offboard: orgCfg.offboard || flowCfg(null, false) };
+      topics: topicList(), roles: roleList(), recipes: orgCfg.recipes || [], subs: orgCfg.subs || {}, sched: orgCfg.sched || {}, ts: orgCfg.ts || {}, announce: orgCfg.announce || { enabled: true, hrPost: true }, onboard: orgCfg.onboard || flowCfg(null, true), offboard: orgCfg.offboard || flowCfg(null, false) };
   }
   function saveOrg() {
     if (!db || !canSettings()) return;
@@ -290,6 +298,66 @@
       'rcp.c.cancelled': 'is cancelled', 'rcp.c.added': 'is added', 'rcp.c.left': 'leaves', 'rcp.action': 'Do this action…', 'rcp.a.task': 'Create a task', 'rcp.a.email': 'Send email', 'rcp.target': 'For', 'rcp.t.specific': 'A specific person',
       'rcp.t.employee': 'The employee', 'rcp.t.manager': 'Their direct manager', 'rcp.targetId': 'Specific person', 'rcp.title': 'Task text', 'rcp.vars': 'Variables:', 'rcp.due': 'Due in … days', 'rcp.scope': 'This recipe applies to',
       'rcp.needsBlaze': 'needs Blaze', 'rcp.needTarget': 'Choose the person.', 'rcp.condMismatch': 'This condition does not fit the event type.',
+      'nav.schedule': 'Schedule', 'nav.timesheets': 'Timesheets', 'sg.subscription': 'Subscription', 'sg.scheduling': 'Shift Scheduling', 'sg.timesheets': 'Timesheets',
+      'sp.subscription': 'Modules', 'sp.schgeneral': 'General', 'sp.schgroups': 'Schedule groups', 'sp.schareas': 'Areas', 'sp.schtemplates': 'Shift templates',
+      'sp.tsgeneral': 'General', 'sp.tsgroups': 'Timesheet groups', 'sp.tsovertime': 'Overtime policies', 'sp.tscats': 'Overtime categories', 'sp.tszones': 'Work zones', 'sp.tsprojects': 'Projects',
+      'mod2.shifts': 'Shift Scheduling', 'mod2.timesheets': 'Timesheets', 'sub.sub': 'Switch modules on for each company. The menus and settings appear only where a module is on.', 'sub.on': 'On',
+      'sub.shiftsD': 'Plan shifts and rotas (weekends included), open shifts employees can pick up, availability, rules with time off.', 'sub.tsD': 'Record hours (clock in/out or by hand), submit and approve timesheets, overtime and TOIL, project hours.',
+      'cap.scheduling': 'Scheduling admin', 'cap.timesheets': 'Timesheets admin', 'capd.scheduling': 'Create and publish shifts for every schedule group in their company.', 'capd.timesheets': 'See and approve all timesheets in their company.',
+      'sch.admins': 'Scheduling administrators', 'sch.adminsSub': 'Give someone the “Scheduling admin” permission with a custom role (Permissions › Roles). Admins and HR can always schedule.',
+      'sch.availOpt': 'Employees can advise their availability', 'sch.showQuarter': 'Show “Hours in quarter”', 'sch.vis': 'Who sees which schedules', 'sch.vis.own': 'Employees see only their own schedule groups',
+      'sch.vis.all': 'Employees in schedule groups see all schedule groups', 'sch.vis.everyone': 'Everyone in the company sees all schedule groups', 'sch.midnight': 'Shifts over midnight in reports',
+      'sch.mid.prev': 'Count the whole shift on the day it starts', 'sch.mid.split': 'Split at midnight', 'sch.ruleBook': 'Rules when booking time off', 'sch.ruleBookSub': 'What happens when someone requests time off on a day they have a shift.',
+      'sch.ruleAdd': 'Rules when adding shifts', 'sch.ruleAddSub': 'Whether a manager may add a shift on a day the person has time off.', 'sch.rule.allow': 'Allow', 'sch.rule.notify': 'Allow and notify the group manager',
+      'sch.rule.remove': 'Allow and remove the shift', 'sch.rule.deny': 'Do not allow', 'sch.groupsSub': 'Groups of people (e.g. a site or team) with their own managers, who create the schedule.', 'sch.managers': 'Managers',
+      'sch.openOn': 'open shifts on', 'sch.addGroup': 'Add schedule group', 'sch.delQ': 'Delete this?', 'sch.enableOpen': 'Enable open shifts (employees pick them up)', 'sch.limits': 'Limits', 'sch.limitsSub': 'All optional. Checked when shifts are added or picked up.',
+      'sch.l.maxShift': 'Max shift length (h)', 'sch.l.minRest': 'Min rest between shifts (h)', 'sch.l.breakAfter': 'Break required after (h)', 'sch.l.breakMin': 'Minimum break (min)', 'sch.l.maxWeek': 'Max hours per week', 'sch.l.maxMonth': 'Max hours per month', 'sch.l.maxDays': 'Max consecutive days',
+      'sch.night': 'Enable “Night hours”', 'sch.nightFrom': 'Night hours from', 'sch.nightTo': 'Night hours to', 'sch.areasSub': 'Places or duties a shift can be for. Shown on shifts and used for filters.', 'sch.defaultFor': 'default for {n} people', 'sch.defaultArea': 'Default for',
+      'sch.tplSub': 'Ready-made shifts to add with one click. A template for open shifts is used in the open-shift row.', 'sch.openShift': 'Open shift', 'sch.brkMin': '{n} min break', 'sch.allGroups': 'all groups',
+      'sch.start': 'Start', 'sch.end': 'End', 'sch.brk': 'Unpaid break (min)', 'sch.area': 'Area', 'sch.tplGroups': 'Schedule groups that can use it', 'sch.tplOpen': 'Template for open shifts',
+      'ts.admins': 'Timesheet administrators', 'ts.adminsSub': 'Give someone the “Timesheets admin” permission with a custom role. Admins, HR and timesheet group managers can approve.', 'ts.empExport': 'Employees can export their own timesheets',
+      'ts.period': 'Timesheet period', 'ts.periodLen': 'Period length', 'ts.p.weekly': 'Weekly', 'ts.p.biweekly': 'Bi-weekly', 'ts.p.semimonthly': 'Semi-monthly', 'ts.p.monthly': 'Monthly', 'ts.monthStart': 'Monthly period starts on day',
+      'ts.prefill': 'Pre-filling', 'ts.pf.none': 'Don’t pre-fill', 'ts.pf.pattern': 'Pre-fill from working pattern', 'ts.pf.shifts': 'Pre-fill from scheduled shifts', 'ts.holZero': 'Public holidays have 0 expected hours',
+      'ts.dayHours': 'Standard day (h) when no working pattern', 'ts.minOtDay': 'Overtime only after (h per day)', 'ts.minOtDayHint': 'For part-time staff: overtime counts only after this many hours in a day.',
+      'ts.viewing': 'Timesheet viewing', 'ts.showContract': 'Show contract hours', 'ts.showDiff': 'Show the difference', 'ts.showOt': 'Show total overtime', 'ts.future': 'Employees can open future periods',
+      'ts.editing': 'Editing and submitting', 'ts.clockIn': 'Clock in / clock out (dashboard and phone)', 'ts.empEditClock': 'Employees can edit their clocked times', 'ts.autoAway': 'Submit automatically when away the whole period',
+      'ts.reduce': 'Employees can enter fewer hours than their pattern', 'ts.editDays': 'Employees can edit each workday', 'ts.comments': 'Comments per day', 'ts.exactBreaks': 'Exact break start and end', 'ts.maxBreak': 'Longest break allowed (min)',
+      'ts.alerts': 'Alerts', 'ts.alertDiff': 'Mark days that differ from the working pattern', 'ts.alertMore': 'Mark days with more hours than the pattern', 'ts.alertOver': 'Mark days longer than (h)',
+      'ts.groupsSub': 'People in a timesheet group use timesheets; group managers approve them. Each group follows one overtime policy.', 'ts.otPolicy': 'Overtime policy', 'ts.noOt': 'none', 'ts.oneGroup': 'A person is in one timesheet group; ticking moves them here.',
+      'ot.sub': 'How overtime is counted for each timesheet group, and whether it can be moved to a leave balance (time off in lieu).', 'ot.add': 'Add overtime policy', 'ot.m.daily': 'Daily', 'ot.m.period': 'Per period', 'ot.m.periodHidden': 'Per period, hidden from timesheet',
+      'ot.md.daily': 'hours above the day’s working pattern; short days don’t offset', 'ot.md.period': 'hours above the period’s total; short days offset long ones', 'ot.md.periodHidden': 'like per period, but employees don’t see overtime',
+      'ot.toil.none': 'Paid only', 'ot.toil.all': 'All overtime goes to a leave balance', 'ot.toil.split': 'Employee splits overtime between pay and a leave balance', 'ot.method': 'Tracking method', 'ot.toilQ': 'Time off in lieu (TOIL)',
+      'ot.toilPolicy': 'Leave balance for TOIL', 'ot.cats': 'Overtime categories (daily only)', 'ot.catsHint': 'Break daily overtime into ranges and rates.', 'ot.noCats': 'No overtime categories yet (Overtime categories page).', 'ot.groups': 'Timesheet groups',
+      'ot.allGroups': 'All timesheet groups', 'ot.needPolicy': 'Choose the leave balance for TOIL.', 'ot.catsSub': 'Ranges of daily overtime with their rates, e.g. first 2 hours ×1.5, then ×2; weekends and holidays ×2.',
+      'ot.range': 'overtime hours {a}–{b}', 'ot.d.work': 'Working days', 'ot.d.off': 'Non-working days and holidays', 'ot.d.custom': 'Custom working days', 'ot.from': 'From hour', 'ot.to': 'To hour', 'ot.days': 'Applies to', 'ot.rate': 'Pay rate (×)',
+      'ot.uncat': 'Other overtime', 'ot.repSub': 'From approved timesheets in the range.',
+      'zn.sub': 'Clocking in is allowed only inside the person’s work zone (the phone shares its location when clocking).', 'zn.radius': 'radius {n} m', 'zn.lat': 'Latitude', 'zn.lng': 'Longitude', 'zn.r': 'Radius (m)', 'zn.here': 'Use my location', 'zn.noLoc': 'The location could not be read. Allow location access and try again.',
+      'zn.outside': 'You are outside the work zone “{name}” ({m} m away).',
+      'pj.sub': 'Projects to log hours against, with work packages and project managers who approve them.', 'pj.pkgs': 'Work packages', 'pj.pkgsPh': 'Design, Build, Testing', 'pj.managers': 'Project managers', 'pj.close': 'Close',
+      'pj.project': 'Project', 'pj.pkg': 'Work package', 'pj.hours': 'Hours', 'pj.noMember': 'You are not assigned to any project.', 'pj.review': 'Project hours to review', 'pj.nothing': 'Nothing waiting.', 'pj.approvedH': 'Approved hours',
+      'pj.st.draft': 'Draft', 'pj.st.submitted': 'Submitted', 'pj.st.approved': 'Approved', 'pj.st.declined': 'Declined',
+      'sch.noGroups': 'You are not in a schedule group yet.', 'sch.noGroupsAdmin': 'Create schedule groups in Settings › Shift Scheduling and add people to them.', 'sch.publish': 'Publish shifts ({n})', 'sch.more': 'More', 'sch.copy': 'Copy schedule',
+      'sch.clear': 'Clear schedule', 'sch.download': 'Download schedule', 'sch.workload': 'View workload', 'sch.ics': 'Export to calendar', 'sch.week': 'Week', 'sch.2w': '2 weeks', 'sch.month': 'Month', 'sch.allAreas': 'All areas',
+      'sch.openShifts': 'Open shifts', 'sch.freeN': '{n} free', 'sch.addOpen': 'Add open shift', 'sch.addShift': 'Add shift', 'sch.h': 'h', 'sch.noMembers': 'No one in this group yet.', 'sch.legend': 'Faded shifts are drafts: employees see them after publishing.',
+      'sch.editShift': 'Edit shift', 'sch.fromTpl': 'Shift template', 'sch.newShift': 'New shift', 'sch.shiftName': 'Shift name', 'sch.slots': 'Places to fill', 'sch.takenBy': 'Picked up by', 'sch.saveTpl': 'Save as shift template',
+      'sch.copyOne': 'Copy to another day', 'sch.copyToQ': 'Copy to date (YYYY-MM-DD):', 'sch.shift': 'Shift', 'sch.time': 'Time', 'sch.hours': 'Hours', 'sch.release': 'Release shift', 'sch.releaseQ': 'Release this shift? Tell your manager, as they are not notified.',
+      'sch.pick': 'Pick up', 'sch.noOpen': 'No open shifts that day.', 'sch.picked': 'Shift added to your schedule', 'sch.delShiftQ': 'Delete this shift?', 'sch.overrideQ': 'Add it anyway?',
+      'sch.publishT': 'Publish shifts', 'sch.notify': 'Notify employees', 'sch.notifyHint': 'Each person gets a task on their dashboard (email needs the Blaze plan).', 'sch.publishBtn': 'Publish', 'sch.publishedT': 'Shifts published',
+      'sch.notifyTask': 'New shifts have been published for you', 'sch.copySub': 'Copy the week {from} – {to} to:', 'sch.copyBtn': 'Copy', 'sch.copied': '{n} shifts copied', 'sch.skipped': '{n} skipped (limits or overlaps)',
+      'sch.clearBtn': 'Clear', 'sch.clearQ': 'Delete these shifts?', 'sch.scheduledShifts': 'Scheduled shifts', 'sch.scheduledHours': 'Scheduled hours', 'sch.hoursPerDay': 'Hours per day', 'sch.published': 'Published', 'sch.draft': 'Draft',
+      'sch.myShifts': 'My shifts', 'sch.noShifts': 'No shifts in the next two weeks.', 'sch.nightHours': 'Night hours', 'sch.weekendHours': 'Weekend hours',
+      'sch.e.overlap': 'This overlaps another shift of the same person.', 'sch.e.maxShift': 'Longer than the {n} h limit.', 'sch.e.break': 'Shifts over {h} h need at least a {m}-minute break.', 'sch.e.rest': 'Less than {n} h rest from another shift.',
+      'sch.e.maxWeek': 'Over {n} h in the week.', 'sch.e.maxMonth': 'Over {n} h in the month.', 'sch.e.maxDays': 'More than {n} days in a row.', 'sch.e.leave': 'The person has {name} that day.', 'sch.e.bookDeny': 'You have {n} shifts on these dates; this leave type cannot be booked over shifts.',
+      'sch.taskOverlap': '{name} requested time off over {n} shift(s): {dates}', 'sch.taskRemoved': '{name} booked time off; {n} shift(s) removed: {dates}',
+      'av.title': 'Availability', 'av.kind': 'I am', 'av.able': 'Able to work', 'av.oncall': 'On call', 'av.unavailable': 'Unavailable', 'av.add': 'Advise availability', 'av.allDay': 'Leave the times empty for the whole day.',
+      'px2.basis.shifts': 'The person’s scheduled shifts (shift workers)',
+      'ts.tabSheets': 'Timesheets', 'ts.tabProjects': 'Projects', 'ts.notInGroup': 'You are not in a timesheet group.', 'ts.current': 'Current period', 'ts.st.open': 'Not submitted', 'ts.st.submitted': 'Submitted', 'ts.st.approved': 'Approved', 'ts.st.declined': 'Declined',
+      'ts.declinedNote': 'Declined', 'ts.day': 'Day', 'ts.contract': 'Contract', 'ts.brk': 'Break (min)', 'ts.worked': 'Worked', 'ts.diff': 'Difference', 'ts.totalWorked': 'Total worked', 'ts.overtime': 'Overtime', 'ts.toilShort': 'To leave balance (h)',
+      'ts.submit': 'Submit', 'ts.approveWithout': 'Approve without submission', 'ts.submitted': 'Timesheet submitted', 'ts.submitT': 'Submit timesheet', 'ts.toilQ': 'Hours to move to “{name}” (rest is paid)', 'ts.toilHint': 'Up to {n} h.',
+      'ts.toilAll': 'All overtime goes to “{name}”.', 'ts.declineT': 'Decline timesheet', 'ts.declineSub': 'The person can correct and resubmit it. If it was already sent to accounting, tell them.', 'ts.notifyEmp': 'Notify the employee',
+      'ts.approvedT': 'Timesheet approved', 'ts.declinedTask': 'Your timesheet from {from} was declined', 'ts.maxBreakW': 'Breaks capped at {n} min.', 'ts.noReduce': 'Hours below the working pattern are not allowed.', 'ts.periods': 'Periods',
+      'clk.title': 'Time clock', 'clk.in': 'Clock in', 'clk.out': 'Clock out', 'clk.since': 'Clocked in since {t}', 'clk.today': 'Today: {h}', 'clk.notYet': 'Not clocked in today', 'clk.inDone': 'Clocked in at {t}', 'clk.outDone': 'Clocked out at {t}',
+      'rg.work': 'Shifts & timesheets', 'rep.tshours': 'Timesheet hours', 'rep.overtime': 'Overtime', 'rep.projects': 'Project hours', 'rep.shifthours': 'Shift hours',
       'sg.general': 'General', 'sg.timeoff': 'Time off', 'sg.calendar': 'Calendar', 'sg.security': 'Security',
       'sp.general': 'General', 'sp.policies': 'Policies', 'sp.allowances': 'Individual allowances', 'sp.approvers': 'Time off approvers', 'sp.calgen': 'Calendar settings', 'sp.holgroups': 'Public holiday groups',
       'sp.holidays': 'Public holidays', 'sp.workdays': 'Custom working days', 'sp.blackout': 'Blackout dates', 'sp.security': 'Security',
@@ -504,6 +572,66 @@
       'rcp.c.cancelled': 'გაუქმდა', 'rcp.c.added': 'დაემატა', 'rcp.c.left': 'წავიდა', 'rcp.action': 'მოქმედება…', 'rcp.a.task': 'დავალების შექმნა', 'rcp.a.email': 'ელფოსტის გაგზავნა', 'rcp.target': 'ვისთვის', 'rcp.t.specific': 'კონკრეტული პირი',
       'rcp.t.employee': 'თავად თანამშრომელი', 'rcp.t.manager': 'მისი ხელმძღვანელი', 'rcp.targetId': 'კონკრეტული პირი', 'rcp.title': 'დავალების ტექსტი', 'rcp.vars': 'ცვლადები:', 'rcp.due': 'ვადა … დღეში', 'rcp.scope': 'რეცეპტი ეხება',
       'rcp.needsBlaze': 'Blaze სჭირდება', 'rcp.needTarget': 'აირჩიე პირი.', 'rcp.condMismatch': 'ეს პირობა მოვლენის ტიპს არ ერგება.',
+      'nav.schedule': 'განრიგი', 'nav.timesheets': 'სამუშაო დრო', 'sg.subscription': 'გამოწერა', 'sg.scheduling': 'ცვლები', 'sg.timesheets': 'სამუშაო დრო',
+      'sp.subscription': 'მოდულები', 'sp.schgeneral': 'ზოგადი', 'sp.schgroups': 'განრიგის ჯგუფები', 'sp.schareas': 'ზონები', 'sp.schtemplates': 'ცვლის შაბლონები',
+      'sp.tsgeneral': 'ზოგადი', 'sp.tsgroups': 'აღრიცხვის ჯგუფები', 'sp.tsovertime': 'ზეგანაკვეთურის წესები', 'sp.tscats': 'ზეგანაკვეთურის კატეგორიები', 'sp.tszones': 'სამუშაო ზონები', 'sp.tsprojects': 'პროექტები',
+      'mod2.shifts': 'ცვლების დაგეგმვა', 'mod2.timesheets': 'სამუშაო დროის აღრიცხვა', 'sub.sub': 'ჩართე მოდულები კომპანიების მიხედვით. მენიუ და პარამეტრები მხოლოდ იქ ჩანს, სადაც მოდული ჩართულია.', 'sub.on': 'ჩართული',
+      'sub.shiftsD': 'ცვლებისა და განრიგის დაგეგმვა (შაბათ-კვირის ჩათვლით), ღია ცვლები, ხელმისაწვდომობა, წესები შვებულებასთან.', 'sub.tsD': 'ნამუშევარი საათების აღრიცხვა (მოსვლა/წასვლა ან ხელით), გაგზავნა და დამტკიცება, ზეგანაკვეთური და TOIL, პროექტის საათები.',
+      'cap.scheduling': 'განრიგის ადმინისტრატორი', 'cap.timesheets': 'აღრიცხვის ადმინისტრატორი', 'capd.scheduling': 'ცვლების შექმნა და გამოქვეყნება თავისი კომპანიის ყველა ჯგუფში.', 'capd.timesheets': 'თავისი კომპანიის ყველა აღრიცხვის ნახვა და დამტკიცება.',
+      'sch.admins': 'განრიგის ადმინისტრატორები', 'sch.adminsSub': 'უფლება „განრიგის ადმინისტრატორი“ დამატებითი როლით ენიჭება (უფლებები › როლები). ადმინისტრატორს და HR-ს ყოველთვის შეუძლიათ.',
+      'sch.availOpt': 'თანამშრომლებს შეუძლიათ მიუთითონ ხელმისაწვდომობა', 'sch.showQuarter': '„საათები კვარტალში“ ჩვენება', 'sch.vis': 'ვინ რომელ განრიგს ხედავს', 'sch.vis.own': 'თანამშრომლები მხოლოდ თავის ჯგუფებს ხედავენ',
+      'sch.vis.all': 'ჯგუფებში მყოფები ყველა ჯგუფს ხედავენ', 'sch.vis.everyone': 'კომპანიაში ყველა ხედავს ყველა ჯგუფს', 'sch.midnight': 'შუაღამეზე გადასული ცვლა რეპორტებში',
+      'sch.mid.prev': 'მთელი ცვლა დაწყების დღეს ითვლება', 'sch.mid.split': 'შუაღამეზე იყოფა', 'sch.ruleBook': 'წესები შვებულების მოთხოვნისას', 'sch.ruleBookSub': 'რა ხდება, როცა ვინმე შვებულებას ითხოვს დღეზე, როცა ცვლა აქვს.',
+      'sch.ruleAdd': 'წესები ცვლის დამატებისას', 'sch.ruleAddSub': 'შეუძლია თუ არა მენეჯერს ცვლის დამატება დღეზე, როცა ადამიანი შვებულებაშია.', 'sch.rule.allow': 'დაშვება', 'sch.rule.notify': 'დაშვება და ჯგუფის მენეჯერის ინფორმირება',
+      'sch.rule.remove': 'დაშვება და ცვლის მოხსნა', 'sch.rule.deny': 'აკრძალვა', 'sch.groupsSub': 'ადამიანების ჯგუფები (მაგ. ობიექტი ან გუნდი) საკუთარი მენეჯერებით, რომლებიც განრიგს ადგენენ.', 'sch.managers': 'მენეჯერები',
+      'sch.openOn': 'ღია ცვლები ჩართულია', 'sch.addGroup': 'ჯგუფის დამატება', 'sch.delQ': 'წავშალოთ?', 'sch.enableOpen': 'ღია ცვლები (თანამშრომლები თავად იღებენ)', 'sch.limits': 'ლიმიტები', 'sch.limitsSub': 'ყველა არასავალდებულოა. მოწმდება ცვლის დამატებისას ან აღებისას.',
+      'sch.l.maxShift': 'ცვლის მაქს. ხანგრძლივობა (სთ)', 'sch.l.minRest': 'მინ. დასვენება ცვლებს შორის (სთ)', 'sch.l.breakAfter': 'შესვენება სავალდებულოა (სთ-ის შემდეგ)', 'sch.l.breakMin': 'მინ. შესვენება (წთ)', 'sch.l.maxWeek': 'მაქს. საათი კვირაში', 'sch.l.maxMonth': 'მაქს. საათი თვეში', 'sch.l.maxDays': 'მაქს. დღე ზედიზედ',
+      'sch.night': '„ღამის საათების“ ჩართვა', 'sch.nightFrom': 'ღამის საათები დან', 'sch.nightTo': 'ღამის საათები მდე', 'sch.areasSub': 'ადგილები ან მოვალეობები, რომლისთვისაც ცვლაა. ჩანს ცვლაზე და ფილტრშიც.', 'sch.defaultFor': 'ნაგულისხმევი {n} ადამიანისთვის', 'sch.defaultArea': 'ნაგულისხმევი',
+      'sch.tplSub': 'მზა ცვლები ერთი დაჭერით დასამატებლად. ღია ცვლის შაბლონი ღია ცვლების ხაზში გამოიყენება.', 'sch.openShift': 'ღია ცვლა', 'sch.brkMin': '{n} წთ შესვენება', 'sch.allGroups': 'ყველა ჯგუფი',
+      'sch.start': 'დაწყება', 'sch.end': 'დასრულება', 'sch.brk': 'შესვენება (წთ, აუნაზღაურებელი)', 'sch.area': 'ზონა', 'sch.tplGroups': 'ჯგუფები, რომლებიც იყენებენ', 'sch.tplOpen': 'ღია ცვლის შაბლონი',
+      'ts.admins': 'აღრიცხვის ადმინისტრატორები', 'ts.adminsSub': 'უფლება „აღრიცხვის ადმინისტრატორი“ დამატებითი როლით ენიჭება. დამტკიცება შეუძლიათ ადმინისტრატორს, HR-ს და ჯგუფის მენეჯერებს.', 'ts.empExport': 'თანამშრომლებს შეუძლიათ თავისი აღრიცხვის ექსპორტი',
+      'ts.period': 'აღრიცხვის პერიოდი', 'ts.periodLen': 'პერიოდი', 'ts.p.weekly': 'კვირეული', 'ts.p.biweekly': 'ორკვირიანი', 'ts.p.semimonthly': 'ნახევართვიანი', 'ts.p.monthly': 'თვიური', 'ts.monthStart': 'თვიური პერიოდი იწყება რიცხვში',
+      'ts.prefill': 'წინასწარ შევსება', 'ts.pf.none': 'არ შეივსოს', 'ts.pf.pattern': 'სამუშაო გრაფიკიდან', 'ts.pf.shifts': 'დაგეგმილი ცვლებიდან', 'ts.holZero': 'უქმე დღეს მოსალოდნელი საათები 0-ია',
+      'ts.dayHours': 'სტანდარტული დღე (სთ), თუ გრაფიკი არ აქვს', 'ts.minOtDay': 'ზეგანაკვეთური მხოლოდ (სთ დღეში) შემდეგ', 'ts.minOtDayHint': 'ნახევარ განაკვეთზე მყოფებისთვის: ზეგანაკვეთური მხოლოდ ამდენი საათის შემდეგ ითვლება.',
+      'ts.viewing': 'რა ჩანს', 'ts.showContract': 'საკონტრაქტო საათები', 'ts.showDiff': 'სხვაობა', 'ts.showOt': 'ზეგანაკვეთური ჯამურად', 'ts.future': 'თანამშრომლები მომავალ პერიოდებსაც ხსნიან',
+      'ts.editing': 'შევსება და გაგზავნა', 'ts.clockIn': 'მოსვლა/წასვლის აღნიშვნა (მთავარ გვერდზე და ტელეფონზე)', 'ts.empEditClock': 'თანამშრომლებს შეუძლიათ აღნიშნული დროის შეცვლა', 'ts.autoAway': 'ავტომატური გაგზავნა, თუ მთელი პერიოდი არ იყო',
+      'ts.reduce': 'შეიძლება გრაფიკზე ნაკლები საათის შეყვანა', 'ts.editDays': 'თანამშრომლებს შეუძლიათ თითოეული დღის რედაქტირება', 'ts.comments': 'კომენტარი თითო დღეზე', 'ts.exactBreaks': 'შესვენების ზუსტი დრო', 'ts.maxBreak': 'მაქს. შესვენება (წთ)',
+      'ts.alerts': 'აღნიშვნები', 'ts.alertDiff': 'მოინიშნოს დღეები, რომლებიც გრაფიკისგან განსხვავდება', 'ts.alertMore': 'მოინიშნოს დღეები, სადაც გრაფიკზე მეტია', 'ts.alertOver': 'მოინიშნოს დღეები, რომლებიც აღემატება (სთ)',
+      'ts.groupsSub': 'აღრიცხვის ჯგუფის წევრები ავსებენ სამუშაო დროს; ჯგუფის მენეჯერები ამტკიცებენ. თითოეულ ჯგუფს ერთი ზეგანაკვეთურის წესი აქვს.', 'ts.otPolicy': 'ზეგანაკვეთურის წესი', 'ts.noOt': 'არა', 'ts.oneGroup': 'ადამიანი ერთ ჯგუფშია; მონიშვნა აქ გადმოიყვანს.',
+      'ot.sub': 'როგორ ითვლება ზეგანაკვეთური თითოეული ჯგუფისთვის და შეიძლება თუ არა მისი შვებულების ბალანსში გადატანა (TOIL).', 'ot.add': 'წესის დამატება', 'ot.m.daily': 'დღიური', 'ot.m.period': 'პერიოდით', 'ot.m.periodHidden': 'პერიოდით, აღრიცხვაში დამალული',
+      'ot.md.daily': 'დღის გრაფიკზე მეტი საათები; მოკლე დღე არ აბალანსებს', 'ot.md.period': 'პერიოდის ჯამზე მეტი; მოკლე დღეები გრძელს აბალანსებს', 'ot.md.periodHidden': 'როგორც პერიოდით, მაგრამ თანამშრომელი ზეგანაკვეთურს ვერ ხედავს',
+      'ot.toil.none': 'მხოლოდ ანაზღაურება', 'ot.toil.all': 'მთელი ზეგანაკვეთური შვებულების ბალანსში გადადის', 'ot.toil.split': 'თანამშრომელი ანაწილებს ანაზღაურებასა და ბალანსს შორის', 'ot.method': 'დათვლის წესი', 'ot.toilQ': 'შვებულებად გადატანა (TOIL)',
+      'ot.toilPolicy': 'ბალანსი TOIL-ისთვის', 'ot.cats': 'ზეგანაკვეთურის კატეგორიები (მხოლოდ დღიური)', 'ot.catsHint': 'დღიური ზეგანაკვეთური ინტერვალებად და განაკვეთებად.', 'ot.noCats': 'კატეგორიები ჯერ არ არის (კატეგორიების გვერდი).', 'ot.groups': 'აღრიცხვის ჯგუფები',
+      'ot.allGroups': 'ყველა ჯგუფი', 'ot.needPolicy': 'აირჩიე ბალანსი TOIL-ისთვის.', 'ot.catsSub': 'დღიური ზეგანაკვეთურის ინტერვალები განაკვეთებით, მაგ. პირველი 2 სთ ×1.5, შემდეგ ×2; შაბათ-კვირა და უქმე ×2.',
+      'ot.range': 'ზეგანაკვეთური საათები {a}–{b}', 'ot.d.work': 'სამუშაო დღეები', 'ot.d.off': 'დასვენების და უქმე დღეები', 'ot.d.custom': 'სამუშაო შაბათ-კვირა', 'ot.from': 'საათიდან', 'ot.to': 'საათამდე', 'ot.days': 'ეხება', 'ot.rate': 'განაკვეთი (×)',
+      'ot.uncat': 'სხვა ზეგანაკვეთური', 'ot.repSub': 'დამტკიცებული აღრიცხვებიდან, არჩეულ პერიოდში.',
+      'zn.sub': 'მოსვლის აღნიშვნა მხოლოდ თავისი სამუშაო ზონის შიგნით შეიძლება (ტელეფონი აღნიშვნისას მდებარეობას აწვდის).', 'zn.radius': 'რადიუსი {n} მ', 'zn.lat': 'განედი', 'zn.lng': 'გრძედი', 'zn.r': 'რადიუსი (მ)', 'zn.here': 'ჩემი მდებარეობა', 'zn.noLoc': 'მდებარეობა ვერ წავიკითხეთ. დაუშვი მდებარეობაზე წვდომა და სცადე თავიდან.',
+      'zn.outside': 'სამუშაო ზონის „{name}“ გარეთ ხარ ({m} მ).',
+      'pj.sub': 'პროექტები საათების აღსარიცხად, სამუშაო პაკეტებით და პროექტის მენეჯერებით, რომლებიც ამტკიცებენ.', 'pj.pkgs': 'სამუშაო პაკეტები', 'pj.pkgsPh': 'დიზაინი, მშენებლობა, ტესტირება', 'pj.managers': 'პროექტის მენეჯერები', 'pj.close': 'დახურვა',
+      'pj.project': 'პროექტი', 'pj.pkg': 'სამუშაო პაკეტი', 'pj.hours': 'საათი', 'pj.noMember': 'არცერთ პროექტში არ ხარ.', 'pj.review': 'დასამტკიცებელი პროექტის საათები', 'pj.nothing': 'არაფერი ელოდება.', 'pj.approvedH': 'დამტკიცებული საათები',
+      'pj.st.draft': 'მონახაზი', 'pj.st.submitted': 'გაგზავნილი', 'pj.st.approved': 'დამტკიცებული', 'pj.st.declined': 'უარყოფილი',
+      'sch.noGroups': 'განრიგის ჯგუფში ჯერ არ ხარ.', 'sch.noGroupsAdmin': 'შექმენი განრიგის ჯგუფები (პარამეტრები › ცვლები) და დაამატე ადამიანები.', 'sch.publish': 'გამოქვეყნება ({n})', 'sch.more': 'მეტი', 'sch.copy': 'განრიგის კოპირება',
+      'sch.clear': 'განრიგის გასუფთავება', 'sch.download': 'განრიგის ჩამოტვირთვა', 'sch.workload': 'დატვირთვა', 'sch.ics': 'კალენდარში ექსპორტი', 'sch.week': 'კვირა', 'sch.2w': '2 კვირა', 'sch.month': 'თვე', 'sch.allAreas': 'ყველა ზონა',
+      'sch.openShifts': 'ღია ცვლები', 'sch.freeN': '{n} თავისუფალი', 'sch.addOpen': 'ღია ცვლის დამატება', 'sch.addShift': 'ცვლის დამატება', 'sch.h': 'სთ', 'sch.noMembers': 'ამ ჯგუფში ჯერ არავინაა.', 'sch.legend': 'ღია ფერის ცვლები მონახაზია: თანამშრომლები გამოქვეყნების შემდეგ ხედავენ.',
+      'sch.editShift': 'ცვლის რედაქტირება', 'sch.fromTpl': 'ცვლის შაბლონი', 'sch.newShift': 'ახალი ცვლა', 'sch.shiftName': 'ცვლის სახელი', 'sch.slots': 'ადგილების რაოდენობა', 'sch.takenBy': 'აიღეს', 'sch.saveTpl': 'შაბლონად შენახვა',
+      'sch.copyOne': 'სხვა დღეზე კოპირება', 'sch.copyToQ': 'კოპირება თარიღზე (YYYY-MM-DD):', 'sch.shift': 'ცვლა', 'sch.time': 'დრო', 'sch.hours': 'საათი', 'sch.release': 'ცვლის დათმობა', 'sch.releaseQ': 'დავთმოთ ცვლა? მენეჯერს თავად შეატყობინე, ავტომატურად არ ეცნობება.',
+      'sch.pick': 'აღება', 'sch.noOpen': 'ამ დღეს ღია ცვლა არ არის.', 'sch.picked': 'ცვლა შენს განრიგს დაემატა', 'sch.delShiftQ': 'წავშალოთ ცვლა?', 'sch.overrideQ': 'მაინც დავამატოთ?',
+      'sch.publishT': 'ცვლების გამოქვეყნება', 'sch.notify': 'თანამშრომლების ინფორმირება', 'sch.notifyHint': 'თითოეულს მთავარ გვერდზე დავალება გამოუჩნდება (ელფოსტას Blaze სჭირდება).', 'sch.publishBtn': 'გამოქვეყნება', 'sch.publishedT': 'ცვლები გამოქვეყნდა',
+      'sch.notifyTask': 'შენთვის ახალი ცვლები გამოქვეყნდა', 'sch.copySub': 'კვირის {from} – {to} კოპირება:', 'sch.copyBtn': 'კოპირება', 'sch.copied': 'დაკოპირდა {n} ცვლა', 'sch.skipped': '{n} გამოტოვებულია (ლიმიტი ან გადაფარვა)',
+      'sch.clearBtn': 'გასუფთავება', 'sch.clearQ': 'წავშალოთ ეს ცვლები?', 'sch.scheduledShifts': 'დაგეგმილი ცვლები', 'sch.scheduledHours': 'დაგეგმილი საათები', 'sch.hoursPerDay': 'საათები დღეში', 'sch.published': 'გამოქვეყნებული', 'sch.draft': 'მონახაზი',
+      'sch.myShifts': 'ჩემი ცვლები', 'sch.noShifts': 'მომდევნო ორ კვირაში ცვლა არ გაქვს.', 'sch.nightHours': 'ღამის საათები', 'sch.weekendHours': 'შაბათ-კვირის საათები',
+      'sch.e.overlap': 'ეს იმავე ადამიანის სხვა ცვლას ემთხვევა.', 'sch.e.maxShift': '{n} სთ-იან ლიმიტზე გრძელია.', 'sch.e.break': '{h} სთ-ზე გრძელ ცვლას მინიმუმ {m} წუთიანი შესვენება სჭირდება.', 'sch.e.rest': 'სხვა ცვლიდან {n} სთ-ზე ნაკლები დასვენებაა.',
+      'sch.e.maxWeek': 'კვირაში {n} სთ-ზე მეტი.', 'sch.e.maxMonth': 'თვეში {n} სთ-ზე მეტი.', 'sch.e.maxDays': '{n} დღეზე მეტი ზედიზედ.', 'sch.e.leave': 'ამ დღეს {name} აქვს.', 'sch.e.bookDeny': 'ამ თარიღებში {n} ცვლა გაქვს; ამ ტიპის შვებულება ცვლებზე ვერ დაიჯავშნება.',
+      'sch.taskOverlap': '{name}-მა შვებულება მოითხოვა {n} ცვლაზე: {dates}', 'sch.taskRemoved': '{name}-მა შვებულება დაჯავშნა; მოიხსნა {n} ცვლა: {dates}',
+      'av.title': 'ხელმისაწვდომობა', 'av.kind': 'მე ვარ', 'av.able': 'შემიძლია მუშაობა', 'av.oncall': 'გამოძახებით', 'av.unavailable': 'არ შემიძლია', 'av.add': 'ხელმისაწვდომობის მითითება', 'av.allDay': 'მთელი დღისთვის დრო ცარიელი დატოვე.',
+      'px2.basis.shifts': 'თანამშრომლის დაგეგმილი ცვლებით (ცვლებში მომუშავეებისთვის)',
+      'ts.tabSheets': 'აღრიცხვა', 'ts.tabProjects': 'პროექტები', 'ts.notInGroup': 'აღრიცხვის ჯგუფში არ ხარ.', 'ts.current': 'მიმდინარე პერიოდი', 'ts.st.open': 'არ არის გაგზავნილი', 'ts.st.submitted': 'გაგზავნილია', 'ts.st.approved': 'დამტკიცებულია', 'ts.st.declined': 'უარყოფილია',
+      'ts.declinedNote': 'უარყოფილია', 'ts.day': 'დღე', 'ts.contract': 'საკონტრაქტო', 'ts.brk': 'შესვენება (წთ)', 'ts.worked': 'ნამუშევარი', 'ts.diff': 'სხვაობა', 'ts.totalWorked': 'სულ ნამუშევარი', 'ts.overtime': 'ზეგანაკვეთური', 'ts.toilShort': 'ბალანსში (სთ)',
+      'ts.submit': 'გაგზავნა', 'ts.approveWithout': 'დამტკიცება გაგზავნის გარეშე', 'ts.submitted': 'აღრიცხვა გაიგზავნა', 'ts.submitT': 'აღრიცხვის გაგზავნა', 'ts.toilQ': 'რამდენი საათი გადავიდეს „{name}“-ში (დანარჩენი ანაზღაურდება)', 'ts.toilHint': 'მაქსიმუმ {n} სთ.',
+      'ts.toilAll': 'მთელი ზეგანაკვეთური „{name}“-ში გადადის.', 'ts.declineT': 'აღრიცხვის უარყოფა', 'ts.declineSub': 'თანამშრომელი გაასწორებს და თავიდან გაგზავნის. თუ უკვე ბუღალტერიაში გაიგზავნა, აცნობე.', 'ts.notifyEmp': 'თანამშრომლის ინფორმირება',
+      'ts.approvedT': 'აღრიცხვა დამტკიცდა', 'ts.declinedTask': 'შენი აღრიცხვა ({from}-დან) უარყოფილია', 'ts.maxBreakW': 'შესვენება შეიზღუდა {n} წთ-მდე.', 'ts.noReduce': 'გრაფიკზე ნაკლები საათის შეყვანა არ შეიძლება.', 'ts.periods': 'პერიოდები',
+      'clk.title': 'სამუშაო დრო', 'clk.in': 'მოვედი', 'clk.out': 'წავედი', 'clk.since': 'აღნიშნულია {t}-დან', 'clk.today': 'დღეს: {h}', 'clk.notYet': 'დღეს ჯერ არ აღგინიშნავს', 'clk.inDone': 'მოსვლა აღინიშნა {t}', 'clk.outDone': 'წასვლა აღინიშნა {t}',
+      'rg.work': 'ცვლები და აღრიცხვა', 'rep.tshours': 'ნამუშევარი საათები', 'rep.overtime': 'ზეგანაკვეთური', 'rep.projects': 'პროექტის საათები', 'rep.shifthours': 'ცვლების საათები',
       'sg.general': 'ზოგადი', 'sg.timeoff': 'შვებულება', 'sg.calendar': 'კალენდარი', 'sg.security': 'უსაფრთხოება',
       'sp.general': 'ზოგადი', 'sp.policies': 'შვებულების ტიპები', 'sp.allowances': 'ინდივიდუალური ლიმიტები', 'sp.approvers': 'დამმტკიცებლები', 'sp.calgen': 'კალენდრის პარამეტრები', 'sp.holgroups': 'უქმეების ჯგუფები',
       'sp.holidays': 'უქმე დღეები', 'sp.workdays': 'სამუშაო შაბათ-კვირა', 'sp.blackout': 'აკრძალული დღეები', 'sp.security': 'უსაფრთხოება',
@@ -593,6 +721,7 @@
     box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',
     cap: '<path d="M2 9l10-5 10 5-10 5z M6 11v5c3 2 9 2 12 0v-5"/>',
     coins: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+    timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -608,7 +737,7 @@
   function icon(n) { return '<svg class="i" viewBox="0 0 24 24">' + (ICONS[n] || '') + '</svg>'; }
 
   /* ================= helpers ================= */
-  var state = { employees: [], leaves: [], personal: {}, companies: [], posts: [], tasks: [], records: [], delegations: [], logins: [] };
+  var state = { employees: [], leaves: [], personal: {}, companies: [], posts: [], tasks: [], records: [], delegations: [], logins: [], shifts: [], avail: [], time: [], tsheets: [], ptime: [] };
   var session = {
     userId: null, view: 'dashboard', profileId: null, profileTab: 'employee', companyTab: 'directory',
     filtersOpen: false, co: { team: '', loc: '', status: '' }, coSort: 'firstAZ', coView: 'grid',
@@ -682,6 +811,7 @@
   function isWorkday(s, e, type) {
     var x = polX(type);
     if ((orgCfg.workdays || []).some(function (w) { return w.date === s; })) return true;
+    if (x.basis === 'shifts' && e) return state.shifts.some(function (sh) { return sh.date === s && sh.published && (sh.empId === e.id || (sh.takers || []).indexOf(e.id) >= 0); });
     var hol = holidayObj(s, e); if (hol && !hol.counts && !x.holWork) return false;
     var g = parse(s).getDay();
     if (x.basis !== 'calendar') { var pat = patternOf(e, s); if (pat && Array.isArray(pat.hours)) return +pat.hours[g] > 0 || !!x.wkWork; }
@@ -691,13 +821,19 @@
   function nextWorkday(s) { var d = addDays(s, 1); while (!isWorkday(d)) d = addDays(d, 1); return d; }
 
   /* ================= Firestore sync ================= */
-  var EMP_FIELDS = ['name', 'email', 'companyId', 'title', 'dept', 'managerId', 'role', 'startDate', 'birthday', 'location', 'workPhone', 'empType', 'status', 'photo', 'hrOf', 'approvers', 'allow', 'teamLead', 'leftDate', 'leftReason', 'holGroup', 'jobCat', 'custom', 'lang', 'pattern', 'empNo', 'hideBday', 'apprFlags', 'patternHist', 'share', 'caps', 'roles'];
+  var EMP_FIELDS = ['name', 'email', 'companyId', 'title', 'dept', 'managerId', 'role', 'startDate', 'birthday', 'location', 'workPhone', 'empType', 'status', 'photo', 'hrOf', 'approvers', 'allow', 'teamLead', 'leftDate', 'leftReason', 'holGroup', 'jobCat', 'custom', 'lang', 'pattern', 'empNo', 'hideBday', 'apprFlags', 'patternHist', 'share', 'caps', 'roles', 'area', 'sgroups', 'sgManage', 'tgroup', 'tgManage', 'zone', 'pmanage'];
+  var SHIFT_FIELDS = ['companyId', 'groupId', 'empId', 'date', 'start', 'end', 'brk', 'area', 'name', 'color', 'published', 'slots', 'takers', 'by', 'created'];
+  var AVAIL_FIELDS = ['empId', 'companyId', 'date', 'start', 'end', 'kind', 'note'];
+  var TIME_FIELDS = ['empId', 'companyId', 'date', 'start', 'end', 'brk', 'clocks', 'note', 'by'];
+  var TSHEET_FIELDS = ['empId', 'companyId', 'from', 'to', 'status', 'worked', 'contract', 'ot', 'cats', 'toil', 'toilPolicy', 'comment', 'submitted', 'decidedBy', 'decided'];
+  var PTIME_FIELDS = ['empId', 'companyId', 'project', 'pkg', 'date', 'hours', 'note', 'status', 'decidedBy'];
+  var MOD_COLS = { shifts: SHIFT_FIELDS, avail: AVAIL_FIELDS, time: TIME_FIELDS, tsheets: TSHEET_FIELDS, ptime: PTIME_FIELDS };
   var COMPANY_FIELDS = ['name', 'logo', 'primary', 'accent'];
   var PERSONAL_FIELDS = ['birthDate', 'street', 'city', 'postcode', 'country', 'homePhone', 'mobile', 'personalEmail', 'pid', 'tax', 'children', 'custom', 'ethnicity', 'salutation', 'gender', 'marital', 'nationality', 'street2', 'region', 'driving', 'linkedin', 'rtwStatus', 'rtwExpiry', 'kids'];
   var LEAVE_FIELDS = ['empId', 'companyId', 'type', 'from', 'to', 'part', 'days', 'note', 'status', 'created', 'updated', 'decidedBy', 'replacement', 'times', 'event', 'kit', 'extra', 'dupOf', 'by'];
   function pick(o, fields) { var r = {}; fields.forEach(function (k) { r[k] = o[k] === undefined ? null : o[k]; }); return r; }
   function canon(o) { return JSON.stringify(Object.keys(o).sort().map(function (k) { return [k, o[k]]; })); }
-  var synced = { employees: {}, personal: {}, leaves: {}, companies: {}, posts: {}, tasks: {}, records: {}, delegations: {} };
+  var synced = { employees: {}, personal: {}, leaves: {}, companies: {}, posts: {}, tasks: {}, records: {}, delegations: {}, shifts: {}, avail: {}, time: {}, tsheets: {}, ptime: {} };
   var DELEG_FIELDS = ['who', 'leaveId', 'start', 'end', 'fromMs', 'untilMs'];
   var REC_FIELDS = ['empId', 'companyId', 'kind', 'data', 'created', 'by', 'restricted'];
   var POST_FIELDS = ['title', 'body', 'topic', 'companyId', 'author', 'created'];
@@ -724,6 +860,7 @@
     var tks = {}; state.tasks.forEach(function (x) { tks[x.id] = x; }); sync('tasks', tks, TASK_FIELDS);
     var rcs = {}; state.records.forEach(function (x) { rcs[x.id] = x; }); sync('records', rcs, REC_FIELDS);
     var dls = {}; state.delegations.forEach(function (x) { if (x.id === session.userId) dls[x.id] = x; }); sync('delegations', dls, DELEG_FIELDS);
+    Object.keys(MOD_COLS).forEach(function (col) { var mp = {}; state[col].forEach(function (x) { mp[x.id] = x; }); sync(col, mp, MOD_COLS[col]); });
     if (n) batch.commit().catch(function (err) { toast(t('m.saveFail', { msg: err.code || err.message })); resubscribe(); });
   }
   function newLeaveId() { return db ? db.collection('leaves').doc().id : uid(); }
@@ -881,7 +1018,7 @@
     }
     var accrued = allow;
     if (x.accrual === 'month' && today >= pr.a && today <= pr.z) accrued = Math.round(allow * Math.min(12, Math.max(0, monthsDiff(pr.a, today) + (x.monthStart ? 1 : 0))) / 12 * 2) / 2;
-    var tot = accrued + carry; if (+x.maxAcc) tot = Math.min(tot, +x.maxAcc);
+    var tot = accrued + carry + Math.round(toilDays(empId, type, pr) * 100) / 100; if (+x.maxAcc) tot = Math.min(tot, +x.maxAcc);
     return { year: y, period: pr, allow: tot, base: base, prorated: allow !== full, carry: carry, used: used, pending: pend, left: tot - used - pend, updated: upd };
   }
   function outOn(day) { return state.leaves.filter(function (l) { var e = emp(l.empId); return l.status === 'approved' && l.from <= day && l.to >= day && e && e.status !== 'left' && inScope(e); }); }
@@ -905,6 +1042,7 @@
   var NAV = [
     { id: 'dashboard', icon: 'dashboard' }, { id: 'calendar', icon: 'calendar' }, { id: 'profile', icon: 'user' },
     { id: 'company', icon: 'users' }, { id: 'timeoff', icon: 'plane' },
+    { id: 'schedule', icon: 'clock', only: function () { return canSeeSchedule(); } }, { id: 'timesheets', icon: 'timer', only: function () { return canSeeTs(); } },
     { id: 'reports', icon: 'chart', only: function () { return canReports(); } }, { id: 'settings', icon: 'gear', only: function () { return canSettings(); } }
   ];
   function navItems() { return NAV.filter(function (n) { return !n.only || n.only(); }); }
@@ -920,6 +1058,7 @@
     h += '<div class="dd' + (session.dd === 'user' ? ' open' : '') + '"><button class="tb-btn" data-dd="user">' + avatar(u, 'xs') + '<span>' + esc(u.name) + '</span>' + icon('down') + '</button>';
     h += '<div class="dd-menu right"><div class="dd-label"><b class="dd-name">' + esc(u.name) + '</b>' + esc(u.email) + ' · ' + t('role.' + u.role) + '</div>' +
       (installEvt ? '<a data-act="app-install">' + icon('download') + t('menu.install') + '</a>' : '') + '<a data-go="profile">' + icon('user') + t('nav.profile') + '</a>' +
+      (canSeeSchedule() ? '<a data-go="schedule" class="dd-phone">' + icon('clock') + t('nav.schedule') + '</a>' : '') + (canSeeTs() ? '<a data-go="timesheets" class="dd-phone">' + icon('timer') + t('nav.timesheets') + '</a>' : '') +
       (canReports() ? '<a data-go="reports" class="dd-phone">' + icon('chart') + t('nav.reports') + '</a>' : '') + (canSettings() ? '<a data-go="settings" class="dd-phone">' + icon('gear') + t('nav.settings') + '</a>' : '') +
       '<div class="dd-sep"></div><a data-act="signout">' + icon('left') + t('tb.signout') + '</a></div></div>';
     if (hasSwitcher()) {
@@ -977,7 +1116,8 @@
     document.documentElement.lang = lang;
     renderTopbar(); renderSide(); renderTabbar();
     if ((session.view === 'reports' && !canReports()) || (session.view === 'settings' && !canSettings())) session.view = 'dashboard';
-    var fn = { dashboard: vDashboard, calendar: vCalendar, profile: vProfile, company: vCompany, timeoff: vTimeoff, reports: vReports, settings: vSettings }[session.view] || vDashboard;
+    if ((session.view === 'schedule' && !canSeeSchedule()) || (session.view === 'timesheets' && !canSeeTs())) session.view = 'dashboard';
+    var fn = { dashboard: vDashboard, calendar: vCalendar, profile: vProfile, company: vCompany, timeoff: vTimeoff, reports: vReports, settings: vSettings, schedule: vSchedule, timesheets: vTimesheets }[session.view] || vDashboard;
     var cobar = hasSwitcher() ? '<button type="button" class="m-cobar" data-dd="co">' + icon('building') + '<span>' + esc(curCompany() ? companyName(curCompany()) : allLabel()) + '</span>' + icon('down') + '</button>' : '';
     $('main').innerHTML = '<div class="page">' + cobar + fn() + '</div>';
   }
@@ -1172,6 +1312,8 @@
       (annual.left != null ? '<a class="dstat ok" data-go="profile" data-tab="timeoff">' + icon('plane') + t('dash.sLeft', { n: annual.left }) + '</a>' : '') + '</div></div><div class="dgrid"><div class="dcol">';
     var tasks = pendingForMe(), mt = myTasks(), wo = widgetsOff();
     if (orgCfg.announce && orgCfg.announce.enabled !== false && !wo.posts) h += postCard();
+    if (canSeeSchedule()) h += upcomingShiftsCard();
+    if (canSeeTs() && orgCfg.ts.clockIn && subOn('timesheets', me().companyId) && me().tgroup) h += clockCard();
     if (!wo.tasks) h += card('pin', t('dash.tasks'), (tasks.length || mt.length) ? mt.map(function (k) { return taskRow(k, true); }).join('') + tasks.map(function (l) {
       var e = emp(l.empId);
       return '<div class="task">' + avatar(e, 'sm') + '<div class="grow">' + t('dash.taskApprove', { name: esc(e.name), policy: polText(l.type), dates: numRange(l) }) + '</div><button class="btn sm icon" title="' + t('b.approve') + '" data-act="approve" data-id="' + l.id + '">' + icon('check') + '</button><button class="btn sm outline danger icon" title="' + t('b.reject') + '" data-act="reject" data-id="' + l.id + '">' + icon('x') + '</button></div>';
@@ -1577,12 +1719,347 @@
     return h + '<div class="m-foot"><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
   }
 
+  /* ================= shift scheduling ================= */
+  function hm(v) { if (!v) return 0; var q = String(v).split(':'); return (+q[0] || 0) * 60 + (+q[1] || 0); }
+  function minsToH(m) { return Math.round(m / 6) / 10; }
+  function hhmm(m) { m = Math.round(m); var neg = m < 0; m = Math.abs(m); return (neg ? '-' : '') + Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }
+  function spanMins(start, end) { var d = hm(end) - hm(start); return d <= 0 ? d + 1440 : d; }
+  function shiftMins(sh) { return Math.max(0, spanMins(sh.start, sh.end) - (+sh.brk || 0)); }
+  function mySchedGroups() {   // groups I can manage
+    var u = me(); if (!u) return [];
+    return (orgCfg.sched.groups || []).filter(function (g) { return subOn('shifts', g.companyId) && (isAdmin() || managesCo(g.companyId) || hasCap('scheduling', g.companyId) || (u.sgManage || []).indexOf(g.id) >= 0); });
+  }
+  function schedMan(gid) { return mySchedGroups().some(function (g) { return g.id === gid; }); }
+  function visibleGroups() {
+    var u = me(), vis = orgCfg.sched.vis || 'own'; if (!u) return [];
+    return (orgCfg.sched.groups || []).filter(function (g) {
+      if (!subOn('shifts', g.companyId) || (curCompany() && g.companyId !== curCompany())) return false;
+      if (schedMan(g.id) || (u.sgroups || []).indexOf(g.id) >= 0) return true;
+      if (vis === 'everyone') return g.companyId === u.companyId;
+      if (vis === 'all') return g.companyId === u.companyId && (u.sgroups || []).length > 0;
+      return false;
+    });
+  }
+  function canSeeSchedule() { return visibleGroups().length > 0 || (isAdmin() && subAny('shifts')); }
+  function groupMembers(gid) { return allActive().filter(function (e) { return (e.sgroups || []).indexOf(gid) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); }
+  function schPeriod() {
+    var sc = session.sch = session.sch || {}, per = sc.period || 'week';
+    if (!sc.start) sc.start = iso(weekStart(new Date()));
+    if (per === 'month') { var m = sc.start.slice(0, 7) + '-01'; return { per: per, from: m, to: iso(new Date(+m.slice(0, 4), +m.slice(5, 7), 0)) }; }
+    var from = iso(weekStart(parse(sc.start))); return { per: per, from: from, to: addDays(from, per === '2w' ? 13 : 6) };
+  }
+  function datesIn(from, to) { var out = [], d = from; while (d <= to) { out.push(d); d = addDays(d, 1); } return out; }
+  function shiftsOf(empId, day, gid) {
+    var own = state.shifts.filter(function (sh) { return sh.empId === empId && sh.date === day && (!gid || sh.groupId === gid); });
+    var picked = state.shifts.filter(function (sh) { return !sh.empId && sh.date === day && (sh.takers || []).indexOf(empId) >= 0 && (!gid || sh.groupId === gid); }).map(function (sh) { return Object.assign({}, sh, { empId: empId, openOf: sh.id }); });
+    return own.concat(picked).sort(function (a, b) { return hm(a.start) - hm(b.start); });
+  }
+  function openShiftsOn(gid, day) { return state.shifts.filter(function (sh) { return !sh.empId && sh.groupId === gid && sh.date === day; }); }
+  function slotsLeft(sh) { return Math.max(0, (+sh.slots || 1) - (sh.takers || []).length); }
+  function leaveOn(empId, day) { return state.leaves.filter(function (l) { return l.empId === empId && (l.status === 'approved' || l.status === 'pending') && l.from <= day && l.to >= day; })[0]; }
+  // checks a shift for one person against overlaps, the group's limits and time-off rules; returns a message or ''
+  function shiftProblem(sh, ignoreId) {
+    if (!sh.empId) return '';
+    var g = schGroup(sh.groupId) || {}, L = g.limits || {}, mins = shiftMins(sh), s0 = hm(sh.start), e0 = s0 + spanMins(sh.start, sh.end);
+    var mine = state.shifts.filter(function (x) { return x.empId === sh.empId && x.id !== ignoreId && x.id !== sh.id; });
+    var abs = function (x) { var b = parse(x.date).getTime() / 6e4 + hm(x.start); return [b, b + spanMins(x.start, x.end)]; }, me0 = abs(sh);
+    if (mine.some(function (x) { var a = abs(x); return a[0] < me0[1] && me0[0] < a[1]; })) return t('sch.e.overlap');
+    if (L.maxShift && mins / 60 > L.maxShift) return t('sch.e.maxShift', { n: L.maxShift });
+    if (L.breakAfter && mins / 60 > L.breakAfter && (+sh.brk || 0) < (+L.breakMin || 1)) return t('sch.e.break', { h: L.breakAfter, m: L.breakMin || 1 });
+    if (L.minRest && mine.some(function (x) { var a = abs(x), gap = a[0] >= me0[1] ? a[0] - me0[1] : me0[0] >= a[1] ? me0[0] - a[1] : 0; return gap > 0 && gap < L.minRest * 60; })) return t('sch.e.rest', { n: L.minRest });
+    var ws = iso(weekStart(parse(sh.date))), we = addDays(ws, 6), mo = sh.date.slice(0, 7);
+    var wk = mine.filter(function (x) { return x.date >= ws && x.date <= we; }).reduce(function (q, x) { return q + shiftMins(x); }, 0) + mins;
+    if (L.maxWeek && wk / 60 > L.maxWeek) return t('sch.e.maxWeek', { n: L.maxWeek });
+    var mt = mine.filter(function (x) { return x.date.slice(0, 7) === mo; }).reduce(function (q, x) { return q + shiftMins(x); }, 0) + mins;
+    if (L.maxMonth && mt / 60 > L.maxMonth) return t('sch.e.maxMonth', { n: L.maxMonth });
+    if (L.maxDays) { var run = 1, d = addDays(sh.date, -1); while (mine.some(function (x) { return x.date === d; })) { run++; d = addDays(d, -1); } d = addDays(sh.date, 1); while (mine.some(function (x) { return x.date === d; })) { run++; d = addDays(d, 1); } if (run > L.maxDays) return t('sch.e.maxDays', { n: L.maxDays }); }
+    var lv = leaveOn(sh.empId, sh.date); if (lv && (orgCfg.sched.ruleAdd || {})[lv.type] === 'deny') return t('sch.e.leave', { name: ltName(lv.type) });
+    return '';
+  }
+  function shiftChip(sh, man) {
+    var a = sh.area ? areaName(sh.area) : '', c = sh.color || ((orgCfg.sched.areas || []).filter(function (x) { return x.id === sh.area; })[0] || {}).color || '#3B82F6';
+    return '<button type="button" class="shf' + (sh.published ? '' : ' draft') + '" data-act="shift-open" data-id="' + esc(sh.id) + '" style="--c:' + esc(c) + '"><b>' + esc(sh.start) + '–' + esc(sh.end) + '</b><span>' + esc(sh.name || '') + (a ? ' · ' + esc(a) : '') + '</span></button>';
+  }
+  function vSchedule() {
+    var gs = visibleGroups(), sc = session.sch = session.sch || {};
+    if (!gs.length) return '<div class="co-head"><h1>' + t('nav.schedule') + '</h1></div><div class="wcard"><div class="empty">' + t(isAdmin() ? 'sch.noGroupsAdmin' : 'sch.noGroups') + '</div></div>';
+    if (!sc.group || !gs.some(function (g) { return g.id === sc.group; })) sc.group = gs[0].id;
+    var g = schGroup(sc.group), man = schedMan(g.id), u = me(), P = schPeriod(), days = datesIn(P.from, P.to), today = todayIso();
+    var drafts = state.shifts.filter(function (sh) { return !sh.published && mySchedGroups().some(function (x) { return x.id === sh.groupId; }); }).length;
+    var h = '<div class="co-head"><h1>' + t('nav.schedule') + '</h1><div class="sch-acts">' + (man ? '<button class="btn" data-act="sch-publish">' + icon('check') + t('sch.publish', { n: drafts }) + '</button>' : '') +
+      '<div class="dd' + (session.dd === 'schmore' ? ' open' : '') + '"><button class="btn outline" data-dd="schmore">' + t('sch.more') + icon('down') + '</button><div class="dd-menu right">' +
+      (man ? '<a data-act="sch-copy">' + icon('plus') + t('sch.copy') + '</a><a data-act="sch-clear">' + icon('trash') + t('sch.clear') + '</a>' : '') + '<a data-act="sch-download">' + icon('download') + t('sch.download') + '</a><a data-act="sch-workload">' + icon('chart') + t('sch.workload') + '</a><a data-act="sch-ics">' + icon('calendar') + t('sch.ics') + '</a></div></div></div></div>';
+    h += '<div class="sc-bar sch-bar"><select id="sch-group" class="sel">' + gs.map(function (x) { return opt(x.id, x.name + (curCompany() ? '' : ' · ' + companyName(x.companyId)), g.id); }).join('') + '</select>' +
+      '<select id="sch-period" class="sel">' + [['week', 'sch.week'], ['2w', 'sch.2w'], ['month', 'sch.month']].map(function (x) { return opt(x[0], t(x[1]), P.per); }).join('') + '</select>' +
+      '<select id="sch-area" class="sel">' + opt('', t('sch.allAreas'), sc.area || '') + (orgCfg.sched.areas || []).map(function (a) { return opt(a.id, a.name, sc.area || ''); }).join('') + '</select>' +
+      '<div class="sc-pnav"><button class="btn icon outline" data-act="sch-prev">' + icon('left') + '</button><span class="sc-range">' + fmtNum(P.from) + ' – ' + fmtNum(P.to) + '</span><button class="btn icon outline" data-act="sch-next">' + icon('right') + '</button><a class="ul" data-act="sch-today">' + t('b.today') + '</a></div></div>';
+    var rows = groupMembers(g.id), showAll = man;
+    h += '<div class="sc-wrap"><table class="sc sch"><tr class="sc-group"><th class="sc-name">' + esc(g.name) + '</th>' + days.map(function (d) { var hol = holidayName(d); return '<th class="' + (isWeekend(parse(d).getDay()) ? 'wk' : '') + (hol ? ' hol' : '') + (d === today ? ' today' : '') + '"' + (hol ? ' title="' + esc(hol) + '"' : '') + '>' + fmtDate(parse(d), 'wd') + '<br>' + d.slice(8) + '</th>'; }).join('') + '</tr>';
+    if (g.open) h += '<tr class="sch-open"><th class="sc-name">' + t('sch.openShifts') + '</th>' + days.map(function (d) {
+      var os = openShiftsOn(g.id, d).filter(function (sh) { return (showAll || sh.published) && (!sc.area || sh.area === sc.area); }), free = os.reduce(function (q, sh) { return q + slotsLeft(sh); }, 0);
+      return '<td>' + (os.length ? '<button type="button" class="open-btn" data-act="open-day" data-d="' + d + '">' + t('sch.freeN', { n: free }) + '</button>' : '') + (man ? '<button type="button" class="sch-add" data-act="shift-new" data-d="' + d + '" data-emp="" title="' + esc(t('sch.addOpen')) + '">+</button>' : '') + '</td>'; }).join('') + '</tr>';
+    rows.forEach(function (e) {
+      var self = e.id === u.id;
+      h += '<tr><th class="sc-name"><div class="person">' + avatar(e, 'sm') + '<div><b>' + esc(e.name) + '</b><div class="pmeta">' + hhmm(days.reduce(function (q, d) { return q + shiftsOf(e.id, d, g.id).filter(function (sh) { return showAll || sh.published; }).reduce(function (q2, sh) { return q2 + shiftMins(sh); }, 0); }, 0)) + ' ' + t('sch.h') + '</div></div></div></th>' + days.map(function (d) {
+        var sh = shiftsOf(e.id, d, g.id).filter(function (x) { return (showAll || x.published) && (!sc.area || x.area === sc.area); }), av = orgCfg.sched.avail !== false ? state.avail.filter(function (a) { return a.empId === e.id && a.date === d; }) : [], lv = leaveOn(e.id, d);
+        return '<td class="' + (isWeekend(parse(d).getDay()) ? 'wk' : '') + '">' + (lv && lv.status === 'approved' ? '<div class="sch-leave" style="--c:' + leaveLook(lv).c + '">' + esc(leaveLook(lv).name) + '</div>' : '') + sh.map(function (x) { return shiftChip(x, man); }).join('') +
+          av.map(function (a) { return '<button type="button" class="avl avl-' + a.kind + '" data-act="avail-open" data-id="' + esc(a.id) + '">' + t('av.' + a.kind) + (a.start ? ' ' + esc(a.start) + '–' + esc(a.end) : '') + '</button>'; }).join('') +
+          (man ? '<button type="button" class="sch-add" data-act="shift-new" data-d="' + d + '" data-emp="' + esc(e.id) + '" title="' + esc(t('sch.addShift')) + '">+</button>' : (self && orgCfg.sched.avail !== false ? '<button type="button" class="sch-add" data-act="avail-new" data-d="' + d + '" title="' + esc(t('av.add')) + '">+</button>' : '')) + '</td>';
+      }).join('') + '</tr>';
+    });
+    if (!rows.length) h += '<tr><td colspan="' + (days.length + 1) + '"><div class="empty">' + t('sch.noMembers') + '</div></td></tr>';
+    return h + '</table></div>' + (man ? '<div class="muted sch-legend">' + t('sch.legend') + '</div>' : '');
+  }
+  function shiftForm(sh, isNew) {
+    var g = schGroup(sh.groupId) || {}, tpls = (orgCfg.sched.templates || []).filter(function (x) { return !!x.open === !sh.empId && (!(x.groups || []).length || x.groups.indexOf(g.id) >= 0); }), e = sh.empId ? emp(sh.empId) : null;
+    var h = '<div class="m-head"><h2>' + t(isNew ? (sh.empId ? 'sch.addShift' : 'sch.addOpen') : 'sch.editShift') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-shift" class="mform" data-id="' + esc(sh.id || '') + '">';
+    h += '<div class="muted sub">' + (e ? esc(e.name) + ' · ' : t('sch.openShift') + ' · ') + fmtNum(sh.date) + ' · ' + esc(g.name || '') + '</div><input type="hidden" name="groupId" value="' + esc(sh.groupId) + '">';
+    if (isNew && tpls.length) h += fld(t('sch.fromTpl'), '<select name="tpl" id="shift-tpl">' + opt('', t('sch.newShift'), '') + tpls.map(function (x) { return opt(x.id, x.name + ' (' + x.start + '–' + x.end + ')', ''); }).join('') + '</select>');
+    if (!isNew) h += '<div class="two">' + fld(t('f.name'), '<select name="empId">' + (g.open ? opt('', t('sch.openShift'), sh.empId || '') : '') + groupMembers(g.id).map(function (m) { return opt(m.id, m.name, sh.empId || ''); }).join('') + '</select>') + fld(t('set.date'), '<input type="date" name="date" value="' + esc(sh.date) + '">') + '</div>';
+    else h += '<input type="hidden" name="empId" value="' + esc(sh.empId || '') + '"><input type="hidden" name="date" value="' + esc(sh.date) + '">';
+    h += fld(t('sch.shiftName'), '<input name="name" maxlength="60" value="' + esc(sh.name || '') + '">') + '<div class="two">' + fld(t('sch.start') + ' *', '<input type="time" name="start" required value="' + esc(sh.start || '09:00') + '">') + fld(t('sch.end') + ' *', '<input type="time" name="end" required value="' + esc(sh.end || '17:00') + '">') + '</div>';
+    h += '<div class="two">' + fld(t('sch.brk'), '<input type="number" name="brk" min="0" max="240" value="' + (+sh.brk || 0) + '">') + fld(t('sch.area'), '<select name="area">' + opt('', t('f.none'), sh.area || (e && e.area) || '') + (orgCfg.sched.areas || []).map(function (a) { return opt(a.id, a.name, sh.area || (e && e.area) || ''); }).join('') + '</select>') + '</div>';
+    h += '<div class="two">' + fld(t('set.color'), '<input type="color" name="color" class="w-color" value="' + esc(sh.color || '#3B82F6') + '">') + (!sh.empId ? fld(t('sch.slots'), '<input type="number" name="slots" min="1" max="50" value="' + (+sh.slots || 1) + '">') : '') + '</div>';
+    if (!sh.empId && (sh.takers || []).length) h += '<div class="muted">' + t('sch.takenBy') + ': ' + sh.takers.map(function (x) { var te = emp(x); return te ? esc(te.name) : x; }).join(', ') + '</div>';
+    if (isNew) h += '<label class="cb"><input type="checkbox" name="saveTpl"> ' + t('sch.saveTpl') + '</label>';
+    var del = !isNew ? '<button type="button" class="btn link danger" data-act="shift-del" data-id="' + esc(sh.id) + '">' + icon('trash') + t('b.delete') + '</button><button type="button" class="btn link" data-act="shift-copy" data-id="' + esc(sh.id) + '">' + t('sch.copyOne') + '</button>' : '';
+    return h + '<div class="m-foot">' + del + '<span class="grow"></span><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t(isNew ? 'set.add' : 'f.save') + '</button></div></form>';
+  }
+  function shiftView(sh) {
+    var mine = (sh.takers || []).indexOf(session.userId) >= 0 || sh.empId === session.userId, picked = sh.openOf;
+    return '<div class="m-head"><h2>' + esc(sh.name || t('sch.shift')) + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><div class="mform"><div class="kv-list"><div><b>' + t('set.date') + '</b> ' + fmtNum(sh.date) + '</div><div><b>' + t('sch.time') + '</b> ' + esc(sh.start) + '–' + esc(sh.end) + (sh.brk ? ' (' + t('sch.brkMin', { n: sh.brk }) + ')' : '') + '</div>' + (sh.area ? '<div><b>' + t('sch.area') + '</b> ' + esc(areaName(sh.area)) + '</div>' : '') + '<div><b>' + t('sch.hours') + '</b> ' + hhmm(shiftMins(sh)) + '</div></div>' +
+      '<div class="m-foot"><span class="grow"></span>' + (mine && picked ? '<button type="button" class="btn outline danger" data-act="shift-release" data-id="' + esc(sh.id) + '">' + t('sch.release') + '</button>' : '') + '<button type="button" class="btn" data-act="close">' + t('b.close') + '</button></div></div>';
+  }
+  function openDayForm(gid, day) {
+    var os = openShiftsOn(gid, day).filter(function (sh) { return sh.published || schedMan(gid); }), u = me(), member = (u.sgroups || []).indexOf(gid) >= 0;
+    return '<div class="m-head"><h2>' + t('sch.openShifts') + ' · ' + fmtNum(day) + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><div class="mform">' + (os.length ? '<div class="set-list">' + os.map(function (sh) {
+      var left = slotsLeft(sh), took = (sh.takers || []).indexOf(u.id) >= 0, prob = member && !took ? shiftProblem({ id: '_', empId: u.id, groupId: gid, date: day, start: sh.start, end: sh.end, brk: sh.brk }) : '';
+      return '<div class="set-row"><div class="grow"><b>' + esc(sh.start) + '–' + esc(sh.end) + ' ' + esc(sh.name || '') + '</b><div class="muted">' + (sh.area ? esc(areaName(sh.area)) + ' · ' : '') + t('sch.freeN', { n: left }) + (prob ? ' · <span class="late">' + esc(prob) + '</span>' : '') + '</div></div>' +
+        (schedMan(gid) ? '<button type="button" class="btn sm outline" data-act="shift-open" data-id="' + esc(sh.id) + '">' + icon('edit') + '</button>' : '') +
+        (member && !took && left > 0 && !prob && sh.published ? '<button type="button" class="btn sm" data-act="shift-pick" data-id="' + esc(sh.id) + '">' + t('sch.pick') + '</button>' : '') + (took ? '<button type="button" class="btn sm outline danger" data-act="shift-release-open" data-id="' + esc(sh.id) + '">' + t('sch.release') + '</button>' : '') + '</div>'; }).join('') + '</div>' : '<div class="empty">' + t('sch.noOpen') + '</div>') +
+      '<div class="m-foot"><span class="grow"></span><button type="button" class="btn" data-act="close">' + t('b.close') + '</button></div></div>';
+  }
+  function availForm(a, day) {
+    a = a || { date: day, start: '', end: '', kind: 'able', note: '' };
+    return '<div class="m-head"><h2>' + t('av.title') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-avail" class="mform" data-id="' + esc(a.id || '') + '"><input type="hidden" name="date" value="' + esc(a.date) + '"><div class="muted sub">' + fmtNum(a.date) + '</div>' +
+      fld(t('av.kind'), ['able', 'oncall', 'unavailable'].map(function (k) { return '<label class="rb-line"><input type="radio" name="kind" value="' + k + '"' + (a.kind === k ? ' checked' : '') + '> ' + t('av.' + k) + '</label>'; }).join('')) +
+      '<div class="two">' + fld(t('sch.start'), '<input type="time" name="start" value="' + esc(a.start || '') + '">') + fld(t('sch.end'), '<input type="time" name="end" value="' + esc(a.end || '') + '">') + '</div><div class="fld-sub">' + t('av.allDay') + '</div>' +
+      fld(t('set.note'), '<input name="note" maxlength="200" value="' + esc(a.note || '') + '">') +
+      '<div class="m-foot">' + (a.id ? '<button type="button" class="btn link danger" data-act="avail-del" data-id="' + esc(a.id) + '">' + icon('trash') + t('b.delete') + '</button>' : '') + '<span class="grow"></span><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
+  }
+  function publishForm() {
+    var gs = mySchedGroups();
+    return '<div class="m-head"><h2>' + t('sch.publishT') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-publish" class="mform"><div class="cks cks-1">' + gs.map(function (g) { var n = state.shifts.filter(function (sh) { return sh.groupId === g.id && !sh.published; }).length; return '<label class="cb"><input type="checkbox" name="g" value="' + esc(g.id) + '"' + (n ? ' checked' : '') + '> ' + esc(g.name) + ' <small class="muted">(' + n + ')</small></label>'; }).join('') + '</div>' +
+      '<label class="cb"><input type="checkbox" name="notify" checked> ' + t('sch.notify') + '</label><div class="fld-sub cb-sub">' + t('sch.notifyHint') + '</div><div class="m-foot"><span class="grow"></span><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('sch.publishBtn') + '</button></div></form>';
+  }
+  function copyForm() {
+    var P = schPeriod();
+    return '<div class="m-head"><h2>' + t('sch.copy') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-schcopy" class="mform"><div class="muted sub">' + t('sch.copySub', { from: fmtNum(P.from), to: fmtNum(addDays(P.from, 6)) }) + '</div><div class="cks cks-1">' +
+      [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { var w = addDays(P.from, 7 * k); return '<label class="cb"><input type="checkbox" name="w" value="' + w + '"' + (k === 1 ? ' checked' : '') + '> ' + fmtNum(w) + ' – ' + fmtNum(addDays(w, 6)) + '</label>'; }).join('') + '</div>' +
+      '<div class="m-foot"><span class="grow"></span><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('sch.copyBtn') + '</button></div></form>';
+  }
+  function clearForm() {
+    var P = schPeriod(), g = schGroup(session.sch.group);
+    return '<div class="m-head"><h2>' + t('sch.clear') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-schclear" class="mform"><div class="muted sub">' + fmtNum(P.from) + ' – ' + fmtNum(P.to) + ' · ' + esc(g.name) + '</div><div class="cks">' +
+      groupMembers(g.id).map(function (e) { return '<label class="cb"><input type="checkbox" name="m" value="' + esc(e.id) + '" checked> ' + esc(e.name) + '</label>'; }).join('') + '<label class="cb"><input type="checkbox" name="m" value="__open"> ' + t('sch.openShifts') + '</label></div>' +
+      '<div class="m-foot"><span class="grow"></span><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn danger-btn" type="submit">' + t('sch.clearBtn') + '</button></div></form>';
+  }
+  function workloadForm() {
+    var P = schPeriod(), g = schGroup(session.sch.group), days = datesIn(P.from, P.to), per = {}, cnt = {};
+    days.forEach(function (d) { var xs = state.shifts.filter(function (sh) { return sh.groupId === g.id && sh.date === d && sh.empId; }); per[fmtDM(d)] = minsToH(xs.reduce(function (q, sh) { return q + shiftMins(sh); }, 0)); cnt[d] = xs.length; });
+    var totS = days.reduce(function (q, d) { return q + cnt[d]; }, 0), totH = Object.keys(per).reduce(function (q, k) { return q + per[k]; }, 0);
+    return '<div class="m-head"><h2>' + t('sch.workload') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><div class="mform"><div class="kpis kpis-2"><div class="kpi"><div class="kpi-v">' + totS + '</div><div class="kpi-l">' + t('sch.scheduledShifts') + '</div></div><div class="kpi"><div class="kpi-v">' + Math.round(totH * 10) / 10 + '</div><div class="kpi-l">' + t('sch.scheduledHours') + '</div></div></div>' +
+      barsHtml(t('sch.hoursPerDay'), per, Object.keys(per)) + '<div class="m-foot"><span class="grow"></span><button type="button" class="btn" data-act="close">' + t('b.close') + '</button></div></div>';
+  }
+  // minutes of a shift inside its group's night window (e.g. 21:00–06:00)
+  function nightMins(sh) {
+    var L = (schGroup(sh.groupId) || {}).limits || {}; if (!L.night) return 0;
+    var s0 = hm(sh.start), e0 = s0 + spanMins(sh.start, sh.end), n0 = hm(L.nightFrom || '21:00'), n1 = hm(L.nightTo || '06:00'), win = n1 > n0 ? [[n0, n1], [n0 + 1440, n1 + 1440]] : [[n0, n1 + 1440], [n0 - 1440, n1]];
+    return win.reduce(function (q, w) { return q + Math.max(0, Math.min(e0, w[1]) - Math.max(s0, w[0])); }, 0);
+  }
+  function exportShiftIcs() {
+    var gs = visibleGroups().map(function (g) { return g.id; }), sc = session.sch || {}, ev = [], stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    state.shifts.forEach(function (sh) { if (!sh.published || gs.indexOf(sh.groupId) < 0 || !sh.empId || (sc.area && sh.area !== sc.area)) return; var e = emp(sh.empId); if (!e) return;
+      var endD = hm(sh.end) <= hm(sh.start) ? addDays(sh.date, 1) : sh.date; ev.push([sh.date.replace(/-/g, '') + 'T' + sh.start.replace(':', '') + '00', endD.replace(/-/g, '') + 'T' + sh.end.replace(':', '') + '00', e.name + ' — ' + (sh.name || t('sch.shift')) + (sh.area ? ' (' + areaName(sh.area) + ')' : ''), 'shift-' + sh.id]); });
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HR Platform//Shifts//EN'];
+    ev.forEach(function (x) { lines.push('BEGIN:VEVENT', 'UID:' + x[3] + '@hr-platform', 'DTSTAMP:' + stamp, 'DTSTART:' + x[0], 'DTEND:' + x[1], 'SUMMARY:' + String(x[2]).replace(/[,;]/g, ' '), 'END:VEVENT'); });
+    lines.push('END:VCALENDAR');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' })); a.download = 'shifts.ics'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function upcomingShiftsCard() {
+    var u = me(), today = todayIso(), end = addDays(today, 13), mine = state.shifts.filter(function (sh) { return sh.published && sh.empId === u.id && sh.date >= today && sh.date <= end; }).sort(function (a, b) { return (a.date + a.start) < (b.date + b.start) ? -1 : 1; });
+    if (!mine.length && !(u.sgroups || []).length) return '';
+    return card('clock', '<a class="ul" data-go="schedule">' + t('sch.myShifts') + '</a>', mine.length ? mine.map(function (sh) { return '<div class="urow"><div class="grow"><b>' + fmtNum(sh.date) + '</b><div class="pmeta">' + esc(sh.start) + '–' + esc(sh.end) + (sh.name ? ' · ' + esc(sh.name) : '') + (sh.area ? ' · ' + esc(areaName(sh.area)) : '') + '</div></div></div>'; }).join('') : '<div class="empty">' + t('sch.noShifts') + '</div>');
+  }
+
+  /* ================= timesheets and overtime ================= */
+  var TS_ANCHOR = '2024-01-01';   // a Monday: bi-weekly periods count from here
+  function tsPeriodOf(day) {
+    var c = orgCfg.ts, per = c.period || 'monthly';
+    if (per === 'weekly') { var w = iso(weekStart(parse(day))); return { from: w, to: addDays(w, 6) }; }
+    if (per === 'biweekly') { var w2 = iso(weekStart(parse(day))), k = Math.floor(Math.round((parse(w2) - parse(TS_ANCHOR)) / 864e5) / 14), f2 = addDays(TS_ANCHOR, k * 14); return { from: f2, to: addDays(f2, 13) }; }
+    if (per === 'semimonthly') { var m = day.slice(0, 8); return +day.slice(8) <= 15 ? { from: m + '01', to: m + '15' } : { from: m + '16', to: iso(new Date(+day.slice(0, 4), +day.slice(5, 7), 0)) }; }
+    var ms = Math.min(28, Math.max(1, +c.monthStart || 1)), y = +day.slice(0, 4), mo = +day.slice(5, 7);
+    if (+day.slice(8) < ms) { mo--; if (mo < 1) { mo = 12; y--; } }
+    var from = y + '-' + p2(mo) + '-' + p2(ms); return { from: from, to: addDays(iso(new Date(y, mo, ms)), -1) };
+  }
+  function tsApprover(e) { var u = me(); return !!e && !!u && e.id !== u.id && (isAdmin() || managesCo(e.companyId) || hasCap('timesheets', e.companyId) || (!!e.tgroup && (u.tgManage || []).indexOf(e.tgroup) >= 0)); }
+  function tsPeople() {
+    var u = me(); if (!u) return [];
+    var list = allActive().filter(function (e) { return inScope(e) && subOn('timesheets', e.companyId) && e.tgroup && (e.id === u.id || tsApprover(e)); });
+    return list.sort(function (a, b) { return a.id === u.id ? -1 : b.id === u.id ? 1 : a.name.localeCompare(b.name); });
+  }
+  function canSeeTs() { var u = me(); if (!u) return false; return (subOn('timesheets', u.companyId) && !!u.tgroup) || tsPeople().length > 0 || (u.pmanage || []).length > 0 || (isAdmin() && subAny('timesheets')); }
+  function tEntry(empId, day) { return state.time.filter(function (x) { return x.id === empId + '_' + day; })[0]; }
+  function sheetOf(empId, from) { return state.tsheets.filter(function (x) { return x.id === empId + '_' + from; })[0]; }
+  function expectedMins(e, day) {
+    var hol = holidayObj(day, e); if (hol && !hol.counts && orgCfg.ts.holZero !== false) return 0;
+    if (orgCfg.ts.prefill === 'shifts' && subOn('shifts', e.companyId)) return shiftsOf(e.id, day).filter(function (sh) { return sh.published; }).reduce(function (q, sh) { return q + shiftMins(sh); }, 0);
+    var pat = patternOf(e, day), g = parse(day).getDay(); if (pat && Array.isArray(pat.hours)) return Math.round((+pat.hours[g] || 0) * 60);
+    if (!isWorkday(day, e)) return 0;
+    return Math.round((+orgCfg.ts.dayHours || 8) * 60);
+  }
+  function workedMins(x) {
+    if (!x) return 0;
+    if (Array.isArray(x.clocks) && x.clocks.length) return x.clocks.reduce(function (q, c) { return q + (c.in && c.out ? spanMins(c.in, c.out) : 0); }, 0);
+    return x.start && x.end ? Math.max(0, spanMins(x.start, x.end) - (+x.brk || 0)) : 0;
+  }
+  function prefillOf(e, day, exp) {
+    if (!exp || orgCfg.ts.prefill === 'none') return null;
+    if (orgCfg.ts.prefill === 'shifts') { var xs = shiftsOf(e.id, day).filter(function (sh) { return sh.published; }); if (xs.length) return { start: xs[0].start, end: xs[xs.length - 1].end, brk: xs.reduce(function (q, sh) { return q + (+sh.brk || 0); }, 0) }; }
+    var st = 9 * 60; return { start: hhmm(st).padStart(5, '0'), end: hhmm(st + exp).padStart(5, '0'), brk: 0 };
+  }
+  function otPolicyOf(e) { return otPolicyForGroup(e.tgroup) || { id: '', method: 'daily', toil: 'none', cats: [] }; }
+  // a person's period: each day's expected and worked minutes, totals and overtime (by category for daily policies)
+  function calcSheet(e, from, to) {
+    var op = otPolicyOf(e), cats = (orgCfg.ts.otCats || []).filter(function (c) { return (op.cats || []).indexOf(c.id) >= 0; }), minDay = (+orgCfg.ts.minOtDay || 0) * 60;
+    var rows = [], W = 0, C = 0, OT = 0, byCat = {};
+    datesIn(from, to).forEach(function (day) {
+      var x = tEntry(e.id, day), lv = leaveOn(e.id, day), lvA = lv && lv.status === 'approved' ? lv : null, exp = lvA ? 0 : expectedMins(e, day), pre = !x && !lvA ? prefillOf(e, day, exp) : null;
+      var wk = x ? workedMins(x) : pre ? Math.max(0, spanMins(pre.start, pre.end) - (+pre.brk || 0)) : 0, ot = 0, hol = holidayObj(day, e);
+      if (op.method === 'daily' && wk > 0) {
+        var custom = (orgCfg.workdays || []).some(function (w) { return w.date === day; }), kind = exp > 0 ? (custom ? 'custom' : 'work') : 'off';
+        ot = exp > 0 ? Math.max(0, wk - Math.max(exp, minDay)) : wk;
+        if (ot > 0) { var left = ot, pool = cats.filter(function (c) { return c.days === kind || (kind === 'custom' && c.days === 'work'); });
+          pool.sort(function (a, b) { return (+a.from || 0) - (+b.from || 0); }).forEach(function (c) { var a = (+c.from || 0) * 60, b = c.to == null || c.to === '' ? Infinity : +c.to * 60, take = Math.max(0, Math.min(ot, b) - a); if (take > 0) { take = Math.min(take, left); byCat[c.id] = (byCat[c.id] || 0) + take; left -= take; } });
+          if (left > 0) byCat._ = (byCat._ || 0) + left; }
+      }
+      rows.push({ day: day, exp: exp, worked: wk, ot: ot, entry: x, pre: pre, leave: lvA, hol: hol }); W += wk; C += exp; OT += ot;
+    });
+    if (op.method !== 'daily') OT = Math.max(0, W - C);
+    return { rows: rows, worked: W, contract: C, diff: W - C, ot: OT, cats: byCat, policy: op, hidden: op.method === 'periodHidden' };
+  }
+  function tsStatus(e, from) { var sh = sheetOf(e.id, from); return sh ? sh.status : 'open'; }
+  function tsEditable(e, from) { var st = tsStatus(e, from), self = e.id === session.userId; return self ? st === 'open' || st === 'declined' : tsApprover(e) && st !== 'approved'; }
+  function catName(id) { if (id === '_') return t('ot.uncat'); var c = (orgCfg.ts.otCats || []).filter(function (z) { return z.id === id; })[0]; return c ? c.name + (c.rate ? ' (×' + c.rate + ')' : '') : id; }
+  function vTimesheets() {
+    var st = session.ts = session.ts || {}, tab = st.tab === 'projects' ? 'projects' : 'sheets';
+    var h = '<div class="co-head"><h1>' + t('nav.timesheets') + '</h1></div><div class="tabs pill-tabs"><a data-tstab="sheets" class="' + (tab === 'sheets' ? 'on' : '') + '">' + t('ts.tabSheets') + '</a><a data-tstab="projects" class="' + (tab === 'projects' ? 'on' : '') + '">' + t('ts.tabProjects') + '</a></div>';
+    return h + (tab === 'projects' ? projectsView() : sheetsView());
+  }
+  function sheetsView() {
+    var st = session.ts, people = tsPeople(), u = me();
+    if (!people.length) return '<div class="wcard"><div class="empty">' + t('ts.notInGroup') + '</div></div>';
+    var e = people.filter(function (x) { return x.id === st.emp; })[0] || people[0]; st.emp = e.id;
+    var cur = tsPeriodOf(todayIso()), P = tsPeriodOf(st.day || todayIso()), approver = tsApprover(e), self = e.id === u.id;
+    if (!orgCfg.ts.future && self && !approver && P.from > cur.from) P = cur;
+    var R = calcSheet(e, P.from, P.to), sheet = sheetOf(e.id, P.from), status = sheet ? sheet.status : 'open', edit = tsEditable(e, P.from), c = orgCfg.ts;
+    if (self && c.autoAway && !sheet && R.rows.every(function (r) { return r.leave || !r.exp; }) && R.rows.some(function (r) { return r.leave; }) && P.to < todayIso()) setTimeout(function () { submitSheet(e, P, R, 0, true); }, 0);
+    var h = '<div class="ts-layout">';
+    if (people.length > 1) h += '<aside class="ts-people">' + people.map(function (x) { var s2 = tsStatus(x, P.from); return '<a data-tsemp="' + esc(x.id) + '" class="' + (x.id === e.id ? 'on' : '') + '"><i class="dot dot-' + s2 + '"></i>' + esc(x.name) + '</a>'; }).join('') + '</aside>';
+    h += '<section class="ts-main"><div class="ts-head"><div class="sc-pnav"><button class="btn icon outline" data-act="ts-prev">' + icon('left') + '</button><span class="sc-range">' + fmtNum(P.from) + ' – ' + fmtNum(P.to) + '</span><button class="btn icon outline" data-act="ts-next">' + icon('right') + '</button><a class="ul" data-act="ts-today">' + t('ts.current') + '</a></div>' +
+      '<span class="chip-st ts-st-' + status + '">' + t('ts.st.' + status) + '</span></div>';
+    if (sheet && sheet.status === 'declined' && sheet.comment) h += '<div class="ts-note">' + t('ts.declinedNote') + ': ' + esc(sheet.comment) + '</div>';
+    var cols = '<th>' + t('ts.day') + '</th>' + (c.showContract !== false ? '<th>' + t('ts.contract') + '</th>' : '') + '<th>' + t('sch.start') + '</th><th>' + t('sch.end') + '</th><th>' + t('ts.brk') + '</th><th>' + t('ts.worked') + '</th>' + (c.showDiff !== false ? '<th>' + t('ts.diff') + '</th>' : '') + (c.comments ? '<th>' + t('set.note') + '</th>' : '');
+    h += '<form id="f-ts" data-emp="' + esc(e.id) + '" data-from="' + P.from + '"><div class="wcard flush rep-wrap"><table class="list rep-table ts-table"><thead><tr>' + cols + '</tr></thead><tbody>' + R.rows.map(function (r) {
+      var x = r.entry || {}, v = r.entry || r.pre || {}, clocked = Array.isArray(x.clocks) && x.clocks.length, canClockEdit = isAdmin() || approver || c.empEditClock;
+      var alert = (c.alertDiff && r.worked !== r.exp && (r.worked || r.exp)) || (c.alertMore && r.worked > r.exp) || (+c.alertOver && r.worked > +c.alertOver * 60);
+      var dis = !edit || (clocked && !canClockEdit) || (!c.editDays && self && !approver) ? ' disabled' : '';
+      return '<tr class="' + (r.exp ? '' : 'ts-off') + (r.pre && !r.entry ? ' ts-pre' : '') + (alert ? ' ts-alert' : '') + '"><td><b>' + fmtDate(parse(r.day), 'wd') + ' ' + fmtDM(r.day) + '</b>' + (r.leave ? '<div class="ts-tag" style="--c:' + leaveLook(r.leave).c + '">' + esc(leaveLook(r.leave).name) + '</div>' : '') + (r.hol ? '<div class="ts-tag hol">' + esc(r.hol.name) + '</div>' : '') + (clocked ? '<div class="ts-tag clk">' + icon('timer') + ' ' + x.clocks.map(function (k) { return esc(k.in) + '–' + esc(k.out || '…'); }).join(', ') + '</div>' : '') + '</td>' +
+        (c.showContract !== false ? '<td>' + (r.exp ? hhmm(r.exp) : '—') + '</td>' : '') +
+        '<td><input type="time" name="s|' + r.day + '" value="' + esc(v.start || '') + '"' + dis + '></td><td><input type="time" name="e|' + r.day + '" value="' + esc(v.end || '') + '"' + dis + '></td>' +
+        '<td><input type="number" class="num-in" min="0" max="' + (+c.maxBreak || 600) + '" name="b|' + r.day + '" value="' + (v.brk || v.brk === 0 ? v.brk : '') + '"' + dis + ' placeholder="0"></td><td><b>' + (r.worked ? hhmm(r.worked) : '—') + '</b></td>' +
+        (c.showDiff !== false ? '<td class="' + (r.worked - r.exp > 0 ? 'pos' : r.worked - r.exp < 0 ? 'neg' : '') + '">' + (r.worked || r.exp ? hhmm(r.worked - r.exp) : '') + '</td>' : '') +
+        (c.comments ? '<td><input name="n|' + r.day + '" maxlength="200" value="' + esc(x.note || '') + '"' + (edit ? '' : ' disabled') + '></td>' : '') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+    var showOt = c.showOt !== false && (!R.hidden || approver);
+    h += '<div class="ts-totals"><div><span>' + t('ts.totalWorked') + '</span><b>' + hhmm(R.worked) + '</b></div>' + (c.showContract !== false ? '<div><span>' + t('ts.contract') + '</span><b>' + hhmm(R.contract) + '</b></div>' : '') + (c.showDiff !== false ? '<div><span>' + t('ts.diff') + '</span><b>' + hhmm(R.diff) + '</b></div>' : '') +
+      (showOt ? '<div><span>' + t('ts.overtime') + '</span><b>' + hhmm(R.ot) + '</b>' + (Object.keys(R.cats).length ? '<small>' + Object.keys(R.cats).map(function (k) { return esc(catName(k)) + ': ' + hhmm(R.cats[k]); }).join(' · ') + '</small>' : '') + '</div>' : '') +
+      (sheet && sheet.toil ? '<div><span>' + t('ts.toilShort') + '</span><b>' + sheet.toil + ' ' + t('sch.h') + '</b><small>' + esc(ltName(sheet.toilPolicy)) + '</small></div>' : '') + '</div>';
+    h += '<div class="ts-btns">' + (edit ? '<button class="btn outline" type="submit">' + t('f.save') + '</button>' : '') + (self && edit ? '<button type="button" class="btn" data-act="ts-submit">' + t('ts.submit') + '</button>' : '') +
+      (approver && status === 'submitted' ? '<button type="button" class="btn" data-act="ts-approve">' + icon('check') + t('b.approve') + '</button>' : '') + (approver && (status === 'submitted' || status === 'approved') ? '<button type="button" class="btn outline danger" data-act="ts-decline">' + t('b.reject') + '</button>' : '') +
+      (approver && status === 'open' ? '<button type="button" class="btn" data-act="ts-approve">' + icon('check') + t('ts.approveWithout') + '</button>' : '') +
+      (approver || c.empExport ? '<button type="button" class="btn outline" data-act="ts-export">' + icon('download') + t('rep.export') + '</button>' : '') + '</div></form></section></div>';
+    return h;
+  }
+  function submitSheet(e, P, R, toilH, auto) {
+    // keep the pre-filled days as entries, so the submitted sheet stays as it was
+    R.rows.forEach(function (r) { if (!r.entry && r.pre && r.worked) state.time.push({ id: e.id + '_' + r.day, empId: e.id, companyId: e.companyId, date: r.day, start: r.pre.start, end: r.pre.end, brk: r.pre.brk || 0, clocks: null, note: '', by: session.userId }); });
+    var op = R.policy, id = e.id + '_' + P.from, ex = sheetOf(e.id, P.from), doc = { empId: e.id, companyId: e.companyId, from: P.from, to: P.to, status: 'submitted', worked: R.worked, contract: R.contract, ot: R.hidden ? R.ot : R.ot, cats: R.cats,
+      toil: op.toil && op.toil !== 'none' && op.toilPolicy ? (op.toil === 'all' ? minsToH(R.ot) : Math.max(0, Math.min(minsToH(R.ot), +toilH || 0))) : 0, toilPolicy: op.toilPolicy || '', comment: '', submitted: todayIso(), decidedBy: null, decided: null };
+    if (ex) Object.assign(ex, doc); else state.tsheets.push(Object.assign({ id: id }, doc));
+    save(); render(); if (!auto) toast(t('ts.submitted'));
+  }
+  function submitForm(e, P, R) {
+    var op = R.policy, otH = minsToH(R.ot);
+    return '<div class="m-head"><h2>' + t('ts.submitT') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-tssubmit" class="mform"><div class="kv-list"><div><b>' + t('ts.totalWorked') + '</b> ' + hhmm(R.worked) + '</div>' + (!R.hidden ? '<div><b>' + t('ts.overtime') + '</b> ' + hhmm(R.ot) + '</div>' : '') +
+      (!R.hidden && Object.keys(R.cats).length ? Object.keys(R.cats).map(function (k) { return '<div><b>' + esc(catName(k)) + '</b> ' + hhmm(R.cats[k]) + '</div>'; }).join('') : '') + '</div>' +
+      (otH > 0 && op.toil === 'split' && op.toilPolicy ? fld(t('ts.toilQ', { name: esc(ltName(op.toilPolicy)) }), '<input type="number" name="toil" min="0" max="' + otH + '" step="0.25" value="0">', t('ts.toilHint', { n: otH })) : '') +
+      (otH > 0 && op.toil === 'all' && op.toilPolicy ? '<div class="muted">' + t('ts.toilAll', { name: esc(ltName(op.toilPolicy)) }) + '</div>' : '') +
+      '<div class="m-foot"><span class="grow"></span><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('ts.submit') + '</button></div></form>';
+  }
+  function declineForm() {
+    return '<div class="m-head"><h2>' + t('ts.declineT') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-tsdecline" class="mform"><div class="muted sub">' + t('ts.declineSub') + '</div>' + fld(t('set.note') + ' *', '<textarea name="comment" rows="3" maxlength="500" required></textarea>') +
+      '<label class="cb"><input type="checkbox" name="notify" checked> ' + t('ts.notifyEmp') + '</label><div class="m-foot"><span class="grow"></span><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn danger-btn" type="submit">' + t('b.reject') + '</button></div></form>';
+  }
+  function tsCtx() { var st = session.ts || {}, e = emp(st.emp) || me(), P = tsPeriodOf(st.day || todayIso()); return { e: e, P: P, R: calcSheet(e, P.from, P.to) }; }
+  // approved overtime moved to a leave balance, in days of that policy's working hours
+  function toilDays(empId, type, pr) {
+    return state.tsheets.filter(function (x) { return x.empId === empId && x.status === 'approved' && x.toilPolicy === type && +x.toil > 0 && x.to >= pr.a && x.to <= pr.z; })
+      .reduce(function (q, x) { return q + (+x.toil) / ((polX(type).hours || +orgCfg.ts.dayHours || 8)); }, 0);
+  }
+  /* ---- clock in / out ---- */
+  function nowHM() { var d = new Date(); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+  function clockCard() {
+    var u = me(), x = tEntry(u.id, todayIso()), cl = x && Array.isArray(x.clocks) ? x.clocks : [], open = cl.length && !cl[cl.length - 1].out, z = u.zone ? (orgCfg.ts.zones || []).filter(function (q) { return q.id === u.zone; })[0] : null;
+    return card('timer', t('clk.title'), '<div class="clk"><div class="clk-st">' + (open ? t('clk.since', { t: cl[cl.length - 1].in }) : cl.length ? t('clk.today', { h: hhmm(workedMins(x)) }) : t('clk.notYet')) + '</div>' +
+      '<button type="button" class="btn ' + (open ? 'outline danger' : '') + '" data-act="clock">' + icon('timer') + t(open ? 'clk.out' : 'clk.in') + '</button>' + (z ? '<div class="muted clk-z">' + icon('pin') + ' ' + esc(z.name) + '</div>' : '') + '</div>');
+  }
+  function distM(a, b, c, d) { var R0 = 6371000, r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2), h = x * x + Math.cos(a * r) * Math.cos(c * r) * y * y; return 2 * R0 * Math.asin(Math.sqrt(h)); }
+  function doClock(pos) {
+    var u = me(), day = todayIso(), id = u.id + '_' + day, x = tEntry(u.id, day), t0 = nowHM();
+    if (!x) { x = { id: id, empId: u.id, companyId: u.companyId, date: day, start: '', end: '', brk: 0, clocks: [], note: '', by: u.id }; state.time.push(x); }
+    x.clocks = Array.isArray(x.clocks) ? x.clocks.slice() : [];
+    var last = x.clocks[x.clocks.length - 1];
+    if (last && !last.out) last.out = t0; else x.clocks.push({ in: t0, out: null });
+    x.start = x.clocks[0].in; x.end = x.clocks[x.clocks.length - 1].out || ''; x.brk = 0;
+    save(); render(); toast(t(last && last.out === t0 ? 'clk.outDone' : 'clk.inDone', { t: t0 }));
+  }
+  /* ---- project timesheets ---- */
+  function myProjects() { var u = me(); return (orgCfg.ts.projects || []).filter(function (pj) { return pj.active !== false && subOn('timesheets', pj.companyId) && ((pj.members || []).indexOf(u.id) >= 0 || (u.pmanage || []).indexOf(pj.id) >= 0 || isAdmin()); }); }
+  function projectsView() {
+    var u = me(), P = tsPeriodOf((session.ts || {}).day || todayIso()), mine = state.ptime.filter(function (x) { return x.empId === u.id && x.date >= P.from && x.date <= P.to; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var pjs = myProjects().filter(function (pj) { return (pj.members || []).indexOf(u.id) >= 0; }), managed = (orgCfg.ts.projects || []).filter(function (pj) { return (u.pmanage || []).indexOf(pj.id) >= 0 || isAdmin(); });
+    var h = '<div class="ts-head"><div class="sc-pnav"><button class="btn icon outline" data-act="ts-prev">' + icon('left') + '</button><span class="sc-range">' + fmtNum(P.from) + ' – ' + fmtNum(P.to) + '</span><button class="btn icon outline" data-act="ts-next">' + icon('right') + '</button></div></div>';
+    if (pjs.length) h += '<form id="f-ptime" class="set-sec ptime-form"><div class="set-inline">' + fld(t('set.date'), '<input type="date" name="date" value="' + todayIso() + '" required>') + fld(t('pj.project'), '<select name="project" id="pt-project">' + pjs.map(function (pj) { return opt(pj.id, pj.name, ''); }).join('') + '</select>') +
+      fld(t('pj.pkg'), '<select name="pkg">' + opt('', t('f.none'), '') + (pjs[0].packages || []).map(function (k) { return opt(k, k, ''); }).join('') + '</select>') + '</div><div class="set-inline">' + fld(t('pj.hours'), '<input type="number" name="hours" min="0.25" max="24" step="0.25" required>') + fld(t('set.note'), '<input name="note" maxlength="200">') + '</div><button class="btn outline" type="submit">' + icon('plus') + t('set.add') + '</button></form>';
+    else h += '<div class="muted sub">' + t('pj.noMember') + '</div>';
+    if (mine.length) h += '<div class="wcard flush rep-wrap"><table class="list rep-table"><thead><tr><th>' + t('set.date') + '</th><th>' + t('pj.project') + '</th><th>' + t('pj.pkg') + '</th><th>' + t('pj.hours') + '</th><th>' + t('to.status') + '</th><th></th></tr></thead><tbody>' + mine.map(function (x) {
+      return '<tr><td>' + fmtNum(x.date) + '</td><td>' + esc((project(x.project) || {}).name || '') + '</td><td>' + esc(x.pkg || '') + '</td><td>' + x.hours + '</td><td>' + t('pj.st.' + x.status) + '</td><td>' + (x.status === 'draft' || x.status === 'declined' ? '<button type="button" class="btn sm outline danger icon" data-act="pt-del" data-id="' + esc(x.id) + '">' + icon('trash') + '</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      (mine.some(function (x) { return x.status === 'draft' || x.status === 'declined'; }) ? '<div class="ts-btns"><button type="button" class="btn" data-act="pt-submit">' + t('ts.submit') + '</button></div>' : '');
+    var toReview = state.ptime.filter(function (x) { return x.status === 'submitted' && managed.some(function (pj) { return pj.id === x.project; }) && x.empId !== u.id; });
+    if (managed.length) h += '<h2 class="h2 rep-h2">' + t('pj.review') + '</h2>' + (toReview.length ? '<div class="wcard flush rep-wrap"><table class="list rep-table"><thead><tr><th>' + t('f.name') + '</th><th>' + t('set.date') + '</th><th>' + t('pj.project') + '</th><th>' + t('pj.pkg') + '</th><th>' + t('pj.hours') + '</th><th>' + t('set.note') + '</th><th></th></tr></thead><tbody>' + toReview.map(function (x) {
+      return '<tr><td>' + esc(emName(x.empId)) + '</td><td>' + fmtNum(x.date) + '</td><td>' + esc((project(x.project) || {}).name || '') + '</td><td>' + esc(x.pkg || '') + '</td><td>' + x.hours + '</td><td>' + esc(x.note || '') + '</td><td class="nowrap"><button type="button" class="btn sm icon" data-act="pt-ok" data-id="' + esc(x.id) + '" title="' + esc(t('b.approve')) + '">' + icon('check') + '</button><button type="button" class="btn sm outline danger icon" data-act="pt-no" data-id="' + esc(x.id) + '" title="' + esc(t('b.reject')) + '">' + icon('x') + '</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="wcard"><div class="empty">' + t('pj.nothing') + '</div></div>');
+    return h;
+  }
+
   /* ================= reports (admins, HR and the "reports" role; scoped by the company picker) ================= */
   var REP_TREE = [
     { g: 'people', items: ['overview', 'headcount', 'movements', 'turnover', 'gender', 'age', 'service', 'leavers', 'emergency', 'custom'] },
     { g: 'timeoff', items: ['tooverview', 'tostatus', 'toreports', 'pending', 'empreport', 'replacement', 'unused', 'bradford', 'allowances', 'dates', 'longterm', 'ledger', 'misuse', 'balances'] },
     { g: 'onboarding', items: ['onoverview', 'ontasks', 'offtasks'] },
-    { g: 'other', items: ['assets', 'trainings', 'access'] }
+    { g: 'other', items: ['assets', 'trainings', 'access'] },
+    { g: 'work', items: ['tshours', 'overtime', 'projects', 'shifthours'] }
   ];
   var REPORTS = [].concat.apply([], REP_TREE.map(function (g) { return g.items; }));
   function canReports() { return hasHrTools() || hasCap('reports'); }
@@ -1736,6 +2213,32 @@
     } else if (kind === 'trainings') {
       cols = [t('f.name'), t('rc.f.name'), t('rc.f.date'), t('rc.f.expires'), t('rc.f.cost'), t('to.status')];
       rows = REC.filter(function (r) { return r.kind === 'training'; }).sort(function (a, b) { return ((a.data || {}).expires || '9') < ((b.data || {}).expires || '9') ? -1 : 1; }).map(function (r) { var d = r.data || {}; return [emName(r.empId), d.name || '', fmtNum(d.date), fmtNum(d.expires), d.cost == null ? '' : d.cost, d.expires ? (d.expires < today ? t('rc.expired') : d.expires <= addDays(today, 30) ? t('rep.expiring') : t('rep.valid')) : '']; });
+    } else if (kind === 'tshours') {
+      var Pr = tsPeriodOf(session.repDay || todayIso());
+      cols = [t('f.name'), t('cos.company'), t('ts.totalWorked'), t('ts.contract'), t('ts.diff'), t('ts.overtime'), t('to.status')];
+      rows = emps.filter(function (e) { return e.tgroup && subOn('timesheets', e.companyId); }).map(function (e) { var R = calcSheet(e, Pr.from, Pr.to); return [e.name, companyName(e.companyId), minsToH(R.worked), minsToH(R.contract), minsToH(R.diff), minsToH(R.ot), t('ts.st.' + tsStatus(e, Pr.from))]; });
+      extra = '<div class="rep-filters"><div class="sc-pnav"><button class="btn icon outline" data-act="rep-tsprev">' + icon('left') + '</button><span class="sc-range">' + fmtNum(Pr.from) + ' – ' + fmtNum(Pr.to) + '</span><button class="btn icon outline" data-act="rep-tsnext">' + icon('right') + '</button></div></div>';
+    } else if (kind === 'overtime') {
+      var f3 = session.led || {}, a3 = f3.from || (y + '-01-01'), z3 = f3.to || (y + '-12-31'), catIds = (orgCfg.ts.otCats || []).map(function (c) { return c.id; }).concat(['_']);
+      var sh3 = state.tsheets.filter(function (x) { return x.status === 'approved' && inScope(emp(x.empId)) && x.to >= a3 && x.from <= z3; });
+      var used = catIds.filter(function (c) { return sh3.some(function (x) { return (x.cats || {})[c]; }); });
+      cols = [t('f.name'), t('ts.periods'), t('ts.overtime')].concat(used.map(catName), [t('ts.toilShort')]);
+      var byE = {}; sh3.forEach(function (x) { var b0 = byE[x.empId] = byE[x.empId] || { n: 0, ot: 0, cats: {}, toil: 0 }; b0.n++; b0.ot += +x.ot || 0; b0.toil += +x.toil || 0; Object.keys(x.cats || {}).forEach(function (c) { b0.cats[c] = (b0.cats[c] || 0) + x.cats[c]; }); });
+      rows = Object.keys(byE).map(function (eid) { var b0 = byE[eid]; return [emName(eid), b0.n, minsToH(b0.ot)].concat(used.map(function (c) { return minsToH(b0.cats[c] || 0); }), [Math.round(b0.toil * 100) / 100]); }).sort(function (a, b) { return b[2] - a[2]; });
+      extra = rangePicker(a3, z3) + '<div class="muted sub">' + t('ot.repSub') + '</div>';
+    } else if (kind === 'projects') {
+      var f4 = session.led || {}, a4 = f4.from || (y + '-01-01'), z4 = f4.to || (y + '-12-31'), agg = {};
+      state.ptime.filter(function (x) { return (x.status === 'approved' || x.status === 'submitted') && inScope(emp(x.empId)) && x.date >= a4 && x.date <= z4; }).forEach(function (x) { var k = x.project + '|' + (x.pkg || '') + '|' + x.empId; var g0 = agg[k] = agg[k] || { h: 0, ap: 0 }; g0.h += +x.hours; if (x.status === 'approved') g0.ap += +x.hours; });
+      cols = [t('pj.project'), t('pj.pkg'), t('f.name'), t('pj.hours'), t('pj.approvedH')];
+      rows = Object.keys(agg).map(function (k) { var q = k.split('|'); return [(project(q[0]) || {}).name || q[0], q[1], emName(q[2]), Math.round(agg[k].h * 100) / 100, Math.round(agg[k].ap * 100) / 100]; }).sort(function (a, b) { return (a[0] + a[1]).localeCompare(b[0] + b[1]); });
+      extra = rangePicker(a4, z4);
+    } else if (kind === 'shifthours') {
+      var f5 = session.led || {}, a5 = f5.from || iso(new Date(y, today.slice(5, 7) - 1, 1)), z5 = f5.to || iso(new Date(y, +today.slice(5, 7), 0)), agg5 = {};
+      state.shifts.filter(function (x) { return x.published && x.date >= a5 && x.date <= z5; }).forEach(function (x) {
+        var takers = x.empId ? [x.empId] : (x.takers || []); takers.forEach(function (eid) { if (!inScope(emp(eid))) return; var g1 = agg5[eid] = agg5[eid] || { n: 0, m: 0, night: 0, wk: 0 }, mins = shiftMins(x); g1.n++; g1.m += mins; g1.night += nightMins(x); if (isWeekend(parse(x.date).getDay())) g1.wk += mins; }); });
+      cols = [t('f.name'), t('sch.scheduledShifts'), t('sch.scheduledHours'), t('sch.nightHours'), t('sch.weekendHours')];
+      rows = Object.keys(agg5).map(function (eid) { var g1 = agg5[eid]; return [emName(eid), g1.n, minsToH(g1.m), minsToH(g1.night), minsToH(g1.wk)]; }).sort(function (a, b) { return b[2] - a[2]; });
+      extra = rangePicker(a5, z5);
     } else if (kind === 'access') {
       cols = [t('f.name'), t('f.workEmail'), t('rep.when'), t('rep.device')];
       rows = (state.logins || []).filter(function (x) { var e = emp(x.email); return !e || inScope(e); }).map(function (x) { return [emName(x.email), x.email, (x.at || '').replace('T', ' ').slice(0, 16), x.ua || '']; });
@@ -1773,8 +2276,9 @@
   }
   function vReports() {
     var kind = REPORTS.indexOf(session.rep) >= 0 ? session.rep : 'overview';
-    var nav = REP_TREE.map(function (g) { return '<div class="sn-g"><div class="sn-gt">' + t('rg.' + g.g) + '</div>' + g.items.map(function (k) { return '<a data-rep="' + k + '" class="' + (k === kind ? 'on' : '') + '">' + t('rep.' + k) + '</a>'; }).join('') + '</div>'; }).join('');
-    var pick = '<select id="rep-page" class="set-pick">' + REP_TREE.map(function (g) { return '<optgroup label="' + esc(t('rg.' + g.g)) + '">' + g.items.map(function (k) { return opt(k, t('rep.' + k), kind); }).join('') + '</optgroup>'; }).join('') + '</select>';
+    var tree = REP_TREE.filter(function (g) { return g.g !== 'work' || subAny('timesheets') || subAny('shifts'); });
+    var nav = tree.map(function (g) { return '<div class="sn-g"><div class="sn-gt">' + t('rg.' + g.g) + '</div>' + g.items.map(function (k) { return '<a data-rep="' + k + '" class="' + (k === kind ? 'on' : '') + '">' + t('rep.' + k) + '</a>'; }).join('') + '</div>'; }).join('');
+    var pick = '<select id="rep-page" class="set-pick">' + tree.map(function (g) { return '<optgroup label="' + esc(t('rg.' + g.g)) + '">' + g.items.map(function (k) { return opt(k, t('rep.' + k), kind); }).join('') + '</optgroup>'; }).join('') + '</select>';
     var body = '';
     if (kind === 'overview') {
       var st = overviewStats(), num = function (v, unit) { return v == null ? '—' : (Math.round(v * 10) / 10) + (unit || ''); };
@@ -1833,7 +2337,10 @@
     { g: 'announcements', pages: ['angeneral', 'antopics'] },
     { g: 'permissions', pages: ['pglobal', 'proles', 'pmatrix', 'padmins', 'pemployees'] },
     { g: 'security', pages: ['security'] },
-    { g: 'recipes', pages: ['recipes'] }
+    { g: 'recipes', pages: ['recipes'] },
+    { g: 'subscription', pages: ['subscription'] },
+    { g: 'scheduling', pages: ['schgeneral', 'schgroups', 'schareas', 'schtemplates'] },
+    { g: 'timesheets', pages: ['tsgeneral', 'tsgroups', 'tsovertime', 'tscats', 'tszones', 'tsprojects'] }
   ];
   var SET_PAGES = { general: setGeneral, policies: setPolicies, allowances: setAllowances, approvers: setApprovers, calgen: setCalGeneral, holgroups: setHolGroups,
     holidays: setHolidays, workdays: setWorkdays, blackout: setBlackout, security: setSecurity,
@@ -1842,6 +2349,8 @@
     reasons: setReasons, statuses: setStatuses, languages: setLanguages, massedit: setMassEdit,
     pglobal: setPermGlobal, proles: setPermRoles, pmatrix: setPermMatrix, padmins: setPermAdmins, pemployees: setPermEmployees,
     angeneral: setAnGeneral, antopics: setAnTopics, recipes: setRecipes,
+    subscription: setSubscription, schgeneral: setSchGeneral, schgroups: setSchGroups, schareas: setSchAreas, schtemplates: setSchTemplates,
+    tsgeneral: setTsGeneral, tsgroups: setTsGroups, tsovertime: setTsOvertime, tscats: setTsCats, tszones: setTsZones, tsprojects: setTsProjects,
     ontasks: function () { return flowTasksPage('onboard'); }, oncats: function () { return flowCatsPage('onboard'); }, onflows: function () { return flowsPage('onboard'); }, onautos: setOnAutos,
     offtasks: function () { return flowTasksPage('offboard'); }, offcats: function () { return flowCatsPage('offboard'); }, offflows: function () { return flowsPage('offboard'); } };
   function setTree() { return isAdmin() ? SET_TREE : SET_TREE.map(function (g) { return { g: g.g, pages: g.pages.filter(function (pg) { return PEOPLE_PAGES.indexOf(pg) < 0; }) }; }).filter(function (g) { return g.pages.length; }); }
@@ -2055,6 +2564,133 @@
       list.map(function (e) { return '<tr><td><b>' + esc(e.name) + '</b></td>' + cols.map(function (c) { return '<td>' + massCell(e, c) + '</td>'; }).join('') + '</tr>'; }).join('') +
       '</tbody></table></div><div class="set-save"><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
   }
+  /* ---- Settings > Subscription, Shift Scheduling, Timesheets ---- */
+  function setSubscription() {
+    return '<div class="muted sub">' + t('sub.sub') + '</div><form id="f-subs"><div class="wcard flush rep-wrap"><table class="list rep-table set-table"><thead><tr><th>' + t('cos.company') + '</th><th>' + t('mod2.shifts') + '</th><th>' + t('mod2.timesheets') + '</th></tr></thead><tbody>' +
+      state.companies.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b></td>' + ['shifts', 'timesheets'].map(function (m) { return '<td><label class="cb sw-cb"><input type="checkbox" name="' + m + '|' + esc(c.id) + '"' + (subOn(m, c.id) ? ' checked' : '') + '> ' + t('sub.on') + '</label></td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table></div><div class="sub-cards"><div class="kpi"><div class="kpi-l"><b>' + t('mod2.shifts') + '</b></div><div class="kpi-s">' + t('sub.shiftsD') + '</div></div><div class="kpi"><div class="kpi-l"><b>' + t('mod2.timesheets') + '</b></div><div class="kpi-s">' + t('sub.tsD') + '</div></div></div>' +
+      '<div class="set-save"><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
+  }
+  function polRuleSel(name, cur, opts) { return '<select name="' + name + '">' + opts.map(function (o) { return opt(o, t('sch.rule.' + o), cur || opts[0]); }).join('') + '</select>'; }
+  function setSchGeneral() {
+    var c = orgCfg.sched;
+    return '<form id="f-schgen"><section class="set-sec"><h3>' + t('sch.admins') + '</h3><div class="muted sub">' + t('sch.adminsSub') + '</div></section>' +
+      '<section class="set-sec">' + permCheck('avail', c.avail, t('sch.availOpt')) + permCheck('showQuarter', c.showQuarter, t('sch.showQuarter')) + '</section>' +
+      '<section class="set-sec"><h3>' + t('sch.vis') + '</h3>' + ['own', 'all', 'everyone'].map(function (v) { return '<label class="rb-line"><input type="radio" name="vis" value="' + v + '"' + ((c.vis || 'own') === v ? ' checked' : '') + '> ' + t('sch.vis.' + v) + '</label>'; }).join('') + '</section>' +
+      '<section class="set-sec"><h3>' + t('sch.midnight') + '</h3>' + ['prev', 'split'].map(function (v) { return '<label class="rb-line"><input type="radio" name="midnight" value="' + v + '"' + ((c.midnight || 'prev') === v ? ' checked' : '') + '> ' + t('sch.mid.' + v) + '</label>'; }).join('') + '</section>' +
+      '<section class="set-sec"><h3>' + t('sch.ruleBook') + '</h3><div class="muted sub">' + t('sch.ruleBookSub') + '</div><div class="rule-grid">' + LT.map(function (p) { return '<label><span>' + esc(ltName(p.id)) + '</span>' + polRuleSel('rb|' + p.id, (c.ruleBook || {})[p.id], ['allow', 'notify', 'remove', 'deny']) + '</label>'; }).join('') + '</div></section>' +
+      '<section class="set-sec"><h3>' + t('sch.ruleAdd') + '</h3><div class="muted sub">' + t('sch.ruleAddSub') + '</div><div class="rule-grid">' + LT.map(function (p) { return '<label><span>' + esc(ltName(p.id)) + '</span>' + polRuleSel('ra|' + p.id, (c.ruleAdd || {})[p.id], ['allow', 'deny']) + '</label>'; }).join('') + '</div></section>' +
+      '<div class="set-save"><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
+  }
+  function schGroup(id) { return (orgCfg.sched.groups || []).filter(function (g) { return g.id === id; })[0]; }
+  function setSchGroups() {
+    var gs = orgCfg.sched.groups || [];
+    return '<div class="muted sub">' + t('sch.groupsSub') + '</div>' + (gs.length ? '<div class="set-list">' + gs.map(function (g, i) {
+      var mem = allActive().filter(function (e) { return (e.sgroups || []).indexOf(g.id) >= 0; }), mgr = allActive().filter(function (e) { return (e.sgManage || []).indexOf(g.id) >= 0; });
+      return '<div class="set-row"><div class="grow"><b>' + esc(g.name) + '</b> · <span class="muted">' + esc(companyName(g.companyId)) + (g.open ? ' · ' + t('sch.openOn') : '') + '</span><div class="muted">' + t('cos.people', { n: mem.length }) + ' · ' + t('sch.managers') + ': ' + (mgr.length ? mgr.map(function (e) { return esc(e.name); }).join(', ') : '—') + '</div></div>' +
+        '<button type="button" class="btn sm outline" data-act="sg-members" data-id="' + esc(g.id) + '">' + icon('users') + '<span>' + t('sx.eligibility') + '</span></button><button type="button" class="btn sm outline" data-act="sg-managers" data-id="' + esc(g.id) + '">' + t('sch.managers') + '</button>' +
+        '<button type="button" class="btn sm outline icon" data-act="sg-edit" data-i="' + i + '" title="' + esc(t('set.edit')) + '">' + icon('edit') + '</button><button type="button" class="btn sm outline danger icon" data-act="org-del2" data-path="sched.groups" data-i="' + i + '" title="' + esc(t('b.delete')) + '">' + icon('trash') + '</button></div>'; }).join('') + '</div>' : '<div class="muted set-empty">' + t('set.none') + '</div>') +
+      '<button type="button" class="btn outline set-add" data-act="sg-new">' + icon('plus') + t('sch.addGroup') + '</button>';
+  }
+  function sgForm(i) {
+    var g = i == null ? { name: '', companyId: curCompany() || me().companyId, open: false, limits: {} } : orgCfg.sched.groups[i], L = g.limits || {};
+    function n(k, lab) { return fld(lab, '<input type="number" name="' + k + '" class="num-in" min="0" step="0.5" value="' + (L[k] == null ? '' : L[k]) + '">'); }
+    return '<div class="m-head"><h2>' + t(i == null ? 'sch.addGroup' : 'set.edit') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-sg" class="mform" data-i="' + (i == null ? '' : i) + '">' +
+      '<div class="two">' + fld(t('set.name') + ' *', '<input name="name" maxlength="60" required value="' + esc(g.name) + '">') + fld(t('cos.company'), '<select name="companyId">' + state.companies.filter(function (c) { return isAdmin() || managesCo(c.id); }).map(function (c) { return opt(c.id, c.name, g.companyId); }).join('') + '</select>') + '</div>' +
+      '<label class="cb"><input type="checkbox" name="open"' + (g.open ? ' checked' : '') + '> ' + t('sch.enableOpen') + '</label>' +
+      '<h3 class="crole-h">' + t('sch.limits') + '</h3><div class="muted sub">' + t('sch.limitsSub') + '</div><div class="pol-grid">' + n('maxShift', t('sch.l.maxShift')) + n('minRest', t('sch.l.minRest')) + n('breakAfter', t('sch.l.breakAfter')) + n('breakMin', t('sch.l.breakMin')) +
+      n('maxWeek', t('sch.l.maxWeek')) + n('maxMonth', t('sch.l.maxMonth')) + n('maxDays', t('sch.l.maxDays')) + '</div>' +
+      '<label class="cb"><input type="checkbox" name="night"' + (L.night ? ' checked' : '') + '> ' + t('sch.night') + '</label><div class="pol-grid">' + fld(t('sch.nightFrom'), '<input type="time" name="nightFrom" value="' + esc(L.nightFrom || '21:00') + '">') + fld(t('sch.nightTo'), '<input type="time" name="nightTo" value="' + esc(L.nightTo || '06:00') + '">') + '</div>' +
+      '<div class="m-foot"><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
+  }
+  function setSchAreas() {
+    var as = orgCfg.sched.areas || [];
+    return '<div class="muted sub">' + t('sch.areasSub') + '</div>' + (as.length ? '<div class="set-list">' + as.map(function (a, i) { var n = allActive().filter(function (e) { return e.area === a.id; }).length;
+      return '<div class="set-row"><span class="sw" style="background:' + esc(a.color || '#94A3B8') + '"></span><div class="grow"><b>' + esc(a.name) + '</b><div class="muted">' + t('sch.defaultFor', { n: n }) + '</div></div><button type="button" class="btn sm outline" data-act="area-members" data-id="' + esc(a.id) + '">' + icon('users') + '<span>' + t('sch.defaultArea') + '</span></button>' +
+        '<button type="button" class="btn sm outline danger icon" data-act="org-del2" data-path="sched.areas" data-i="' + i + '" title="' + esc(t('b.delete')) + '">' + icon('trash') + '</button></div>'; }).join('') + '</div>' : '<div class="muted set-empty">' + t('set.none') + '</div>') +
+      '<form id="f-area" class="set-form"><div class="set-inline">' + fld(t('set.name'), '<input name="name" maxlength="60" required>') + fld(t('set.color'), '<input type="color" name="color" value="#60A5FA" class="w-color">') + '</div><button class="btn outline" type="submit">' + icon('plus') + t('set.add') + '</button></form>';
+  }
+  function areaName(id) { var a = (orgCfg.sched.areas || []).filter(function (x) { return x.id === id; })[0]; return a ? a.name : ''; }
+  function setSchTemplates() {
+    var ts2 = orgCfg.sched.templates || [], gs = orgCfg.sched.groups || [];
+    return '<div class="muted sub">' + t('sch.tplSub') + '</div>' + (ts2.length ? '<div class="set-list">' + ts2.map(function (x, i) {
+      return '<div class="set-row"><span class="sw" style="background:' + esc(x.color || '#3B82F6') + '"></span><div class="grow"><b>' + esc(x.name) + '</b>' + (x.open ? ' <span class="chip-st s-pending">' + t('sch.openShift') + '</span>' : '') + '<div class="muted">' + esc(x.start) + '–' + esc(x.end) + (x.brk ? ' · ' + t('sch.brkMin', { n: x.brk }) : '') + (x.area ? ' · ' + esc(areaName(x.area)) : '') + ' · ' + ((x.groups || []).length ? x.groups.map(function (g) { var gg = schGroup(g); return gg ? esc(gg.name) : ''; }).join(', ') : t('sch.allGroups')) + '</div></div>' +
+        '<button type="button" class="btn sm outline danger icon" data-act="org-del2" data-path="sched.templates" data-i="' + i + '" title="' + esc(t('b.delete')) + '">' + icon('trash') + '</button></div>'; }).join('') + '</div>' : '<div class="muted set-empty">' + t('set.none') + '</div>') +
+      '<form id="f-tpl" class="set-form"><div class="set-inline">' + fld(t('set.name'), '<input name="name" maxlength="60" required>') + fld(t('sch.start'), '<input type="time" name="start" value="09:00" required>') + fld(t('sch.end'), '<input type="time" name="end" value="17:00" required>') + '</div>' +
+      '<div class="set-inline">' + fld(t('sch.brk'), '<input type="number" name="brk" min="0" max="240" value="0">') + fld(t('sch.area'), '<select name="area">' + opt('', t('f.none'), '') + (orgCfg.sched.areas || []).map(function (a) { return opt(a.id, a.name, ''); }).join('') + '</select>') + fld(t('set.color'), '<input type="color" name="color" value="#3B82F6" class="w-color">') + '</div>' +
+      fld(t('sch.tplGroups'), '<div class="cks">' + gs.map(function (g) { return '<label class="cb"><input type="checkbox" name="groups" value="' + esc(g.id) + '"> ' + esc(g.name) + '</label>'; }).join('') + '</div>', t('sx.groupsHint')) +
+      '<label class="cb"><input type="checkbox" name="open"> ' + t('sch.tplOpen') + '</label><button class="btn outline" type="submit">' + icon('plus') + t('set.add') + '</button></form>';
+  }
+  function setTsGeneral() {
+    var c = orgCfg.ts, ck = function (k, lab) { return permCheck(k, c[k], t(lab)); };
+    return '<form id="f-tsgen"><section class="set-sec"><h3>' + t('ts.admins') + '</h3><div class="muted sub">' + t('ts.adminsSub') + '</div>' + ck('empExport', 'ts.empExport') + '</section>' +
+      '<section class="set-sec"><h3>' + t('ts.period') + '</h3><div class="pol-grid">' + fld(t('ts.periodLen'), '<select name="period">' + ['weekly', 'biweekly', 'semimonthly', 'monthly'].map(function (v) { return opt(v, t('ts.p.' + v), c.period); }).join('') + '</select>') +
+        fld(t('ts.monthStart'), '<input type="number" name="monthStart" class="num-in" min="1" max="28" value="' + (+c.monthStart || 1) + '">') + '</div></section>' +
+      '<section class="set-sec"><h3>' + t('ts.prefill') + '</h3>' + ['none', 'pattern', 'shifts'].map(function (v) { return '<label class="rb-line"><input type="radio" name="prefill" value="' + v + '"' + (c.prefill === v ? ' checked' : '') + '> ' + t('ts.pf.' + v) + '</label>'; }).join('') + ck('holZero', 'ts.holZero') +
+        '<div class="pol-grid">' + fld(t('ts.dayHours'), '<input type="number" name="dayHours" class="num-in" min="1" max="24" step="0.5" value="' + (+c.dayHours || 8) + '">') + fld(t('ts.minOtDay'), '<input type="number" name="minOtDay" class="num-in" min="0" max="24" step="0.5" value="' + (+c.minOtDay || '') + '">', t('ts.minOtDayHint')) + '</div></section>' +
+      '<section class="set-sec"><h3>' + t('ts.viewing') + '</h3>' + ck('showContract', 'ts.showContract') + ck('showDiff', 'ts.showDiff') + ck('showOt', 'ts.showOt') + ck('future', 'ts.future') + '</section>' +
+      '<section class="set-sec"><h3>' + t('ts.editing') + '</h3>' + ck('clockIn', 'ts.clockIn') + ck('empEditClock', 'ts.empEditClock') + ck('autoAway', 'ts.autoAway') + ck('reduce', 'ts.reduce') + ck('editDays', 'ts.editDays') + ck('comments', 'ts.comments') + ck('exactBreaks', 'ts.exactBreaks') +
+        fld(t('ts.maxBreak'), '<input type="number" name="maxBreak" class="num-in" min="0" max="480" value="' + (+c.maxBreak || '') + '">') + '</section>' +
+      '<section class="set-sec"><h3>' + t('ts.alerts') + '</h3>' + ck('alertDiff', 'ts.alertDiff') + ck('alertMore', 'ts.alertMore') + fld(t('ts.alertOver'), '<input type="number" name="alertOver" class="num-in" min="0" max="24" step="0.5" value="' + (+c.alertOver || '') + '">') + '</section>' +
+      '<div class="set-save"><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
+  }
+  function tsGroup(id) { return (orgCfg.ts.groups || []).filter(function (g) { return g.id === id; })[0]; }
+  function setTsGroups() {
+    var gs = orgCfg.ts.groups || [];
+    return '<div class="muted sub">' + t('ts.groupsSub') + '</div>' + (gs.length ? '<div class="set-list">' + gs.map(function (g, i) {
+      var mem = allActive().filter(function (e) { return e.tgroup === g.id; }), mgr = allActive().filter(function (e) { return (e.tgManage || []).indexOf(g.id) >= 0; }), op = otPolicyForGroup(g.id);
+      return '<div class="set-row"><div class="grow"><b>' + esc(g.name) + '</b> · <span class="muted">' + esc(companyName(g.companyId)) + '</span><div class="muted">' + t('cos.people', { n: mem.length }) + ' · ' + t('sch.managers') + ': ' + (mgr.length ? mgr.map(function (e) { return esc(e.name); }).join(', ') : '—') + ' · ' + t('ts.otPolicy') + ': ' + esc(op ? op.name : t('ts.noOt')) + '</div></div>' +
+        '<button type="button" class="btn sm outline" data-act="tg-members" data-id="' + esc(g.id) + '">' + icon('users') + '<span>' + t('sx.eligibility') + '</span></button><button type="button" class="btn sm outline" data-act="tg-managers" data-id="' + esc(g.id) + '">' + t('sch.managers') + '</button>' +
+        '<button type="button" class="btn sm outline danger icon" data-act="org-del2" data-path="ts.groups" data-i="' + i + '" title="' + esc(t('b.delete')) + '">' + icon('trash') + '</button></div>'; }).join('') + '</div>' : '<div class="muted set-empty">' + t('set.none') + '</div>') +
+      '<form id="f-tg" class="set-form"><div class="set-inline">' + fld(t('set.name'), '<input name="name" maxlength="60" required>') + fld(t('cos.company'), '<select name="companyId">' + state.companies.filter(function (c) { return isAdmin() || managesCo(c.id); }).map(function (c) { return opt(c.id, c.name, curCompany() || me().companyId); }).join('') + '</select>') + '</div><button class="btn outline" type="submit">' + icon('plus') + t('set.add') + '</button></form>';
+  }
+  function otPolicyForGroup(gid) { return (orgCfg.ts.otPolicies || []).filter(function (p) { return (p.groups || []).indexOf(gid) >= 0 || p.allGroups; })[0] || null; }
+  function setTsOvertime() {
+    var ps = orgCfg.ts.otPolicies || [];
+    return '<div class="muted sub">' + t('ot.sub') + '</div>' + (ps.length ? '<div class="set-list">' + ps.map(function (op, i) {
+      return '<div class="set-row"><div class="grow"><b>' + esc(op.name) + '</b><div class="muted">' + t('ot.m.' + op.method) + ' · ' + t('ot.toil.' + (op.toil || 'none')) + (op.toil && op.toil !== 'none' && op.toilPolicy ? ' → ' + esc(ltName(op.toilPolicy)) : '') +
+        (op.method === 'daily' && (op.cats || []).length ? ' · ' + op.cats.map(function (c) { var cc = (orgCfg.ts.otCats || []).filter(function (z) { return z.id === c; })[0]; return cc ? esc(cc.name) : ''; }).join(', ') : '') + ' · ' + (op.allGroups ? t('ot.allGroups') : (op.groups || []).map(function (g) { var gg = tsGroup(g); return gg ? esc(gg.name) : ''; }).join(', ') || '—') + '</div></div>' +
+        '<button type="button" class="btn sm outline icon" data-act="ot-edit" data-i="' + i + '" title="' + esc(t('set.edit')) + '">' + icon('edit') + '</button><button type="button" class="btn sm outline danger icon" data-act="org-del2" data-path="ts.otPolicies" data-i="' + i + '" title="' + esc(t('b.delete')) + '">' + icon('trash') + '</button></div>'; }).join('') + '</div>' : '<div class="muted set-empty">' + t('set.none') + '</div>') +
+      '<button type="button" class="btn outline set-add" data-act="ot-new">' + icon('plus') + t('ot.add') + '</button>';
+  }
+  function otForm(i) {
+    var op = i == null ? { name: '', method: 'daily', toil: 'none', toilPolicy: '', cats: [], groups: [], allGroups: false } : orgCfg.ts.otPolicies[i];
+    return '<div class="m-head"><h2>' + t(i == null ? 'ot.add' : 'set.edit') + '</h2><button class="m-x" data-act="close">' + icon('x') + '</button></div><form id="f-ot" class="mform" data-i="' + (i == null ? '' : i) + '">' +
+      fld(t('set.name') + ' *', '<input name="name" maxlength="60" required value="' + esc(op.name) + '">') +
+      fld(t('ot.method'), ['daily', 'period', 'periodHidden'].map(function (v) { return '<label class="rb-line"><input type="radio" name="method" value="' + v + '"' + (op.method === v ? ' checked' : '') + '> <span><b>' + t('ot.m.' + v) + '</b> — <small>' + t('ot.md.' + v) + '</small></span></label>'; }).join('')) +
+      fld(t('ot.toilQ'), '<select name="toil">' + ['none', 'all', 'split'].map(function (v) { return opt(v, t('ot.toil.' + v), op.toil || 'none'); }).join('') + '</select>') +
+      fld(t('ot.toilPolicy'), '<select name="toilPolicy">' + opt('', t('f.none'), op.toilPolicy || '') + LT.map(function (p) { return opt(p.id, ltName(p.id), op.toilPolicy || ''); }).join('') + '</select>') +
+      fld(t('ot.cats'), (orgCfg.ts.otCats || []).length ? '<div class="cks">' + orgCfg.ts.otCats.map(function (c) { return '<label class="cb"><input type="checkbox" name="cats" value="' + esc(c.id) + '"' + ((op.cats || []).indexOf(c.id) >= 0 ? ' checked' : '') + '> ' + esc(c.name) + '</label>'; }).join('') + '</div>' : '<div class="muted">' + t('ot.noCats') + '</div>', t('ot.catsHint')) +
+      fld(t('ot.groups'), '<label class="cb"><input type="checkbox" name="allGroups"' + (op.allGroups ? ' checked' : '') + '> ' + t('ot.allGroups') + '</label><div class="cks">' + (orgCfg.ts.groups || []).map(function (g) { return '<label class="cb"><input type="checkbox" name="groups" value="' + esc(g.id) + '"' + ((op.groups || []).indexOf(g.id) >= 0 ? ' checked' : '') + '> ' + esc(g.name) + '</label>'; }).join('') + '</div>') +
+      '<div class="m-foot"><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
+  }
+  function setTsCats() {
+    var cs = orgCfg.ts.otCats || [];
+    return '<div class="muted sub">' + t('ot.catsSub') + '</div>' + (cs.length ? '<div class="set-list">' + cs.map(function (c, i) {
+      return '<div class="set-row"><div class="grow"><b>' + esc(c.name) + '</b><div class="muted">' + t('ot.range', { a: c.from || 0, b: c.to == null || c.to === '' ? '∞' : c.to }) + ' · ' + t('ot.d.' + c.days) + (c.rate ? ' · ×' + c.rate : '') + '</div></div>' +
+        '<button type="button" class="btn sm outline danger icon" data-act="org-del2" data-path="ts.otCats" data-i="' + i + '" title="' + esc(t('b.delete')) + '">' + icon('trash') + '</button></div>'; }).join('') + '</div>' : '<div class="muted set-empty">' + t('set.none') + '</div>') +
+      '<form id="f-otcat" class="set-form"><div class="set-inline">' + fld(t('set.name'), '<input name="name" maxlength="60" required>') + fld(t('ot.from'), '<input type="number" name="from" min="0" max="24" step="0.5" value="0">') + fld(t('ot.to'), '<input type="number" name="to" min="0" max="24" step="0.5" placeholder="∞">') + '</div>' +
+      '<div class="set-inline">' + fld(t('ot.days'), '<select name="days">' + ['work', 'off', 'custom'].map(function (v) { return opt(v, t('ot.d.' + v), 'work'); }).join('') + '</select>') + fld(t('ot.rate'), '<input type="number" name="rate" min="1" max="5" step="0.05" placeholder="1.5">') + '</div><button class="btn outline" type="submit">' + icon('plus') + t('set.add') + '</button></form>';
+  }
+  function setTsZones() {
+    var zs = orgCfg.ts.zones || [];
+    return '<div class="muted sub">' + t('zn.sub') + '</div>' + (zs.length ? '<div class="set-list">' + zs.map(function (z, i) { var n = allActive().filter(function (e) { return e.zone === z.id; }).length;
+      return '<div class="set-row"><div class="grow"><b>' + esc(z.name) + '</b><div class="muted">' + (+z.lat).toFixed(5) + ', ' + (+z.lng).toFixed(5) + ' · ' + t('zn.radius', { n: z.r }) + ' · ' + t('cos.people', { n: n }) + '</div></div><button type="button" class="btn sm outline" data-act="zone-members" data-id="' + esc(z.id) + '">' + icon('users') + '<span>' + t('sx.eligibility') + '</span></button>' +
+        '<button type="button" class="btn sm outline danger icon" data-act="org-del2" data-path="ts.zones" data-i="' + i + '" title="' + esc(t('b.delete')) + '">' + icon('trash') + '</button></div>'; }).join('') + '</div>' : '<div class="muted set-empty">' + t('set.none') + '</div>') +
+      '<form id="f-zone" class="set-form"><div class="set-inline">' + fld(t('set.name'), '<input name="name" maxlength="60" required>') + fld(t('zn.lat'), '<input type="number" name="lat" step="0.000001" required>') + fld(t('zn.lng'), '<input type="number" name="lng" step="0.000001" required>') + '</div>' +
+      '<div class="set-inline">' + fld(t('zn.r'), '<input type="number" name="r" min="20" max="5000" value="150">') + '</div><div class="set-inline-row"><button type="button" class="btn sm outline" data-act="zone-here">' + icon('pin') + t('zn.here') + '</button><button class="btn outline" type="submit">' + icon('plus') + t('set.add') + '</button></div></form>';
+  }
+  function project(id) { return (orgCfg.ts.projects || []).filter(function (x) { return x.id === id; })[0]; }
+  function setTsProjects() {
+    var ps = orgCfg.ts.projects || [];
+    return '<div class="muted sub">' + t('pj.sub') + '</div>' + (ps.length ? '<div class="set-list">' + ps.map(function (x, i) {
+      var mgr = allActive().filter(function (e) { return (e.pmanage || []).indexOf(x.id) >= 0; });
+      return '<div class="set-row' + (x.active === false ? ' off' : '') + '"><div class="grow"><b>' + esc(x.name) + '</b> · <span class="muted">' + esc(companyName(x.companyId)) + '</span><div class="muted">' + t('pj.pkgs') + ': ' + ((x.packages || []).map(esc).join(', ') || '—') + ' · ' + t('pj.managers') + ': ' + (mgr.map(function (e) { return esc(e.name); }).join(', ') || '—') + ' · ' + t('cos.people', { n: (x.members || []).length }) + '</div></div>' +
+        '<button type="button" class="btn sm outline" data-act="pj-members" data-i="' + i + '">' + icon('users') + '<span>' + t('sx.eligibility') + '</span></button><button type="button" class="btn sm outline" data-act="pj-managers" data-id="' + esc(x.id) + '">' + t('pj.managers') + '</button>' +
+        '<button type="button" class="btn sm outline" data-act="pj-toggle" data-i="' + i + '">' + t(x.active === false ? 'rcp.activate' : 'pj.close') + '</button><button type="button" class="btn sm outline danger icon" data-act="org-del2" data-path="ts.projects" data-i="' + i + '" title="' + esc(t('b.delete')) + '">' + icon('trash') + '</button></div>'; }).join('') + '</div>' : '<div class="muted set-empty">' + t('set.none') + '</div>') +
+      '<form id="f-pj" class="set-form"><div class="set-inline">' + fld(t('set.name'), '<input name="name" maxlength="80" required>') + fld(t('cos.company'), '<select name="companyId">' + state.companies.filter(function (c) { return isAdmin() || managesCo(c.id); }).map(function (c) { return opt(c.id, c.name, curCompany() || me().companyId); }).join('') + '</select>') + '</div>' +
+      fld(t('pj.pkgs'), '<input name="packages" maxlength="400" placeholder="' + esc(t('pj.pkgsPh')) + '">') + '<button class="btn outline" type="submit">' + icon('plus') + t('set.add') + '</button></form>';
+  }
   /* ---- Settings > Permissions ---- */
   function permCheck(name, on, label) { return '<label class="cb"><input type="checkbox" name="' + name + '"' + (on !== false ? ' checked' : '') + '> ' + label + '</label>'; }
   function setPermGlobal() {
@@ -2236,7 +2872,7 @@
       fld(t('px2.routeTo'), '<select name="routeTo">' + opt('', t('f.none'), x.routeTo || '') + people.map(function (e) { return opt(e.id, e.name, x.routeTo || ''); }).join('') + '</select>'));
     h += sec('fields', fld(t('px2.details'), '<select name="details">' + ['show', 'required', 'hide'].map(function (z) { return opt(z, t('px2.det.' + z), x.details || 'show'); }).join('') + '</select>') +
       fld(t('px2.fields'), '<input name="fields" maxlength="300" value="' + esc((x.fields || []).join(', ')) + '" placeholder="' + esc(t('px2.fieldsPh')) + '">', t('px2.fieldsHint')) + '<div class="muted">' + t('px2.attachBlaze') + '</div>');
-    h += sec('days', fld(t('px2.basis'), '<select name="basis">' + opt('pattern', t('px2.basis.pattern'), x.basis || 'pattern') + opt('calendar', t('px2.basis.calendar'), x.basis || 'pattern') + '</select>') +
+    h += sec('days', fld(t('px2.basis'), '<select name="basis">' + opt('pattern', t('px2.basis.pattern'), x.basis || 'pattern') + opt('calendar', t('px2.basis.calendar'), x.basis || 'pattern') + opt('shifts', t('px2.basis.shifts'), x.basis || 'pattern') + '</select>') +
       num('hours', x.hours == null ? 8 : x.hours, t('px2.hours')) + ck('wkWork', x.wkWork, t('px2.wkWork')) + ck('holWork', x.holWork, t('px2.holWork')));
     var del = !isNew && p.custom ? '<button type="button" class="btn link danger" data-act="pol-del" data-id="' + esc(p.id) + '">' + icon('trash') + t('set.delPolicy') + '</button>' : '';
     return h + '<div class="m-foot">' + del + '<span class="grow"></span><button type="button" class="btn link" data-act="close">' + t('req.cancel') + '</button><button class="btn" type="submit">' + t('f.save') + '</button></div></form>';
@@ -2379,6 +3015,8 @@
       if (+x.evAfter && to > addDays(r.event, +x.evAfter)) { alert(t('m.evAfter', { n: +x.evAfter })); return; }
     }
     if (x.rep && x.repReq && !r.rep) { alert(t('m.repReq')); return; }
+    var shRule = (orgCfg.sched.ruleBook || {})[r.type] || 'allow', onShifts = subOn('shifts', e.companyId) ? state.shifts.filter(function (sh) { return sh.empId === e.id && sh.published && sh.date >= from && sh.date <= to; }) : [];
+    if (onShifts.length && shRule === 'deny' && !forOther) { alert(t('sch.e.bookDeny', { n: onShifts.length })); return; }
     var over = reqYears(r).filter(function (q) { var bb = balance(e.id, r.type, q.y); return bb.left != null && q.days > bb.left; })[0];
     if (over) {
       var ob = balance(e.id, r.type, over.y);
@@ -2394,6 +3032,11 @@
     // cover while away: the replacement, or the policy's named person, takes this person's approvals
     if (!forOther && (x.route === 'replacement' && r.rep || x.route === 'specified' && x.routeTo)) {
       state.delegations = state.delegations.filter(function (z) { return z.id !== e.id; }).concat([{ id: e.id, who: x.route === 'replacement' ? r.rep : x.routeTo, leaveId: lv.id, start: from, end: to, fromMs: parse(from).getTime(), untilMs: parse(to).getTime() + 864e5 - 1 }]);
+    }
+    if (onShifts.length && shRule === 'remove') { var gone3 = onShifts.map(function (z) { return z.id; }); state.shifts = state.shifts.filter(function (z) { return gone3.indexOf(z.id) < 0; }); }
+    if (onShifts.length && (shRule === 'notify' || shRule === 'remove')) {
+      var mgrs = {}; onShifts.forEach(function (sh) { state.employees.forEach(function (m) { if ((m.sgManage || []).indexOf(sh.groupId) >= 0 && m.id !== e.id) mgrs[m.id] = m; }); });
+      Object.keys(mgrs).forEach(function (mid) { state.tasks.push({ id: newId('tasks'), empId: mid, companyId: mgrs[mid].companyId, kind: 'gen', title: t(shRule === 'remove' ? 'sch.taskRemoved' : 'sch.taskOverlap', { name: e.name, dates: numRange(lv), n: onShifts.length }).slice(0, 200), cat: '', who: 'employee', due: null, done: false, doneBy: null, doneAt: null, created: today, by: session.userId, recipe: null }); });
     }
     save(); closeModal(); render(); toast(t(status === 'approved' ? (forOther ? 't.added' : 't.autoApproved') : 't.requested'));
     runRecipes('leave', lv, status === 'approved' ? 'approved' : 'requested');
@@ -2593,7 +3236,8 @@
   document.addEventListener('click', function (ev) {
     var el = ev.target;
     var ddBtn = el.closest('[data-dd]');
-    if (ddBtn) { var k = ddBtn.getAttribute('data-dd'); session.dd = session.dd === k ? null : k; renderTopbar(); return; }
+    if (ddBtn) { var k = ddBtn.getAttribute('data-dd'); session.dd = session.dd === k ? null : k; if (ddBtn.closest('#main')) render(); else renderTopbar(); return; }
+    if (session.dd === 'schmore') { session.dd = null; var ddo = document.querySelector('#main .dd.open'); if (ddo) ddo.classList.remove('open'); }   // menus inside the page close on any click
     if (session.dd && !el.closest('.dd-menu')) { session.dd = null; renderTopbar(); }
     if (!el.closest('.sb-search')) { var sr = $('sb-results'); if (sr) sr.classList.remove('show'); }
     var x;
@@ -2602,6 +3246,8 @@
     if ((x = el.closest('[data-go]'))) { go(x.getAttribute('data-go'), x.getAttribute('data-tab') ? { tab: x.getAttribute('data-tab') } : null); return; }
     if ((x = el.closest('[data-ptab]'))) { session.profileTab = x.getAttribute('data-ptab'); render(); return; }
     if ((x = el.closest('[data-rep]'))) { session.rep = x.getAttribute('data-rep'); render(); return; }
+    if ((x = el.closest('[data-tstab]'))) { session.ts = session.ts || {}; session.ts.tab = x.getAttribute('data-tstab'); render(); return; }
+    if ((x = el.closest('[data-tsemp]'))) { session.ts.emp = x.getAttribute('data-tsemp'); render(); return; }
     if ((x = el.closest('[data-setpage]'))) { session.setPage = x.getAttribute('data-setpage'); render(); window.scrollTo(0, 0); return; }
     if ((x = el.closest('[data-cotab]'))) { session.companyTab = x.getAttribute('data-cotab'); render(); return; }
     if ((x = el.closest('#f-req [data-mode]'))) { readReq(); session.req.mode = x.getAttribute('data-mode'); openModal(reqForm()); return; }
@@ -2662,6 +3308,61 @@
         LT = LT.filter(function (z) { return z.id !== id; }); closeModal(); saveOrg(); render(); break;
       }
       case 'hg-members': if (isAdmin()) openModal(hgMembersForm(id)); break;
+      case 'sch-prev': case 'sch-next': { var P2 = schPeriod(), dir = act === 'sch-prev' ? -1 : 1; session.sch.start = P2.per === 'month' ? iso(new Date(+P2.from.slice(0, 4), +P2.from.slice(5, 7) - 1 + dir, 1)) : addDays(P2.from, dir * (P2.per === '2w' ? 14 : 7)); render(); break; }
+      case 'sch-today': session.sch.start = iso(weekStart(new Date())); render(); break;
+      case 'ts-prev': case 'ts-next': { session.ts = session.ts || {}; var Pt = tsPeriodOf(session.ts.day || todayIso()); session.ts.day = act === 'ts-prev' ? addDays(Pt.from, -1) : addDays(Pt.to, 1); render(); break; }
+      case 'ts-today': session.ts.day = todayIso(); render(); break;
+      case 'rep-tsprev': case 'rep-tsnext': { var Pq2 = tsPeriodOf(session.repDay || todayIso()); session.repDay = act === 'rep-tsprev' ? addDays(Pq2.from, -1) : addDays(Pq2.to, 1); render(); break; }
+      case 'ts-submit': { var cx = tsCtx(); if (cx.e.id !== session.userId) break; openModal(submitForm(cx.e, cx.P, cx.R)); break; }
+      case 'ts-approve': { var ca = tsCtx(); if (!tsApprover(ca.e)) break; var sa = sheetOf(ca.e.id, ca.P.from);
+        if (!sa) { submitSheet(ca.e, ca.P, ca.R, 0, true); sa = sheetOf(ca.e.id, ca.P.from); }
+        Object.assign(sa, { status: 'approved', decidedBy: session.userId, decided: todayIso(), worked: ca.R.worked, contract: ca.R.contract, ot: ca.R.ot, cats: ca.R.cats }); save(); render(); toast(t('ts.approvedT')); break; }
+      case 'ts-decline': { var cd = tsCtx(); if (tsApprover(cd.e) && sheetOf(cd.e.id, cd.P.from)) openModal(declineForm()); break; }
+      case 'ts-export': { var ce = tsCtx(); if (!tsApprover(ce.e) && !orgCfg.ts.empExport) break;
+        downloadTable(t('nav.timesheets') + ' ' + ce.e.name, [t('ts.day'), t('ts.contract'), t('sch.start'), t('sch.end'), t('ts.brk'), t('ts.worked'), t('ts.diff'), t('ts.overtime'), t('set.note')], ce.R.rows.map(function (r) { var v = r.entry || r.pre || {}; return [fmtNum(r.day), minsToH(r.exp), v.start || '', v.end || '', v.brk || 0, minsToH(r.worked), minsToH(r.worked - r.exp), minsToH(r.ot), (r.entry || {}).note || (r.leave ? leaveLook(r.leave).name : '')]; })); break; }
+      case 'clock': { var cu = me(), cz = cu.zone ? (orgCfg.ts.zones || []).filter(function (q) { return q.id === cu.zone; })[0] : null;
+        if (!cz) { doClock(null); break; }
+        if (!navigator.geolocation) { alert(t('zn.noLoc')); break; }
+        navigator.geolocation.getCurrentPosition(function (pos) { var dm = distM(pos.coords.latitude, pos.coords.longitude, +cz.lat, +cz.lng); if (dm > +cz.r + (pos.coords.accuracy || 0)) { alert(t('zn.outside', { name: cz.name, m: Math.round(dm) })); return; } doClock(pos); }, function () { alert(t('zn.noLoc')); }, { enableHighAccuracy: true, timeout: 15000 }); break; }
+      case 'pt-del': { var pd2 = state.ptime.filter(function (z) { return z.id === id && z.empId === session.userId; })[0]; if (pd2 && confirm(t('sch.delQ'))) { state.ptime = state.ptime.filter(function (z) { return z.id !== id; }); save(); render(); } break; }
+      case 'pt-submit': { var Pp = tsPeriodOf((session.ts || {}).day || todayIso()); state.ptime.forEach(function (z) { if (z.empId === session.userId && z.date >= Pp.from && z.date <= Pp.to && (z.status === 'draft' || z.status === 'declined')) z.status = 'submitted'; }); save(); render(); toast(t('ts.submitted')); break; }
+      case 'pt-ok': case 'pt-no': { var pz = state.ptime.filter(function (z) { return z.id === id; })[0]; if (!pz || !((me().pmanage || []).indexOf(pz.project) >= 0 || isAdmin())) break; pz.status = act === 'pt-ok' ? 'approved' : 'declined'; pz.decidedBy = session.userId; save(); render(); break; }
+      case 'shift-new': { var gid = session.sch.group; if (!schedMan(gid)) break; var ne2 = x.getAttribute('data-emp') || null; openModal(shiftForm({ groupId: gid, empId: ne2, date: x.getAttribute('data-d'), start: '09:00', end: '17:00', brk: 0, slots: 1 }, true)); break; }
+      case 'shift-release': { var op4 = state.shifts.filter(function (z) { return z.id === id; })[0]; if (op4 && confirm(t('sch.releaseQ'))) { op4.takers = (op4.takers || []).filter(function (z) { return z !== session.userId; }); closeModal(); save(); render(); } break; }
+      case 'shift-open': { var sh = state.shifts.filter(function (z) { return z.id === id; })[0]; if (!sh) break; if (!sh.empId && (sh.takers || []).indexOf(session.userId) >= 0 && !schedMan(sh.groupId)) { openModal(shiftView(Object.assign({}, sh, { openOf: sh.id, empId: session.userId }))); break; } if (schedMan(sh.groupId)) openModal(shiftForm(sh, false)); else openModal(shiftView(sh)); break; }
+      case 'shift-del': { var sd = state.shifts.filter(function (z) { return z.id === id; })[0]; if (sd && schedMan(sd.groupId) && confirm(t('sch.delShiftQ'))) { state.shifts = state.shifts.filter(function (z) { return z.id !== id; }); closeModal(); save(); render(); } break; }
+      case 'shift-copy': { var sc3 = state.shifts.filter(function (z) { return z.id === id; })[0]; if (!sc3 || !schedMan(sc3.groupId)) break; var tgt = prompt(t('sch.copyToQ'), addDays(sc3.date, 1)); if (!tgt || !/^\d{4}-\d{2}-\d{2}$/.test(tgt)) break;
+        var cp = Object.assign({}, sc3, { id: newId('shifts'), date: tgt, published: false, takers: sc3.empId ? null : [], created: todayIso(), by: session.userId }); var pb = shiftProblem(cp); if (pb) { alert(pb); break; } state.shifts.push(cp); closeModal(); save(); render(); toast(t('t.saved')); break; }
+      case 'open-day': openModal(openDayForm(session.sch.group, x.getAttribute('data-d'))); break;
+      case 'shift-pick': { var op2 = state.shifts.filter(function (z) { return z.id === id; })[0]; if (!op2 || slotsLeft(op2) < 1) break; var pr = shiftProblem({ id: '_', empId: session.userId, groupId: op2.groupId, date: op2.date, start: op2.start, end: op2.end, brk: op2.brk }); if (pr) { alert(pr); break; }
+        op2.takers = (op2.takers || []).concat([session.userId]); save(); openModal(openDayForm(op2.groupId, op2.date)); render(); toast(t('sch.picked')); break; }
+      case 'shift-release-open': { var op3 = state.shifts.filter(function (z) { return z.id === id; })[0]; if (!op3 || !confirm(t('sch.releaseQ'))) break; op3.takers = (op3.takers || []).filter(function (z) { return z !== session.userId; }); save(); openModal(openDayForm(op3.groupId, op3.date)); render(); break; }
+      case 'avail-new': if (orgCfg.sched.avail !== false) openModal(availForm(null, x.getAttribute('data-d'))); break;
+      case 'avail-open': { var av2 = state.avail.filter(function (z) { return z.id === id; })[0]; if (av2 && av2.empId === session.userId) openModal(availForm(av2)); else if (av2) toast(t('av.' + av2.kind) + (av2.note ? ': ' + av2.note : '')); break; }
+      case 'avail-del': { if (confirm(t('sch.delQ'))) { state.avail = state.avail.filter(function (z) { return !(z.id === id && z.empId === session.userId); }); closeModal(); save(); render(); } break; }
+      case 'sch-publish': if (mySchedGroups().length) openModal(publishForm()); break;
+      case 'sch-copy': if (schedMan(session.sch.group)) { session.sch.period = 'week'; openModal(copyForm()); } break;
+      case 'sch-clear': if (schedMan(session.sch.group)) openModal(clearForm()); break;
+      case 'sch-download': { session.dd = null; var Pd = schPeriod(), gd = schGroup(session.sch.group), man2 = schedMan(gd.id);
+        downloadTable(t('nav.schedule') + ' ' + gd.name, [t('f.name'), t('set.date'), t('sch.start'), t('sch.end'), t('sch.brk'), t('sch.hours'), t('sch.shiftName'), t('sch.area'), t('to.status')], state.shifts.filter(function (sh) { return sh.groupId === gd.id && sh.date >= Pd.from && sh.date <= Pd.to && (man2 || sh.published); }).sort(function (a, b) { return (a.date + a.start) < (b.date + b.start) ? -1 : 1; })
+          .map(function (sh) { return [sh.empId ? (emp(sh.empId) || {}).name : t('sch.openShift'), fmtNum(sh.date), sh.start, sh.end, sh.brk || 0, minsToH(shiftMins(sh)), sh.name || '', areaName(sh.area), sh.published ? t('sch.published') : t('sch.draft')]; })); break; }
+      case 'sch-workload': session.dd = null; openModal(workloadForm()); break;
+      case 'sch-ics': session.dd = null; exportShiftIcs(); break;
+      case 'org-del2': { if (!canSettings()) break; var pth = x.getAttribute('data-path').split('.'), arr = orgCfg[pth[0]][pth[1]], gi = +x.getAttribute('data-i'); if (!Array.isArray(arr) || !confirm(t('sch.delQ'))) break; orgCfg[pth[0]][pth[1]] = arr.filter(function (z, i) { return i !== gi; }); saveOrg(); render(); break; }
+      case 'sg-new': if (canSettings()) openModal(sgForm(null)); break;
+      case 'sg-edit': if (canSettings()) openModal(sgForm(+x.getAttribute('data-i'))); break;
+      case 'sg-members': { var sg = schGroup(id); if (sg && isAdmin()) openModal(memberPicker(sg.name, 'f-sgmem', ' data-id="' + esc(id) + '" data-f="sgroups"', function (e) { return (e.sgroups || []).indexOf(id) >= 0; })); break; }
+      case 'sg-managers': { var sg2 = schGroup(id); if (sg2 && isAdmin()) openModal(memberPicker(sg2.name + ' · ' + t('sch.managers'), 'f-sgmem', ' data-id="' + esc(id) + '" data-f="sgManage"', function (e) { return (e.sgManage || []).indexOf(id) >= 0; })); break; }
+      case 'tg-members': { var tg2 = tsGroup(id); if (tg2 && isAdmin()) openModal(memberPicker(tg2.name, 'f-tgmem', ' data-id="' + esc(id) + '"', function (e) { return e.tgroup === id; }, t('ts.oneGroup'))); break; }
+      case 'tg-managers': { var tg3 = tsGroup(id); if (tg3 && isAdmin()) openModal(memberPicker(tg3.name + ' · ' + t('sch.managers'), 'f-sgmem', ' data-id="' + esc(id) + '" data-f="tgManage"', function (e) { return (e.tgManage || []).indexOf(id) >= 0; })); break; }
+      case 'area-members': if (isAdmin()) openModal(memberPicker(areaName(id), 'f-areamem', ' data-id="' + esc(id) + '"', function (e) { return e.area === id; })); break;
+      case 'zone-members': { var zz = (orgCfg.ts.zones || []).filter(function (z) { return z.id === id; })[0]; if (zz && isAdmin()) openModal(memberPicker(zz.name, 'f-zonemem', ' data-id="' + esc(id) + '"', function (e) { return e.zone === id; })); break; }
+      case 'zone-here': if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (pos) { var zf = $('f-zone'); if (zf) { zf.lat.value = pos.coords.latitude.toFixed(6); zf.lng.value = pos.coords.longitude.toFixed(6); } }, function () { alert(t('zn.noLoc')); }); break;
+      case 'ot-new': if (canSettings()) openModal(otForm(null)); break;
+      case 'ot-edit': if (canSettings()) openModal(otForm(+x.getAttribute('data-i'))); break;
+      case 'pj-members': { var pj = orgCfg.ts.projects[+x.getAttribute('data-i')]; if (pj && isAdmin()) openModal(memberPicker(pj.name, 'f-pjmem', ' data-i="' + x.getAttribute('data-i') + '"', function (e) { return (pj.members || []).indexOf(e.id) >= 0; })); break; }
+      case 'pj-managers': { var pj2 = project(id); if (pj2 && isAdmin()) openModal(memberPicker(pj2.name + ' · ' + t('pj.managers'), 'f-sgmem', ' data-id="' + esc(id) + '" data-f="pmanage"', function (e) { return (e.pmanage || []).indexOf(id) >= 0; })); break; }
+      case 'pj-toggle': { var pj3 = orgCfg.ts.projects[+x.getAttribute('data-i')]; if (pj3 && canSettings()) { pj3.active = pj3.active === false; saveOrg(); render(); } break; }
       case 'rec-new': { var re = emp(id), rk = x.getAttribute('data-kind'); if (re && recWrite(re, rk)) openModal(recForm(rk, re.id, null)); break; }
       case 'rec-edit': { var rr = state.records.filter(function (z) { return z.id === id; })[0]; if (rr && recWrite(emp(rr.empId), rr.kind)) openModal(recForm(rr.kind, rr.empId, rr)); break; }
       case 'rec-del': { var rd = state.records.filter(function (z) { return z.id === id; })[0]; if (rd && recWrite(emp(rd.empId), rd.kind) && confirm(t('rc.delQ'))) { state.records = state.records.filter(function (z) { return z.id !== id; }); save(); render(); } break; }
@@ -2750,6 +3451,11 @@
     if (tg.name === 'role' && tg.form) { var hb = tg.form.querySelector('.hrof'); if (hb) hb.hidden = tg.value !== 'hr'; return; }
     if (tg.name === 'status' && tg.form) { var lb = tg.form.querySelector('.left-box'); if (lb) lb.hidden = tg.value !== 'left'; return; }
     if (id === 'cal-dept') { session.calDept = tg.value; render(); return; }
+    if (id === 'sch-group') { session.sch.group = tg.value; render(); return; }
+    if (id === 'pt-project') { var pjx = project(tg.value), pk = tg.form && tg.form.pkg; if (pk && pjx) pk.innerHTML = opt('', t('f.none'), '') + (pjx.packages || []).map(function (k) { return opt(k, k, ''); }).join(''); return; }
+    if (id === 'sch-period') { session.sch.period = tg.value; render(); return; }
+    if (id === 'sch-area') { session.sch.area = tg.value; render(); return; }
+    if (id === 'shift-tpl') { var tp = (orgCfg.sched.templates || []).filter(function (z) { return z.id === tg.value; })[0], sf = tg.form; if (tp && sf) { sf.name.value = tp.name; sf.start.value = tp.start; sf.end.value = tp.end; sf.brk.value = tp.brk || 0; if (tp.area && sf.area) sf.area.value = tp.area; if (tp.color) sf.color.value = tp.color; } return; }
     if (id === 'rep-year') { session.repYear = +tg.value; render(); return; }
     if (id === 'rep-page') { session.rep = tg.value; render(); window.scrollTo(0, 0); return; }
     if (id === 'rep-by') { session.repBy = tg.value; render(); return; }
@@ -2953,6 +3659,127 @@
       orgCfg.extraHol = (orgCfg.extraHol || []).concat(list).sort(function (a2, b2) { return a2.date < b2.date ? -1 : 1; }); holCache = {}; saveOrg(); render(); return;
     }
     if (f.id === 'f-rtw' && canSettings()) { orgCfg.rtw = !!f.rtw.checked; saveOrg(); render(); return; }
+    if (f.id === 'f-ts') {
+      var te3 = emp(f.getAttribute('data-emp')), tfrom = f.getAttribute('data-from'); if (!te3 || !tsEditable(te3, tfrom)) return;
+      var tP = tsPeriodOf(tfrom), maxB = +orgCfg.ts.maxBreak || 0, warn = '';
+      datesIn(tP.from, tP.to).forEach(function (day) {
+        var sv = f['s|' + day], ev = f['e|' + day], bv = f['b|' + day], nv = f['n|' + day]; if (!sv || sv.disabled) return;
+        var ex2 = tEntry(te3.id, day), st2 = sv.value, en2 = ev.value, br2 = Math.max(0, +bv.value || 0), note2 = nv ? nv.value.slice(0, 200) : (ex2 ? ex2.note || '' : '');
+        if (maxB && br2 > maxB) { br2 = maxB; warn = t('ts.maxBreakW', { n: maxB }); }
+        var exp2 = expectedMins(te3, day), wk2 = st2 && en2 ? Math.max(0, spanMins(st2, en2) - br2) : 0;
+        if (orgCfg.ts.reduce === false && te3.id === session.userId && wk2 < exp2 && wk2 > 0) { warn = t('ts.noReduce'); return; }
+        if (!st2 && !en2 && !ex2 && !note2) return;
+        if (ex2) Object.assign(ex2, { start: st2, end: en2, brk: br2, note: note2 }); else state.time.push({ id: te3.id + '_' + day, empId: te3.id, companyId: te3.companyId, date: day, start: st2, end: en2, brk: br2, clocks: null, note: note2, by: session.userId });
+      });
+      save(); render(); toast(warn || t('t.saved')); return;
+    }
+    if (f.id === 'f-tssubmit') { var cs3 = tsCtx(); if (cs3.e.id !== session.userId) return; closeModal(); submitSheet(cs3.e, cs3.P, cs3.R, d.toil); return; }
+    if (f.id === 'f-tsdecline') {
+      var cdl = tsCtx(), sdl = sheetOf(cdl.e.id, cdl.P.from); if (!sdl || !tsApprover(cdl.e) || !(d.comment || '').trim()) return;
+      Object.assign(sdl, { status: 'declined', comment: d.comment.trim().slice(0, 500), decidedBy: session.userId, decided: todayIso() });
+      if (f.notify.checked) state.tasks.push({ id: newId('tasks'), empId: cdl.e.id, companyId: cdl.e.companyId, kind: 'gen', title: (t('ts.declinedTask', { from: fmtNum(cdl.P.from) }) + ': ' + d.comment.trim()).slice(0, 200), cat: '', who: 'employee', due: null, done: false, doneBy: null, doneAt: null, created: todayIso(), by: session.userId, recipe: null });
+      closeModal(); save(); render(); return;
+    }
+    if (f.id === 'f-ptime') {
+      var pjp = project(d.project), u4 = me(); if (!pjp || (pjp.members || []).indexOf(u4.id) < 0 || !(+d.hours > 0)) return;
+      state.ptime.push({ id: newId('ptime'), empId: u4.id, companyId: u4.companyId, project: pjp.id, pkg: d.pkg || '', date: d.date, hours: Math.min(24, +d.hours), note: (d.note || '').slice(0, 200), status: 'draft', decidedBy: null }); save(); render(); return;
+    }
+    if (f.id === 'f-shift') {
+      var sid2 = f.getAttribute('data-id'), gid2 = d.groupId; if (!schedMan(gid2)) return;
+      var shv = { groupId: gid2, companyId: (schGroup(gid2) || {}).companyId, empId: d.empId || null, date: d.date, start: d.start, end: d.end, brk: Math.max(0, +d.brk || 0), area: d.area || '', name: (d.name || '').trim().slice(0, 60), color: d.color };
+      if (!shv.empId) shv.slots = Math.max(1, +d.slots || 1);
+      var base2 = sid2 ? state.shifts.filter(function (z) { return z.id === sid2; })[0] : null, pb2 = shiftProblem(Object.assign({ id: sid2 || '_' }, shv), sid2);
+      if (pb2 && !confirm(pb2 + '\n\n' + t('sch.overrideQ'))) return;
+      if (base2) Object.assign(base2, shv, { takers: shv.empId ? null : (base2.takers || []) });
+      else state.shifts.push(Object.assign({ id: newId('shifts'), published: false, takers: shv.empId ? null : [], by: session.userId, created: todayIso() }, shv));
+      if (f.saveTpl && f.saveTpl.checked) orgCfg.sched.templates = (orgCfg.sched.templates || []).concat([{ id: 'tp' + Date.now().toString(36), name: shv.name || (shv.start + '–' + shv.end), start: shv.start, end: shv.end, brk: shv.brk, area: shv.area, color: shv.color, open: !shv.empId, groups: [gid2] }]), canSettings() && saveOrg();
+      closeModal(); save(); render(); toast(t('t.saved')); return;
+    }
+    if (f.id === 'f-avail') {
+      var aid2 = f.getAttribute('data-id'), av3 = { empId: session.userId, companyId: me().companyId, date: d.date, start: d.start || '', end: d.end || '', kind: d.kind || 'able', note: (d.note || '').slice(0, 200) };
+      if (aid2) { var ax = state.avail.filter(function (z) { return z.id === aid2; })[0]; if (ax) Object.assign(ax, av3); } else state.avail.push(Object.assign({ id: newId('avail') }, av3));
+      closeModal(); save(); render(); return;
+    }
+    if (f.id === 'f-publish') {
+      var pg2 = [].map.call(f.querySelectorAll('input[name="g"]:checked'), function (z) { return z.value; }).filter(schedMan), who2 = {};
+      state.shifts.forEach(function (sh) { if (!sh.published && pg2.indexOf(sh.groupId) >= 0) { sh.published = true; if (sh.empId) who2[sh.empId] = 1; } });
+      if (f.notify.checked) Object.keys(who2).forEach(function (eid) { var te2 = emp(eid); if (te2 && te2.id !== session.userId) state.tasks.push({ id: newId('tasks'), empId: eid, companyId: te2.companyId, kind: 'gen', title: t('sch.notifyTask'), cat: '', who: 'employee', due: null, done: false, doneBy: null, doneAt: null, created: todayIso(), by: session.userId, recipe: null }); });
+      closeModal(); save(); render(); toast(t('sch.publishedT')); return;
+    }
+    if (f.id === 'f-schcopy') {
+      var Pc = schPeriod(), gc = session.sch.group, weeks = [].map.call(f.querySelectorAll('input[name="w"]:checked'), function (z) { return z.value; }), src = state.shifts.filter(function (sh) { return sh.groupId === gc && sh.date >= Pc.from && sh.date <= addDays(Pc.from, 6); }), made = 0, skipped = 0;
+      weeks.forEach(function (w) { var off = Math.round((parse(w) - parse(Pc.from)) / 864e5); src.forEach(function (sh) { var cp2 = Object.assign({}, sh, { id: newId('shifts'), date: addDays(sh.date, off), published: false, takers: sh.empId ? null : [], created: todayIso(), by: session.userId }); if (shiftProblem(cp2)) { skipped++; return; } state.shifts.push(cp2); made++; }); });
+      closeModal(); save(); render(); toast(t('sch.copied', { n: made }) + (skipped ? ' · ' + t('sch.skipped', { n: skipped }) : '')); return;
+    }
+    if (f.id === 'f-schclear') {
+      var Pq = schPeriod(), gq = session.sch.group, who3 = [].map.call(f.querySelectorAll('input[name="m"]:checked'), function (z) { return z.value; });
+      if (!confirm(t('sch.clearQ'))) return;
+      state.shifts = state.shifts.filter(function (sh) { return !(sh.groupId === gq && sh.date >= Pq.from && sh.date <= Pq.to && (who3.indexOf(sh.empId || '__open') >= 0)); }); closeModal(); save(); render(); return;
+    }
+    if (f.id === 'f-subs' && isAdmin()) {
+      var sb = { shifts: [], timesheets: [] }; [].forEach.call(f.querySelectorAll('input[type=checkbox]:checked'), function (z) { var k = z.name.split('|'); sb[k[0]].push(k[1]); });
+      orgCfg.subs = sb; saveOrg(); render(); return;
+    }
+    if (f.id === 'f-schgen' && canSettings()) {
+      var rb = {}, ra = {}; LT.forEach(function (p2) { if (f['rb|' + p2.id]) rb[p2.id] = f['rb|' + p2.id].value; if (f['ra|' + p2.id]) ra[p2.id] = f['ra|' + p2.id].value; });
+      orgCfg.sched = Object.assign({}, orgCfg.sched, { avail: !!f.avail.checked, showQuarter: !!f.showQuarter.checked, vis: d.vis || 'own', midnight: d.midnight || 'prev', ruleBook: rb, ruleAdd: ra }); saveOrg(); render(); return;
+    }
+    if (f.id === 'f-sg' && canSettings()) {
+      var gnm2 = (d.name || '').trim().slice(0, 60); if (!gnm2) return; var ix4 = f.getAttribute('data-i'), lm = {};
+      ['maxShift', 'minRest', 'breakAfter', 'breakMin', 'maxWeek', 'maxMonth', 'maxDays'].forEach(function (k) { if (d[k] !== '' && d[k] != null) lm[k] = +d[k]; });
+      if (f.night.checked) { lm.night = true; lm.nightFrom = d.nightFrom || '21:00'; lm.nightTo = d.nightTo || '06:00'; }
+      var gl = (orgCfg.sched.groups || []).slice(), gv = { name: gnm2, companyId: d.companyId, open: !!f.open.checked, limits: lm };
+      if (ix4 === '') gl.push(Object.assign({ id: 'sg' + Date.now().toString(36) }, gv)); else gl[+ix4] = Object.assign({}, gl[+ix4], gv);
+      orgCfg.sched.groups = gl; closeModal(); saveOrg(); render(); return;
+    }
+    if (f.id === 'f-sgmem' && isAdmin()) {
+      var sid = f.getAttribute('data-id'), fld3 = f.getAttribute('data-f'), son = [].map.call(f.querySelectorAll('input[name="m"]:checked'), function (z) { return z.value; });
+      state.employees.forEach(function (e) { var arr2 = (e[fld3] || []).filter(function (z) { return z !== sid; }); if (son.indexOf(e.id) >= 0) arr2.push(sid); e[fld3] = arr2.length ? arr2 : null; });
+      closeModal(); save(); render(); toast(t('t.saved')); return;
+    }
+    if (f.id === 'f-tgmem' && isAdmin()) {
+      var tgid = f.getAttribute('data-id'), ton2 = [].map.call(f.querySelectorAll('input[name="m"]:checked'), function (z) { return z.value; });
+      state.employees.forEach(function (e) { if (ton2.indexOf(e.id) >= 0) e.tgroup = tgid; else if (e.tgroup === tgid) e.tgroup = null; }); closeModal(); save(); render(); toast(t('t.saved')); return;
+    }
+    if ((f.id === 'f-areamem' || f.id === 'f-zonemem') && isAdmin()) {
+      var aid = f.getAttribute('data-id'), fk5 = f.id === 'f-areamem' ? 'area' : 'zone', aon = [].map.call(f.querySelectorAll('input[name="m"]:checked'), function (z) { return z.value; });
+      state.employees.forEach(function (e) { if (aon.indexOf(e.id) >= 0) e[fk5] = aid; else if (e[fk5] === aid) e[fk5] = null; }); closeModal(); save(); render(); toast(t('t.saved')); return;
+    }
+    if (f.id === 'f-pjmem' && isAdmin()) {
+      var pji = +f.getAttribute('data-i'); orgCfg.ts.projects[pji].members = [].map.call(f.querySelectorAll('input[name="m"]:checked'), function (z) { return z.value; }); closeModal(); saveOrg(); render(); return;
+    }
+    if (f.id === 'f-area' && canSettings()) { var an = (d.name || '').trim().slice(0, 60); if (!an) return; orgCfg.sched.areas = (orgCfg.sched.areas || []).concat([{ id: 'a' + Date.now().toString(36), name: an, color: d.color }]); saveOrg(); render(); return; }
+    if (f.id === 'f-tpl' && canSettings()) {
+      var tn2 = (d.name || '').trim().slice(0, 60); if (!tn2 || !d.start || !d.end) return;
+      orgCfg.sched.templates = (orgCfg.sched.templates || []).concat([{ id: 'tp' + Date.now().toString(36), name: tn2, start: d.start, end: d.end, brk: Math.max(0, +d.brk || 0), area: d.area || '', color: d.color, open: !!f.open.checked, groups: [].map.call(f.querySelectorAll('input[name="groups"]:checked'), function (z) { return z.value; }) }]);
+      saveOrg(); render(); return;
+    }
+    if (f.id === 'f-tsgen' && canSettings()) {
+      var bools = ['empExport', 'holZero', 'showContract', 'showDiff', 'showOt', 'future', 'clockIn', 'empEditClock', 'autoAway', 'reduce', 'editDays', 'comments', 'exactBreaks', 'alertDiff', 'alertMore'], c2 = Object.assign({}, orgCfg.ts);
+      bools.forEach(function (k) { c2[k] = !!(f[k] && f[k].checked); });
+      c2.period = d.period; c2.monthStart = Math.min(28, Math.max(1, +d.monthStart || 1)); c2.prefill = d.prefill || 'pattern'; c2.dayHours = +d.dayHours || 8; c2.minOtDay = +d.minOtDay || 0; c2.maxBreak = +d.maxBreak || 0; c2.alertOver = +d.alertOver || 0;
+      orgCfg.ts = c2; saveOrg(); render(); return;
+    }
+    if (f.id === 'f-tg' && canSettings()) { var tgn = (d.name || '').trim().slice(0, 60); if (!tgn) return; orgCfg.ts.groups = (orgCfg.ts.groups || []).concat([{ id: 'tg' + Date.now().toString(36), name: tgn, companyId: d.companyId }]); saveOrg(); render(); return; }
+    if (f.id === 'f-ot' && canSettings()) {
+      var otn = (d.name || '').trim().slice(0, 60); if (!otn) return; var oix = f.getAttribute('data-i');
+      var ov = { name: otn, method: d.method || 'daily', toil: d.toil || 'none', toilPolicy: d.toilPolicy || '', cats: [].map.call(f.querySelectorAll('input[name="cats"]:checked'), function (z) { return z.value; }),
+        allGroups: !!f.allGroups.checked, groups: [].map.call(f.querySelectorAll('input[name="groups"]:checked'), function (z) { return z.value; }) };
+      if (ov.toil !== 'none' && !ov.toilPolicy) { alert(t('ot.needPolicy')); return; }
+      var ol = (orgCfg.ts.otPolicies || []).slice();
+      ol = ol.map(function (z, i) { return String(i) === oix ? z : Object.assign({}, z, { groups: (z.groups || []).filter(function (g) { return ov.groups.indexOf(g) < 0; }) }); });   // a group belongs to one policy
+      if (oix === '') ol.push(Object.assign({ id: 'op' + Date.now().toString(36) }, ov)); else ol[+oix] = Object.assign({}, ol[+oix], ov);
+      orgCfg.ts.otPolicies = ol; closeModal(); saveOrg(); render(); return;
+    }
+    if (f.id === 'f-otcat' && canSettings()) {
+      var ocn = (d.name || '').trim().slice(0, 60); if (!ocn) return;
+      orgCfg.ts.otCats = (orgCfg.ts.otCats || []).concat([{ id: 'oc' + Date.now().toString(36), name: ocn, from: +d.from || 0, to: d.to === '' ? null : +d.to, days: d.days || 'work', rate: d.rate === '' ? null : +d.rate }]); saveOrg(); render(); return;
+    }
+    if (f.id === 'f-zone' && canSettings()) { var zn = (d.name || '').trim().slice(0, 60); if (!zn || d.lat === '' || d.lng === '') return; orgCfg.ts.zones = (orgCfg.ts.zones || []).concat([{ id: 'z' + Date.now().toString(36), name: zn, lat: +d.lat, lng: +d.lng, r: Math.max(20, +d.r || 150) }]); saveOrg(); render(); return; }
+    if (f.id === 'f-pj' && canSettings()) {
+      var pjn = (d.name || '').trim().slice(0, 80); if (!pjn) return;
+      orgCfg.ts.projects = (orgCfg.ts.projects || []).concat([{ id: 'pj' + Date.now().toString(36), name: pjn, companyId: d.companyId, packages: (d.packages || '').split(',').map(function (z) { return z.trim().slice(0, 60); }).filter(Boolean).slice(0, 30), members: [], active: true }]); saveOrg(); render(); return;
+    }
     if (f.id === 'f-pglobal' && isAdmin()) {
       var pg0 = permsFrom(orgCfg.perms); pg0.global.personalTab = !!f.personalTab.checked; pg0.global.widgetBalance = !!f.widgetBalance.checked; pg0.global.widgetAnniv = !!f.widgetAnniv.checked;
       pg0.global.annivJobs = !!f.annivJobs.checked; pg0.global.annivBdays = !!f.annivBdays.checked; pg0.global.emergencyTab = !!f.emergencyTab.checked;
@@ -3230,7 +4057,8 @@
   function stopData() {
     unsubs.forEach(function (u) { u(); }); unsubs = [];
     Object.keys(pSubs).forEach(function (id) { pSubs[id](); }); pSubs = {}; personalReady = {};
-    ready = {}; started = false; state = { employees: [], leaves: [], personal: {}, companies: [], posts: [], tasks: [], records: [], delegations: [], logins: [] }; applyOrg(null); synced = { employees: {}, personal: {}, leaves: {}, companies: {}, posts: {}, tasks: {}, records: {}, delegations: {} };
+    ready = {}; started = false; state = { employees: [], leaves: [], personal: {}, companies: [], posts: [], tasks: [], records: [], delegations: [], logins: [], shifts: [], avail: [], time: [], tsheets: [], ptime: [] }; applyOrg(null); synced = { employees: {}, personal: {}, leaves: {}, companies: {}, posts: {}, tasks: {}, records: {}, delegations: {}, shifts: {}, avail: {}, time: {}, tsheets: {}, ptime: {} };
+    Object.keys(mSubs).forEach(function (k) { mSubs[k](); }); mSubs = {}; mParts = {};
     Object.keys(rSubs).forEach(function (k) { rSubs[k](); }); rSubs = {}; recParts = {};
     Object.keys(tSubs).forEach(function (k) { tSubs[k](); }); tSubs = {}; taskParts = {};
   }
@@ -3296,6 +4124,28 @@
     synced.records = {}; all.forEach(function (d) { synced.records[d.id] = canon(pick(d.data(), REC_FIELDS)); });
     ready.records = true; dataChanged();
   }
+  // module collections arrive from several listeners each (company, own, people I manage); merged per collection
+  var mSubs = {}, mParts = {};
+  function setModPart(col, key, docs) {
+    mParts[col] = mParts[col] || {}; mParts[col][key] = docs; var seen = {}, all = [];
+    Object.keys(mParts[col]).forEach(function (k) { mParts[col][k].forEach(function (d) { if (!seen[d.id]) { seen[d.id] = 1; all.push(d); } }); });
+    state[col] = all.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+    synced[col] = {}; all.forEach(function (d) { synced[col][d.id] = canon(pick(d.data(), MOD_COLS[col])); });
+    if (started) dataChanged();
+  }
+  function modQ(col, key, q) { return q.onSnapshot(function (snap) { setModPart(col, key, snap.docs); }, function () { setModPart(col, key, []); }); }
+  // people whose time records I see as a timesheet group manager; projects I manage
+  function syncTimeSubs(myId, admin, hr) {
+    if (admin) return;
+    var me2 = state.employees.filter(function (e) { return e.id === myId; })[0] || {}, want = {};
+    (me2.tgManage || []).forEach(function (g) { state.employees.forEach(function (e) { if (e.tgroup === g && e.id !== myId && hr.indexOf(e.companyId) < 0) want['e:' + e.id] = e.id; }); });
+    (me2.pmanage || []).forEach(function (pj) { want['p:' + pj] = pj; });
+    Object.keys(mSubs).forEach(function (k) { if (!want[k]) { mSubs[k].forEach(function (u) { u(); }); delete mSubs[k]; ['time', 'tsheets', 'ptime'].forEach(function (c) { if (mParts[c]) delete mParts[c][k]; }); } });
+    Object.keys(want).forEach(function (k) {
+      if (mSubs[k]) return; var v = want[k];
+      mSubs[k] = k.indexOf('e:') === 0 ? ['time', 'tsheets', 'ptime'].map(function (c) { return modQ(c, k, db.collection(c).where('empId', '==', v)); }) : [modQ('ptime', k, db.collection('ptime').where('project', '==', v))];
+    });
+  }
   function recQ(key, q) { return q.onSnapshot(function (snap) { setRecPart(key, snap.docs); }, function () { setRecPart(key, []); }); }
   function syncReportTaskSubs(myId, hr) {
     var want = {};
@@ -3318,6 +4168,7 @@
       var pscope = hr.concat(myCapsCache.caps.indexOf('personal') >= 0 && hr.indexOf(myCapsCache.co) < 0 ? [myCapsCache.co] : []);
       if (pscope.length) syncPersonalSubs(myId, pscope);
       if (!admin) syncReportTaskSubs(myId, hr);
+      syncTimeSubs(myId, admin, hr);
       dataChanged();
     });
     listenAll(per('leaves'), function (docs) {
@@ -3325,6 +4176,14 @@
       synced.leaves = {}; docs.forEach(function (d) { synced.leaves[d.id] = canon(pick(d.data(), LEAVE_FIELDS)); });
       ready.leaves = true; dataChanged();
     });
+    // shift scheduling and timesheets
+    if (admin) Object.keys(MOD_COLS).forEach(function (c) { unsubs.push(modQ(c, 'all', db.collection(c))); });
+    else {
+      cids.forEach(function (c) { unsubs.push(modQ('shifts', 'c:' + c, db.collection('shifts').where('companyId', '==', c))); unsubs.push(modQ('avail', 'c:' + c, db.collection('avail').where('companyId', '==', c))); });
+      ['time', 'tsheets', 'ptime'].forEach(function (c) { unsubs.push(modQ(c, 'own', db.collection(c).where('empId', '==', myId))); });
+      var tsCos = hr.concat(myCapsCache.caps.indexOf('timesheets') >= 0 && hr.indexOf(myCapsCache.co) < 0 ? [myCapsCache.co] : []);
+      tsCos.forEach(function (c) { ['time', 'tsheets', 'ptime'].forEach(function (col) { unsubs.push(modQ(col, 'c:' + c, db.collection(col).where('companyId', '==', c))); }); });
+    }
     // announcements: for everyone, or for one company
     var postQs = admin ? [db.collection('posts')] : [db.collection('posts').where('companyId', '==', '')].concat(cids.map(function (c) { return db.collection('posts').where('companyId', '==', c); }));
     listenAll(postQs, function (docs) {

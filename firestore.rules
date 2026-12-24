@@ -10,6 +10,10 @@ rules_version = '2';
 //  records/{id}       profile records: emergency contacts, assets, training, notes, compensation (restricted = belongs to an admin/HR)
 //  delegations/{email} someone covering a manager's approvals while the manager is away
 //  logins/{id}        sign-in log (admins read)
+//  shifts/{id}        scheduled shifts (empId null = open shift others pick up) — for companies with Shift Scheduling switched on
+//  avail/{id}         availability an employee advises for a day
+//  time/{empId_date}  hours worked on a day (entered or clocked); tsheets/{empId_from} a submitted/approved timesheet period
+//  ptime/{id}         hours logged against a project
 //  config/org         organisation settings: leave types, blackout dates, extra days off, working weekend days, sign-out — admins edit
 // Roles: employee, manager (approves direct reports), hr (administers the companies listed in hrOf), admin (all companies).
 // Admins work across all companies; HR across the companies in their hrOf; everyone else sees only their own company.
@@ -80,7 +84,14 @@ service cloud.firestore {
         && (d.get('patternHist', null) == null || (d.patternHist is list && d.patternHist.size() <= 50))
         && (d.get('share', null) == null || d.share is map)
         && (d.get('caps', null) == null || d.caps is list)
-        && (d.get('roles', null) == null || d.roles is list);
+        && (d.get('roles', null) == null || d.roles is list)
+        && (d.get('area', null) == null || d.area is string)
+        && (d.get('sgroups', null) == null || (d.sgroups is list && d.sgroups.size() <= 30))
+        && (d.get('sgManage', null) == null || (d.sgManage is list && d.sgManage.size() <= 30))
+        && (d.get('tgroup', null) == null || d.tgroup is string)
+        && (d.get('tgManage', null) == null || (d.tgManage is list && d.tgManage.size() <= 30))
+        && (d.get('zone', null) == null || d.zone is string)
+        && (d.get('pmanage', null) == null || (d.pmanage is list && d.pmanage.size() <= 50));
     }
     // profile photo: none, or a small JPEG/PNG/WebP image stored inline (the app shrinks it to ~15 KB)
     function validPhoto() {
@@ -290,13 +301,108 @@ service cloud.firestore {
         && request.resource.data.at is string && request.resource.data.ua is string && request.resource.data.ua.size() <= 200;
     }
 
+    /* ---------- shift scheduling and timesheets (each switched on per company in config/org.subs) ---------- */
+    function modOn(m, cid) { return cid in cfg('subs', {}).get(m, []); }
+    function inMyCompany(cid) { return isEmployee() && cid == myCompany(); }
+    function sees(cid) { return isAdmin() || inMyCompany(cid) || isHrOf(cid); }
+    // admins, the company's HR, the "Scheduling admin" role, or a manager of the shift's schedule group
+    // (reads the person's record once: shift edits check both the old and the new shift)
+    function schedules(d) {
+      return modOn('shifts', d.companyId) && (isSuper() || (signedIn() && exists(empPath(myEmail())) && schedBy(get(empPath(myEmail())).data, d)));
+    }
+    function schedBy(meD, d) {
+      return meD.status == 'active' && (meD.role == 'admin'
+        || (meD.role == 'hr' && meD.get('hrOf', null) is list && d.companyId in meD.hrOf)
+        || (meD.companyId == d.companyId && ('scheduling' in meD.get('caps', []) || d.groupId in meD.get('sgManage', []))));
+    }
+    function validShift() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['companyId', 'groupId', 'empId', 'date', 'start', 'end', 'brk', 'area', 'name', 'color', 'published', 'slots', 'takers', 'by', 'created'])
+        && d.companyId is string && d.groupId is string && d.date is string && d.start is string && d.end is string
+        && (d.get('empId', null) == null || (d.empId is string && exists(empPath(d.empId)) && get(empPath(d.empId)).data.companyId == d.companyId));
+    }
+    // picking up or releasing an open shift: only the list of takers changes, only by me, and never past the free places
+    function takesOpen() {
+      let was = resource.data.get('takers', []);
+      let now = request.resource.data.get('takers', []);
+      return resource.data.get('empId', null) == null && resource.data.get('published', false) == true && onlyChanges(['takers'])
+        && inMyCompany(resource.data.companyId) && modOn('shifts', resource.data.companyId)
+        && resource.data.groupId in get(empPath(myEmail())).data.get('sgroups', [])
+        && now is list && now.toSet().difference(was.toSet()).hasOnly([myEmail()]) && was.toSet().difference(now.toSet()).hasOnly([myEmail()])
+        && now.size() <= resource.data.get('slots', 1);
+    }
+    match /shifts/{id} {
+      allow read: if sees(resource.data.companyId);
+      allow create: if validShift() && schedules(request.resource.data);
+      allow update: if (validShift() && schedules(resource.data) && schedules(request.resource.data)) || takesOpen();
+      // a person's own shift goes when they book time off under a "remove the shift" rule
+      allow delete: if schedules(resource.data)
+        || (isEmployee() && resource.data.get('empId', null) == myEmail() && cfg('sched', {}).get('ruleBook', {}).values().hasAny(['remove']));
+    }
+    match /avail/{id} {
+      allow read: if sees(resource.data.companyId);
+      allow create, update: if isEmployee() && request.resource.data.empId == myEmail() && request.resource.data.companyId == myCompany()
+        && request.resource.data.keys().hasOnly(['empId', 'companyId', 'date', 'start', 'end', 'kind', 'note'])
+        && request.resource.data.kind in ['able', 'oncall', 'unavailable'] && (resource == null || resource.data.empId == myEmail());
+      allow delete: if isAdmin() || (isEmployee() && resource.data.empId == myEmail());
+    }
+    // who approves a person's timesheets: admins, the company's HR, the "Timesheets admin" role, or a manager of the person's timesheet group
+    // (company-wide roles first, so they can list a whole company; group managers query person by person)
+    function approvesTime(empId, cid) {
+      return isSuper() || (signedIn() && exists(empPath(myEmail())) && approvesBy(get(empPath(myEmail())).data, empId, cid));
+    }
+    function approvesBy(meD, empId, cid) {
+      return meD.status == 'active' && (meD.role == 'admin'
+        || (meD.role == 'hr' && meD.get('hrOf', null) is list && cid in meD.hrOf)
+        || (meD.companyId == cid && 'timesheets' in meD.get('caps', []))
+        || (meD.get('tgManage', []).size() > 0 && exists(empPath(empId)) && get(empPath(empId)).data.get('tgroup', '') in meD.get('tgManage', [])));
+    }
+    // approvers do not approve their own time (admins excepted)
+    function approvesOther(d) { return approvesTime(d.empId, d.companyId) && (d.empId != myEmail() || isAdmin()); }
+    function ownTime(d) { return isEmployee() && d.empId == myEmail() && d.companyId == myCompany() && modOn('timesheets', d.companyId); }
+    match /time/{id} {
+      allow read: if (isEmployee() && resource.data.empId == myEmail()) || approvesTime(resource.data.empId, resource.data.companyId);
+      allow create, update: if request.resource.data.keys().hasOnly(['empId', 'companyId', 'date', 'start', 'end', 'brk', 'clocks', 'note', 'by'])
+        && id == request.resource.data.empId + '_' + request.resource.data.date
+        && (resource == null || resource.data.empId == request.resource.data.empId)
+        && (ownTime(request.resource.data) || approvesOther(request.resource.data));
+      allow delete: if isAdmin() || approvesOther(resource.data);
+    }
+    match /tsheets/{id} {
+      allow read: if (isEmployee() && resource.data.empId == myEmail()) || approvesTime(resource.data.empId, resource.data.companyId);
+      // the person submits (not once approved, and cannot approve it themselves); approvers approve or decline as themselves
+      allow create, update: if request.resource.data.keys().hasOnly(['empId', 'companyId', 'from', 'to', 'status', 'worked', 'contract', 'ot', 'cats', 'toil', 'toilPolicy', 'comment', 'submitted', 'decidedBy', 'decided'])
+        && id == request.resource.data.empId + '_' + request.resource.data.from
+        && request.resource.data.status in ['submitted', 'approved', 'declined']
+        && (resource == null || resource.data.empId == request.resource.data.empId)
+        && ((ownTime(request.resource.data) && request.resource.data.status == 'submitted' && request.resource.data.get('decidedBy', null) == null
+             && (resource == null || resource.data.status != 'approved'))
+            || (approvesOther(request.resource.data)
+                && (request.resource.data.status == 'submitted' || request.resource.data.get('decidedBy', null) == myEmail())));
+      allow delete: if isAdmin();
+    }
+    function managesProject(p) { return isEmployee() && p in get(empPath(myEmail())).data.get('pmanage', []); }
+    match /ptime/{id} {
+      allow read: if (isEmployee() && resource.data.empId == myEmail()) || managesProject(resource.data.project) || approvesTime(resource.data.empId, resource.data.companyId);
+      allow create: if ownTime(request.resource.data) && request.resource.data.status == 'draft'
+        && request.resource.data.keys().hasOnly(['empId', 'companyId', 'project', 'pkg', 'date', 'hours', 'note', 'status', 'decidedBy'])
+        && request.resource.data.hours is number && request.resource.data.hours > 0 && request.resource.data.hours <= 24;
+      allow update: if request.resource.data.keys().hasOnly(['empId', 'companyId', 'project', 'pkg', 'date', 'hours', 'note', 'status', 'decidedBy'])
+        && ((ownTime(resource.data) && resource.data.status in ['draft', 'declined', 'submitted'] && request.resource.data.status in ['draft', 'submitted']
+             && request.resource.data.empId == resource.data.empId && request.resource.data.project == resource.data.project)
+            || ((managesProject(resource.data.project) || isAdmin()) && resource.data.empId != myEmail() && onlyChanges(['status', 'decidedBy'])
+                && request.resource.data.status in ['approved', 'declined'] && request.resource.data.decidedBy == myEmail()));
+      allow delete: if isAdmin() || (isEmployee() && resource.data.empId == myEmail() && resource.data.status in ['draft', 'declined']);
+    }
+
     match /config/{id} {
       allow read: if isEmployee() || isSuper();
       // admins; the settings role too, except roles and permissions
-      allow create, update: if (isAdmin() || (capAny('settings') && resource != null && !changed('roles') && !changed('perms'))) && id == 'org'
+      allow create, update: if (isAdmin() || (capAny('settings') && resource != null && !changed('roles') && !changed('perms') && !changed('subs'))) && id == 'org'
         && request.resource.data.keys().hasOnly(['policies', 'blackout', 'extraHol', 'workdays', 'idleMin', 'general', 'cal', 'holGroups',
              'teams', 'positions', 'jobCats', 'locations', 'customFields', 'diversity', 'reasons', 'statuses', 'patterns', 'languages', 'perms', 'topics', 'onboard', 'offboard', 'empNo', 'docCats', 'announce',
-             'autoApprove', 'polApprovers', 'polOverride', 'roles', 'recipes', 'rtw'])
+             'autoApprove', 'polApprovers', 'polOverride', 'roles', 'recipes', 'rtw', 'subs', 'sched', 'ts'])
+        && request.resource.data.get('subs', {}) is map && request.resource.data.get('sched', {}) is map && request.resource.data.get('ts', {}) is map
         && request.resource.data.get('autoApprove', []) is list && request.resource.data.get('polOverride', []) is list && request.resource.data.get('polApprovers', {}) is map
         && request.resource.data.get('policies', []) is list && request.resource.data.get('policies', []).size() <= 60
         && request.resource.data.get('blackout', []) is list && request.resource.data.get('blackout', []).size() <= 200

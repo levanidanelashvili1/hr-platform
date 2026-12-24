@@ -75,6 +75,45 @@
   R('rt2', 'giorgi@aurora.example', 'training', { name: 'First aid', date: rel(-700), expires: rel(-5), result: 'Certificate' });
   data.tasks = { tg1: { empId: 'mariam@aurora.example', companyId: 'aurora', kind: 'gen', title: 'Send the Q4 portfolio summary', cat: '', who: 'employee', due: rel(3), done: false, doneBy: null, doneAt: null, created: rel(-1), by: 'giorgi@aurora.example', recipe: null } };
   data.posts = { p1: { title: 'Office closed on 30 December', body: 'The office will be closed for year-end cleaning. Remote work is fine that day.', topic: 'news', companyId: '', author: 'nino@aurora.example', created: rel(-2) } };
+  /* ---- sample shift scheduling and timesheets: switched on for Kartli Wind Energy (round-the-clock site work) ---- */
+  E('beka@kartli.example', { name: 'Beka Meladze', title: 'Wind Turbine Technician', dept: 'Operations', companyId: 'kwind', managerId: 'irakli@kartli.example', startDate: (y - 2) + '-02-01', area: 'ar1' });
+  E('mzia@kartli.example', { name: 'Mzia Kvaratskhelia', title: 'Control Room Operator', dept: 'Operations', companyId: 'kwind', managerId: 'irakli@kartli.example', startDate: (y - 1) + '-04-15', area: 'ar2' });
+  ['tamar@kartli.example', 'beka@kartli.example', 'mzia@kartli.example'].forEach(function (id) { var e = data.employees[id]; e.sgroups = ['sg1']; e.tgroup = 'tg1'; if (!e.area) e.area = 'ar1'; });
+  data.employees['irakli@kartli.example'].sgManage = ['sg1']; data.employees['irakli@kartli.example'].tgManage = ['tg1']; data.employees['irakli@kartli.example'].pmanage = ['pj1'];
+  data.employees['tamar@kartli.example'].zone = '';
+  var org = data.config.org;
+  org.subs = { shifts: ['kwind'], timesheets: ['kwind'] };
+  org.sched = { avail: true, vis: 'own', midnight: 'prev', ruleBook: {}, ruleAdd: {},
+    groups: [{ id: 'sg1', name: 'Gori wind farm', companyId: 'kwind', open: true, limits: { maxShift: 12, minRest: 11, breakAfter: 6, breakMin: 30, maxWeek: 48, night: true, nightFrom: '22:00', nightTo: '06:00' } }],
+    areas: [{ id: 'ar1', name: 'Turbines', color: '#0B5A57' }, { id: 'ar2', name: 'Control room', color: '#7C3AED' }],
+    templates: [{ id: 'tp1', name: 'Day', start: '08:00', end: '20:00', brk: 60, area: '', color: '#0B5A57', open: false, groups: [] }, { id: 'tp2', name: 'Night', start: '20:00', end: '08:00', brk: 60, area: '', color: '#1E3A8A', open: false, groups: [] }, { id: 'tp3', name: 'Cover', start: '08:00', end: '20:00', brk: 60, area: 'ar1', color: '#F59E0B', open: true, groups: [] }] };
+  org.ts = { period: 'monthly', monthStart: 1, prefill: 'shifts', holZero: true, showContract: true, showDiff: true, showOt: true, future: false, autoAway: false, reduce: true, editDays: true, comments: true, empExport: true, clockIn: true, empEditClock: false, dayHours: 8, minOtDay: 0, maxBreak: 120,
+    groups: [{ id: 'tg1', name: 'Site team', companyId: 'kwind' }],
+    otCats: [{ id: 'oc1', name: 'Overtime', from: 0, to: 2, days: 'work', rate: 1.5 }, { id: 'oc2', name: 'Extended overtime', from: 2, to: '', days: 'work', rate: 2 }, { id: 'oc3', name: 'Rest-day work', from: 0, to: '', days: 'off', rate: 2 }],
+    otPolicies: [{ id: 'op1', name: 'Site overtime', method: 'daily', toil: 'split', toilPolicy: '', cats: ['oc1', 'oc2', 'oc3'], groups: ['tg1'] }],
+    zones: [{ id: 'z1', name: 'Gori wind farm gate', lat: 41.9842, lng: 44.1123, r: 300 }],
+    projects: [{ id: 'pj1', name: 'Turbine 7 overhaul', companyId: 'kwind', packages: ['Inspection', 'Gearbox', 'Blades'], members: ['tamar@kartli.example', 'beka@kartli.example'], active: true }] };
+  data.shifts = {}; data.time = {}; data.tsheets = {}; data.avail = {}; data.ptime = {};
+  (function () {
+    var mon = new Date(today); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
+    var rota = { 'beka@kartli.example': ['D', 'D', 'N', 'N', '', '', 'D'], 'tamar@kartli.example': ['N', 'N', '', '', 'D', 'D', 'N'], 'mzia@kartli.example': ['', '', 'D', 'D', 'N', 'N', ''] };
+    var n = 0;
+    for (var wk = -1; wk <= 1; wk++) for (var dd = 0; dd < 7; dd++) {
+      var d = new Date(mon); d.setDate(d.getDate() + wk * 7 + dd); var ds = iso(d);
+      Object.keys(rota).forEach(function (id) { var k = rota[id][dd]; if (!k) return; n++;
+        data.shifts['s' + n] = { companyId: 'kwind', groupId: 'sg1', empId: id, date: ds, start: k === 'D' ? '08:00' : '20:00', end: k === 'D' ? '20:00' : '08:00', brk: 60, area: data.employees[id].area, name: k === 'D' ? 'Day' : 'Night', color: k === 'D' ? '#0B5A57' : '#1E3A8A', published: wk < 1, slots: null, takers: null, by: 'irakli@kartli.example', created: rel(-10) }; });
+      if (dd === 5 && wk >= 0) { n++; data.shifts['s' + n] = { companyId: 'kwind', groupId: 'sg1', empId: null, date: ds, start: '08:00', end: '20:00', brk: 60, area: 'ar1', name: 'Cover', color: '#F59E0B', published: true, slots: 2, takers: [], by: 'irakli@kartli.example', created: rel(-5) }; }
+    }
+    data.avail.a1 = { empId: 'tamar@kartli.example', companyId: 'kwind', date: iso(new Date(mon.getTime() + 9 * 864e5)), start: '', end: '', kind: 'unavailable', note: 'Family event' };
+    data.avail.a2 = { empId: 'mzia@kartli.example', companyId: 'kwind', date: iso(new Date(mon.getTime() + 7 * 864e5)), start: '08:00', end: '20:00', kind: 'oncall', note: '' };
+    // clocked and hand-entered hours for the past days of the current month
+    var first = new Date(today.getFullYear(), today.getMonth(), 1);
+    Object.keys(data.shifts).forEach(function (k) { var sh = data.shifts[k]; if (!sh.empId || !sh.published) return; var sd = new Date(sh.date); if (sd < first || sd >= new Date(today.getFullYear(), today.getMonth(), today.getDate())) return;
+      var late = sh.empId === 'beka@kartli.example' && sd.getDay() === 3;
+      data.time[sh.empId + '_' + sh.date] = { empId: sh.empId, companyId: 'kwind', date: sh.date, start: sh.start, end: late ? (sh.start === '08:00' ? '22:30' : '10:30') : sh.end, brk: 60, clocks: null, note: late ? 'Gearbox fault, stayed on' : '', by: sh.empId }; });
+    data.ptime.pt1 = { empId: 'beka@kartli.example', companyId: 'kwind', project: 'pj1', pkg: 'Gearbox', date: rel(-2), hours: 6, note: 'Gearbox inspection', status: 'submitted', decidedBy: null };
+    data.ptime.pt2 = { empId: 'tamar@kartli.example', companyId: 'kwind', project: 'pj1', pkg: 'Blades', date: rel(-1), hours: 4, note: '', status: 'draft', decidedBy: null };
+  })();
   data.personal['tamar@kartli.example'] = { birthDate: '1994-' + md(15), street: '12 Wind Farm Road', city: 'Gori', postcode: '1400', country: 'GE', homePhone: '', mobile: '+995 555 11 22 33', personalEmail: '', pid: '', tax: '', children: '0' };
   data.personal['nino@aurora.example'] = { birthDate: '1988-' + md(20), street: '1 Sample Street', city: 'Tbilisi', postcode: '0100', country: 'GE', homePhone: '', mobile: '+995 555 00 00 00', personalEmail: '', pid: '', tax: '', children: '2' };
 
@@ -127,7 +166,8 @@
     { email: 'salome@kartli.example', label: 'HR (2 companies)' },
     { email: 'giorgi@aurora.example', label: 'Manager' },
     { email: 'mariam@aurora.example', label: 'Employee' },
-    { email: 'tamar@kartli.example', label: 'Other company' }
+    { email: 'tamar@kartli.example', label: 'Shift worker' },
+    { email: 'irakli@kartli.example', label: 'Shift manager' }
   ];
   var params = new URLSearchParams(location.search);
   var asEmail = params.get('as');
